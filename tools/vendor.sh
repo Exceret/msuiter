@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Regenerate the offline vendor tarball and report its byte budget.
-# Baseline: vignettes/articles/adr-0002-vendor-budget.qmd §2 (33 crates current; effective baseline
-# = 2026-10-31 memmap2 0.9.12 patch bump row).
+# Baseline: vignettes/articles/adr-0002-vendor-budget.qmd §2 (39 crates current; effective baseline
+# = 2026-12-02 refdb SHA-256 kernel / sha2 0.10.9 row).
 #
 # The tarball is NOT committed: CRAN submission (U-M8-01) attaches a freshly
 # generated one to the source package. CI (U-M0-07) runs `--check` to catch
@@ -30,9 +30,12 @@ set -eu
 # are the 1.71 vendor output. Local default-toolchain runs (1.92) vendor
 # +326 KB and will show DRIFT by design -- regenerate with
 # `rustup run 1.71.0 sh tools/vendor.sh` to verify.
-BASELINE_UNCOMPRESSED=16928778
-BASELINE_TAR=18339840
-BASELINE_XZ=1744176   # context/report only -- the xz LAW is sanity-only (see the header note)
+BASELINE_UNCOMPRESSED=18610848
+BASELINE_TAR=20142080
+BASELINE_XZ=1871956   # context/report only -- the xz LAW is sanity-only (see the header note)
+# 2026-12-02 re-anchor: the refdb SHA-256 kernel added sha2 0.10.9 (+ digest
+# 0.10.7, block-buffer, crypto-common, generic-array, typenum, version_check,
+# cpufeatures) to the frozen budget; measured with MSRV 1.71 (ADR 0002 row).
 
 # ---------------------------------------------------------------------------
 # Test harness seams (used ONLY by tests/testthat/test-vendor-gate-law.R;

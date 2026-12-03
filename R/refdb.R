@@ -78,7 +78,7 @@
   }
   channels <- vapply(rows, function(r) r[[1L]], character(1L))
   vals <- t(vapply(rows, function(r) as.numeric(r[-1L]), numeric(length(sigs))))
-  if (anyNA(vals) || any(!is.finite(vals))) {
+  if (anyNA(vals) || !all(is.finite(vals))) {
     msuiter_abort(
       "refdb",
       sprintf("reference file '%s' contains NA or non-finite values", basename(path)),
@@ -143,7 +143,7 @@
 
   files <- manifest$files
   if (!is.list(files) || length(files) == 0L ||
-      is.null(names(files)) || any(!nzchar(names(files)))) {
+      is.null(names(files)) || !all(nzchar(names(files)))) {
     msuiter_abort(
       "refdb",
       "the reference manifest carries no file entries",
@@ -201,7 +201,7 @@
 # the per-file digests stay in the manifest).
 .ms_refdb_object_digest <- function(files) {
   payload <- paste(paste(names(files), files, sep = ":"), collapse = "\n")
-  .ms_fit_sha256(charToRaw(paste0(payload, "\n")))
+  .ms_cc_sha256_raw(charToRaw(paste0(payload, "\n")))
 }
 
 # ---------------------------------------------------------------------------
