@@ -45,7 +45,7 @@ ms_sitrep <- function() {
   )
 
   # refdb v1 shipped in U-M3a-06: report the bundled version honestly.
-  refdb <- "COSMIC v3.6 bundled (SBS96/DBS78 GRCh37+GRCh38, ID83 GRCh37;\n    schema_version 1; see ms_refdb_bundled())"
+  refdb <- "COSMIC v3.6 bundled (SBS96/DBS78 GRCh37+GRCh38, ID83 GRCh37;    schema_version 1; see ms_refdb_bundled())"
 
   not_yet_available <- c(
     "COSMIC on-demand update (tools::R_user_dir cache; planned for M4)",
@@ -68,27 +68,27 @@ ms_sitrep <- function() {
     not_yet_available = not_yet_available
   )
 
-  cat(sprintf("== msuiter %s :: situation report ==\n", pkg_version))
-  cat(sprintf("R         : %s\n", out$r_version))
-  cat(sprintf("Rust core : %s\n", rust_core))
-  cat(sprintf("Threads   : %s (option msuiter.threads = %s%s)\n",
+  message(sprintf("== msuiter %s :: situation report ==", pkg_version))
+  message(sprintf("R         : %s", out$r_version))
+  message(sprintf("Rust core : %s", rust_core))
+  message(sprintf("Threads   : %s (option msuiter.threads = %s%s)",
               threads$description,
               format(opt_threads),
               if (threads$check_limit_cores)
                 "; _R_CHECK_LIMIT_CORES_ active (default capped at 2)"
               else ""))
-  cat(sprintf("Refdb     : %s\n", refdb))
+  message(sprintf("Refdb     : %s", refdb))
   if (length(out$options) == 0L) {
-    cat("Options   : none set beyond defaults\n")
+    message("Options   : none set beyond defaults")
   } else {
-    cat("Options   :\n")
+    message("Options   :")
     for (nm in names(out$options)) {
-      cat(sprintf("  - %s = %s\n", nm, format(out$options[[nm]])))
+      message(sprintf("  - %s = %s", nm, format(out$options[[nm]])))
     }
   }
-  cat("Not yet available:\n")
+  message("Not yet available:")
   for (item in not_yet_available) {
-    cat(sprintf("  - %s\n", item))
+    message(sprintf("  - %s", item))
   }
 
   invisible(out)

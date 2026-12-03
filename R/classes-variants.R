@@ -260,6 +260,6 @@ S7::method(format, MsVariants) <- function(x, ...) {
 }
 
 S7::method(print, MsVariants) <- function(x, ...) {
-  cat(format(x, ...), "\n", sep = "")
+  message(format(x, ...))
   invisible(x)
 }

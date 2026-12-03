@@ -133,6 +133,6 @@ S7::method(format, MsFit) <- function(x, ...) {
 }
 
 S7::method(print, MsFit) <- function(x, ...) {
-  cat(format(x, ...), "\n", sep = "")
+  message(format(x, ...))
   invisible(x)
 }

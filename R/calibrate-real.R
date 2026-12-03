@@ -446,16 +446,16 @@ ms_calibration_sanity <- function(catalog_real, sigs_real, n_boot = 200L,
 #' @export
 print.ms_calibration_sanity <- function(x, ...) {
   verdict <- if (isTRUE(x$pass)) "PASS" else "FAIL"
-  cat(sprintf("ms_calibration_sanity: %s\n", verdict))
-  cat(sprintf(
-    "  S(N) over levels %s | %d dilutions/level | kept entries: %d | synthetic: %s\n",
+  message(sprintf("ms_calibration_sanity: %s", verdict))
+  message(sprintf(
+    "  S(N) over levels %s | %d dilutions/level | kept entries: %d | synthetic: %s",
     msuiter_quote_trunc(x$dilution_sizes), x$n_dilutions, nrow(x$kept),
     if (x$synthetic_used) "supplied" else "floor band only"
   ))
   print(x$s_curve[, c("n", "s", "se", "within")], row.names = FALSE)
   if (x$systematic_inversion) {
-    cat(sprintf(
-      "  systematic inversion along N (%d inverted steps at levels %s)\n",
+    message(sprintf(
+      "  systematic inversion along N (%d inverted steps at levels %s)",
       x$n_inversions, msuiter_quote_trunc(x$inverted_at)
     ))
   }

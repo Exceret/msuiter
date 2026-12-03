@@ -119,6 +119,6 @@ S7::method(format, MsEngine) <- function(x, ...) {
 }
 
 S7::method(print, MsEngine) <- function(x, ...) {
-  cat(format(x, ...), "\n", sep = "")
+  message(format(x, ...))
   invisible(x)
 }

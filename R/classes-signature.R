@@ -307,6 +307,6 @@ S7::method(format, MsSignature) <- function(x, ...) {
 }
 
 S7::method(print, MsSignature) <- function(x, ...) {
-  cat(format(x, ...), "\n", sep = "")
+  message(format(x, ...))
   invisible(x)
 }
