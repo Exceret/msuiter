@@ -13,6 +13,10 @@
 //! compile-time dependency of the frozen Rust budget. Version 0.10.x is
 //! pinned because 0.11.x requires rustc >= 1.88 while msuiter's declared
 //! floor is rustc >= 1.71 (DESCRIPTION / CI MSRV job).
+//!
+//! Contract tests live in the crate's integration target `tests/sha256.rs`
+//! (same layout as the `catalog` / `engine` crates); this module holds the
+//! kernel only.
 
 use sha2::{Digest, Sha256};
 use std::fs::File;
@@ -54,44 +58,4 @@ pub fn sha256_file(path: &str) -> io::Result<String> {
         hasher.update(&buf[..n]);
     }
     Ok(format!("{:x}", hasher.finalize()))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn known_vectors() {
-        assert_eq!(
-            ms_fit_sha256_rust(b""),
-            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        );
-        assert_eq!(
-            ms_fit_sha256_rust(b"abc"),
-            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-        );
-    }
-
-    #[test]
-    fn padding_boundaries() {
-        // Values from `sha256sum`, i.e. independent of this implementation.
-        let cases = [
-            (55usize, "9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318"),
-            (56usize, "b35439a4ac6f0948b6d6f9e3c6af0f5f590ce20f1bde7090ef7970686ec6738a"),
-            (63usize, "7d3e74a05d7db15bce4ad9ec0658ea98e3f06eeecf16b4c6fff2da457ddc2f34"),
-            (64usize, "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb"),
-            (65usize, "635361c48bb9eab14198e76ea8ab7f1a41685d6ad62aa9146d301d4f17eb0ae0"),
-        ];
-        for (n, want) in cases {
-            let bytes = vec![b'a'; n];
-            assert_eq!(ms_fit_sha256_rust(&bytes), want, "length {n}");
-        }
-    }
-
-    #[test]
-    fn chunked_matches_oneshot() {
-        // Crosses the 1 MiB update boundary; `chunks` must not change bytes.
-        let bytes = vec![0x5au8; BUF_SIZE + 1];
-        assert_eq!(ms_fit_sha256_rust(&bytes), format!("{:x}", Sha256::digest(&bytes)));
-    }
 }

@@ -175,9 +175,17 @@ jobs:
         shell: Rscript {0}
         run: |
           tmp <- tempfile("shard-manifest-gate-")
-          system2("Rscript", c("tools/ci/gen-shard-manifest.R",
-                               "--weights=tools/ci/shard-weights.tsv",
-                               paste0("--out=", tmp), "--root=."))
+          rc <- system2("Rscript", c("tools/ci/gen-shard-manifest.R",
+                                     "--weights=tools/ci/shard-weights.tsv",
+                                     paste0("--out=", tmp), "--root=."))
+          # The generator writes --out only on success: on a roster/budget
+          # drift it stops first, and an unguarded readLines() would hide
+          # that verdict behind "cannot open file ...shard-manifest-gate-".
+          # Fail here so the real stderr (the drift/defect line) is the gate.
+          if (rc != 0L || !file.exists(tmp)) {
+            stop("shard-manifest generator failed (rc=", rc,
+                 "); see its stderr above for the drift/defect reason")
+          }
           if (!identical(readLines(tmp, warn = FALSE),
                          readLines("tools/ci/shard-manifest.tsv", warn = FALSE))) {
             stop("committed shard-manifest.tsv is not the generator's output; run: ",
