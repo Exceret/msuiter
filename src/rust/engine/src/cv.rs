@@ -449,11 +449,23 @@ pub fn cv_error(
 
     let ranks: Vec<usize> = (1..=max_rank).collect();
     let folds: Vec<usize> = (0..k_folds).collect();
+    // The fold masks and their initial imputations depend on the FOLD only —
+    // never on the rank or the seed — so they are derived once per fold
+    // instead of once per (rank, fold) pair. The imputation is filled lazily,
+    // in the order the grid visits the folds, so the first error a unit would
+    // have hit still surfaces first (identical error ordering).
+    let masks: Vec<Vec<bool>> = folds.iter().map(|&f| fold_mask(m, n, k_folds, f)).collect();
+    let mut imputed: Vec<Option<Vec<f64>>> = vec![None; k_folds];
     let mut units = Vec::with_capacity(max_rank * k_folds * n_seeds);
     for &k in &ranks {
         for &f in &folds {
-            let mask = fold_mask(m, n, k_folds, f);
-            let input_k0 = initial_impute(v, m, n, &mask)?;
+            let mask = &masks[f];
+            if imputed[f].is_none() {
+                imputed[f] = Some(initial_impute(v, m, n, mask)?);
+            }
+            let input_k0 = imputed[f]
+                .as_ref()
+                .expect("fold imputation is cached above");
             for s in 0..n_seeds {
                 let mut rng = MsRng::from_stream(
                     base_seed,
@@ -463,8 +475,8 @@ pub fn cv_error(
                         fold: f as u64 + 1,
                     },
                 );
-                let (w0, h0) = ecm_init(&input_k0, m, n, k, &mut rng);
-                let fit = ecm_fit(v, &input_k0, &mask, m, n, k, &w0, &h0, max_iter)?;
+                let (w0, h0) = ecm_init(input_k0, m, n, k, &mut rng);
+                let fit = ecm_fit(v, input_k0, mask, m, n, k, &w0, &h0, max_iter)?;
                 units.push(UnitError {
                     rank: k,
                     fold: f,
@@ -543,7 +555,14 @@ fn open_unit(rng: &mut MsRng) -> f64 {
 /// Training-cell generalized KL deviance `Σ_train [x·ln(x/max(x̂, delta)) − x
 /// + x̂]` — the upstream `loglike_new` monitor (source.R:176-190; `x = 0`
 /// cells contribute exactly `x̂`, no log term).
-fn train_monitor(v: &[f64], xhat: &[f64], mask: &[bool], delta: f64) -> f64 {
+///
+/// `lnv` carries the loop-invariant `ln(v)` of every cell ([`ln_of_counts`]):
+/// the counts never move inside an ECM run, so the `ln x` factor is evaluated
+/// once per fit instead of once per round. The expression shape and the
+/// accumulation order are untouched — `x * (lnv[i] - det_ln(mh.max(delta)))`
+/// is bit-identical to `x * (det_ln(x) - det_ln(mh.max(delta)))` because
+/// `lnv[i]` holds exactly the bits `det_ln(x)` would have returned.
+fn train_monitor(v: &[f64], lnv: &[f64], xhat: &[f64], mask: &[bool], delta: f64) -> f64 {
     let mut acc = 0.0f64;
     for i in 0..v.len() {
         if mask[i] {
@@ -551,12 +570,23 @@ fn train_monitor(v: &[f64], xhat: &[f64], mask: &[bool], delta: f64) -> f64 {
         }
         let (x, mh) = (v[i], xhat[i]);
         if x > 0.0 {
-            acc += x * (det_ln(x) - det_ln(mh.max(delta))) - x + mh;
+            acc += x * (lnv[i] - det_ln(mh.max(delta))) - x + mh;
         } else {
             acc += mh;
         }
     }
     acc
+}
+
+/// `ln(x)` of every cell of `v`, the loop-invariant factor of the ECM
+/// monitors. Entries that are not strictly positive get `0.0` — they take the
+/// no-log branch of [`train_monitor`] and never read the slot. Same
+/// [`crate::detmath::det_ln`] call on the same argument bits as the per-round
+/// evaluation it replaces, so every consumer sees identical bytes.
+fn ln_of_counts(v: &[f64]) -> Vec<f64> {
+    v.iter()
+        .map(|&x| if x > 0.0 { det_ln(x) } else { 0.0 })
+        .collect()
 }
 
 /// One ECM run of the SUITOR inner loop (`ECM_alg`, source.R:289-344) from an
@@ -652,6 +682,10 @@ pub fn ecm_fit(
     }
     let train_adj = (m * n - held) as f64;
 
+    // Loop-invariant `ln(v)` of the monitor (the counts never move inside the
+    // run): evaluated once here instead of once per round.
+    let lnv = ln_of_counts(v);
+
     let mut xhat = matmul(&w, &h, m, n, rank);
     let mut delta = delta_denom(&xhat).unwrap_or(MIN_VALUE);
     let mut iterations = 0usize;
@@ -676,7 +710,7 @@ pub fn ecm_fit(
                 ))
             }
         };
-        let train = train_monitor(v, &xhat, mask, delta);
+        let train = train_monitor(v, &lnv, &xhat, mask, delta);
         // Upstream monitor transform (source.R:316); the deviance is a sum of
         // non-negative terms, so the max(0) only absorbs rounding noise.
         let lik = (train / train_adj).max(0.0).sqrt();
