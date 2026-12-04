@@ -1,0 +1,76 @@
+---
+title: "The driver-side invariant hoists — one fold mask and one imputation per fold, `ln(v)` out of the ECM monitors, and the ensemble driver on the Endpoints face (bit-identical)"
+---
+
+Date: 2026-12-04. Tasks: a performance unit on the three driver faces of the
+NMF stack — `cv_error` (`src/rust/engine/src/cv.rs`), the ECM monitor inside
+`ecm_fit`, and `nmf_ensemble` (`src/rust/src/replicates.rs`). No stream, no
+golden and no API surface moves: every edit removes recomputation of a value
+that is loop-invariant by construction, and each one names the witness that
+pins the byte identity.
+
+## 1. What was hoisted
+
+| # | site | before | after | why it is the same bytes |
+|---|------|--------|-------|--------------------------|
+| 1 | `cv_error` — the fold masks (`cv.rs:457`) and the initial imputations (`cv.rs:458`) | `fold_mask(m, n, k_folds, f)` + `initial_impute(v, m, n, &mask)` inside the `(rank, fold)` double loop: `max_rank × k_folds` mask builds and `max_rank × k_folds` median imputations | one mask per fold up front, one imputation per fold materialised lazily on the first grid visit | both functions read only `(v, m, n, fold)`; neither rank nor seed appears in their inputs |
+| 2 | `ecm_fit` — the monitor's `ln(x)` (`cv.rs:687`, helper `ln_of_counts` at `cv.rs:586`, consumed by `train_monitor` at `cv.rs:565`) | `det_ln(x)` re-evaluated for every cell of every round of every fit | `lnv = ln_of_counts(v)` once per fit; the monitor reads `lnv[i]` | `v` is immutable inside a run, and `lnv[i]` holds *exactly* the bits `det_ln(x)` returned for `x > 0`; non-positive cells take the no-log branch and never read the slot |
+| 3 | `nmf_ensemble` (`replicates.rs:246`, the kernel call at `:267`) | `nmf::fit_kl_on_stream` — the `TraceMode::Full` face, paying the per-iteration MM objective GEMM | `nmf::fit_kl_on_stream_terminals` — the `TraceMode::Endpoints` face of the same certified loop | this driver reads only `W`/`H`; the MM observer never feeds an update, so the factors are the same bytes (`nmf.rs:439`) |
+
+The asymptotic reading: item 1 removes a factor `max_rank` from the imputation
+work, item 2 removes a factor `iterations` from the monitor's `ln` work, item 3
+removes one `m×n×k` GEMM per iteration from the ensemble driver.
+
+## 2. What cannot move, and the witnesses
+
+- **The streams do not move.** No `StreamId` is added, removed or reordered;
+  `ecm_init` still consumes the per-`(rank, fold, seed)` stream in the same
+  order, and the unit vector is still pushed in `(rank, fold, seed)` order.
+  Therefore no `LAYOUT_ID` rotation and no RNG-golden regeneration
+  (CONTRIBUTING §5) — this devlog records that no golden fixture was touched,
+  which is the required statement of why the refresh protocol does not apply.
+- **The error ordering is preserved.** A fold's imputation can fail
+  (`initial_impute` aborts on a fully held-out row). The cache is filled on
+  first visit, in the order the grid visits the folds, and the failure is
+  rank-independent, so the first failing unit is the same unit as before —
+  the laziness is what buys this, an eager `map` would have hoisted the error
+  to the top of the function.
+- **Bit identity is pinned, not asserted by hand**: the faces themselves by
+  `endpoints_trace_is_the_terminals_of_the_full_trace` (`nmf.rs:1325`, `W`, `H`
+  and `iterations` compared with `assert_eq!`); the ensemble driver by
+  `ensemble_returns_one_factor_pair_per_replicate_on_frozen_streams`
+  (`replicates.rs:467`, each replicate's `W`/`H` against a sequential
+  `fit_kl_on_stream`); the CV grid by `cv_error_is_deterministic_and_seed_separated`
+  (`cv.rs:1091`) plus the grid goldens above it.
+
+## 3. The cost side (stated, not hidden)
+
+- Item 1 trades memory for clock: the cache holds `k_folds` imputed matrices,
+  i.e. `+ k_folds · 8 · m · n` bytes at peak (96 channels × 10 000 samples with
+  10 folds ≈ 74 MB) against `(max_rank − 1) × k_folds` recomputations saved.
+  The grid sizes this engine is used at (`max_rank ≤ 8`, `k_folds ≤ 10`) keep
+  that inside the CV working set, which already holds the full `m×n` matrix
+  several times over.
+- Item 2 adds `+ 8 · m · n` bytes per ECM fit — one `f64` per cell.
+- Item 3 pays nothing extra: the thin face was already the certified shape of
+  the same loop.
+
+## 4. The acceptance battery (2026-12-04, local, R 4.6.2 / rustc 1.100.1)
+
+| gate | verdict |
+|------|---------|
+| `cargo test --workspace` | green (0 failed) |
+| `cargo clippy --workspace -- -D warnings` (the CI caliber, `.github/workflows/ci.yml:671`) | green |
+| `cargo clippy --workspace --all-targets -- -D warnings` | red on `catalog/tests/indel83.rs:128` `single_element_loop` — pre-existing toolchain drift (lint added after the M0-01 caliber), untouched by this unit |
+| `cargo deny check` | green, all four sections (run with `CARGO_HOME` on local disk: the NFS advisory-db lock is unsupported on this host) |
+| `tools/check-dep-direction.sh` | green |
+| `tools/rng-kat.py` | green (4 KATs) |
+| `tools/vendor.sh --check` | red: uncompressed 18 966 021 B vs the 18 610 848 B baseline (+1.9%) — the baseline predates #151, which added `sha2`/`digest`/`block-buffer` to the FFI shell; the drift is in the committed lock, not in this unit |
+| `devtools::test()` (all 115 files, two runs) | 0 failures attributable to this unit; 11 pre-existing failures in the `scenario-*-witness` law tables, all of the form `simpleError` → `S7_error_validation_failed` — S7 1.0.0 (published 2026-11-16) changed the class its validators signal, reproduced with a three-line S7-only script |
+| `R CMD build` + `R CMD check --no-manual` | see the PR body (no quarto on this host → `--no-build-vignettes`) |
+| `tools/docs-sync.R` | green (45 L-H entries, 84 exports / 96 index entries) |
+
+No timing claim is attached to this unit: it is a work-elimination change with
+pinned byte identity, and a wall-clock number off a co-tenanted NFS host would
+be noise (the filetime re-seal devlog of 2026-11-30 documents why this host's
+timings are not admissible as evidence).
