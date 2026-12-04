@@ -143,3 +143,4 @@ test-scenario-convert-witness.R	2	233	T0
 test-scenario-compare-witness.R	4	263	T0
 test-scenario-kselect-witness.R	5	273	T0
 test-scenario-embed-witness.R	2	275	T0
+test-refdb-sha256.R	52	38	T0

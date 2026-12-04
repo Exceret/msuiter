@@ -443,16 +443,19 @@ as.data.frame.MsTreatmentReport <- function(x, ...) x$rows
 print.MsTreatmentReport <- function(x, ...) {
   prov <- attr(x, "provenance")
   att <- attr(x, "attestation")
-  cat("<msuiter treatment report>\n")
-  cat(sprintf("  refdb=%s  build=%s  method=%s  n_boot=%d  seed=%d\n",
+  message("<msuiter treatment report>")
+  message(sprintf("  refdb=%s  build=%s  method=%s  n_boot=%d  seed=%d",
               prov$refdb_version, prov$build, prov$method,
               prov$n_boot, prov$seed))
-  cat(paste0("  ", att$face, "=", att$status, collapse = "  "), "\n")
+  message(paste0("  ", att$face, "=", att$status, collapse = "  "))
   print_attr_table <- function(label, tab) {
-    cat(sprintf("  %s (%d rows):\n", label, nrow(tab)))
+    message(sprintf("  %s (%d rows):", label, nrow(tab)))
     if (nrow(tab)) {
-      print(format(tab, na.str = "-", trim = TRUE), row.names = FALSE,
-            quote = FALSE)
+      # format() yields a character matrix (a string), so route it through
+      # message too, keeping print()'s column alignment via capture.output().
+      message(paste(capture.output(
+        print(format(tab, na.str = "-", trim = TRUE), row.names = FALSE, quote = FALSE)
+      ), collapse = "\n"))
     }
   }
   print_attr_table("association", x$rows)

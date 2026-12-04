@@ -230,6 +230,6 @@ S7::method(format, MsRefDb) <- function(x, ...) {
 }
 
 S7::method(print, MsRefDb) <- function(x, ...) {
-  cat(format(x, ...), "\n", sep = "")
+  message(format(x, ...))
   invisible(x)
 }

@@ -113,6 +113,6 @@ S7::method(format, MsBenchmark) <- function(x, ...) {
 }
 
 S7::method(print, MsBenchmark) <- function(x, ...) {
-  cat(format(x, ...), "\n", sep = "")
+  message(format(x, ...))
   invisible(x)
 }

@@ -132,6 +132,6 @@ S7::method(format, MsComparison) <- function(x, ...) {
 }
 
 S7::method(print, MsComparison) <- function(x, ...) {
-  cat(format(x, ...), "\n", sep = "")
+  message(format(x, ...))
   invisible(x)
 }

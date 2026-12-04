@@ -293,6 +293,6 @@ S7::method(format, MsCatalog) <- function(x, ...) {
 }
 
 S7::method(print, MsCatalog) <- function(x, ...) {
-  cat(format(x, ...), "\n", sep = "")
+  message(format(x, ...))
   invisible(x)
 }

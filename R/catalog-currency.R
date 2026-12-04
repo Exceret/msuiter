@@ -349,27 +349,27 @@ ms_catalog_currency_update <- function(source = NULL, cache = NULL,
 #' @return `x`, invisibly.
 #' @export
 print.ms_catalog_currency_report <- function(x, ...) {
-  cat("msuiter catalog-currency report\n")
-  cat(sprintf("  verdict: %-12s version: %s\n", x$verdict, x$version_state))
-  cat(sprintf("  pinned:  %s (mirror %.12s...  refdb %s)\n",
+  message("msuiter catalog-currency report")
+  message(sprintf("  verdict: %-12s version: %s", x$verdict, x$version_state))
+  message(sprintf("  pinned:  %s (mirror %.12s...  refdb %s)",
               x$pinned$release, x$pinned$mirror_commit, x$pinned$refdb_version))
   if (length(x$pinned$refdb_findings)) {
-    for (f in x$pinned$refdb_findings) cat("    ! ", f, "\n", sep = "")
+    for (f in x$pinned$refdb_findings) message("    ! ", f)
   }
-  cat(sprintf("  latest:  %s (%s)\n",
+  message(sprintf("  latest:  %s (%s)",
               if (identical(x$latest$status, "measured")) x$latest$release else "-",
               x$latest$status))
-  cat(sprintf("  available: %s (%s)\n",
+  message(sprintf("  available: %s (%s)",
               if (identical(x$available$status, "measured"))
                 paste(x$available$releases, collapse = ", ") else "-",
               x$available$status))
   for (k in names(x$cache$docs)) {
     d <- x$cache$docs[[k]]
-    cat(sprintf("  document %-16s %-8s expected %.12s... got %s\n",
+    message(sprintf("  document %-16s %-8s expected %.12s... got %s",
                 k, d$state, d$expected,
                 if (is.na(d$cached)) "(absent)" else paste0(substr(d$cached, 1L, 12L), "...")))
   }
-  for (m in x$messages) cat("  > ", m, "\n", sep = "")
-  for (h in x$hints) cat("  i ", h, "\n", sep = "")
+  for (m in x$messages) message("  > ", m)
+  for (h in x$hints) message("  i ", h)
   invisible(x)
 }

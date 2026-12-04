@@ -268,8 +268,8 @@ ms_run_benchmark <- function(grid, engines = NULL, seed = 1L) {
     }, error = function(e) {
       # Isolation, not silence: the rows below record the death
       # structurally; the cause is printed too (defects are LOUD).
-      cat("ms_run_benchmark: scenario '", sc_name, "' generation failed: ",
-          conditionMessage(e), "\n", sep = "", file = stderr())
+      message("ms_run_benchmark: scenario '", sc_name, "' generation failed: ",
+              conditionMessage(e))
       NULL
     })
     if (is.null(gen)) {
@@ -279,7 +279,7 @@ ms_run_benchmark <- function(grid, engines = NULL, seed = 1L) {
       for (eng_name in names(engines)) {
         rows[[length(rows) + 1L]] <- data.frame(
           .engine = eng_name, .scenario = sc_name, .metric = "cell_error",
-          .estimate = 1, stringsAsFactors = FALSE
+          .estimate = 1L, stringsAsFactors = FALSE
         )
       }
       next
@@ -366,10 +366,9 @@ ms_run_benchmark <- function(grid, engines = NULL, seed = 1L) {
         # The container validator rejects NA estimates: a failed cell
         # reports ONLY its cell_error row (isolation without contract
         # violation) -- and the cause is printed, never eaten.
-        cat("ms_run_benchmark: cell ", eng_name, "/", sc_name,
-            " errored: ", conditionMessage(e), "\n",
-            sep = "", file = stderr())
-        c(cell_error = 1)
+        message("ms_run_benchmark: cell ", eng_name, "/", sc_name,
+                " errored: ", conditionMessage(e))
+        c(cell_error = 1L)
       })
 
       for (m in names(cell)) {

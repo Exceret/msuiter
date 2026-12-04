@@ -152,8 +152,7 @@
       c = "rebuild the bundle with data-raw/build_refdb.R"
     )
   }
-  data <- list()
-  for (nm in names(files)) {
+  data <- lapply(X = names(files), FUN = function(nm) {
     entry <- files[[nm]]
     path <- file.path(dir, paste0(manifest$name, "_", manifest$version), nm)
     if (!file.exists(path)) {
@@ -166,7 +165,7 @@
       )
     }
     bytes <- readBin(path, "raw", file.info(path)$size)
-    got <- .ms_fit_sha256(bytes)
+    got <- .ms_cc_sha256_raw(bytes)
     if (!identical(got, entry$sha256)) {
       msuiter_abort(
         "refdb",
@@ -191,8 +190,8 @@
         c = "rebuild the bundle with data-raw/build_refdb.R"
       )
     }
-    data[[nm]] <- list(entry = entry, matrix = m)
-  }
+     list(entry = entry, matrix = m)
+ } )
   list(manifest = manifest, data = data)
 }
 

@@ -118,6 +118,16 @@
 # ceiling guards manifest-sum consistency only -- it cannot see this gap;
 # the re-seal (per-file FILETIME transcripts now uploaded on every fan-out
 # arm, 2026-11-29) re-mints both this seal and the manifest partition.
+# 2026-12-02 deliberate re-seal 6614 -> 6666: the Rust SHA-256 kernel port
+# (commit 4473982) added tests/testthat/test-refdb-sha256.R to the T0 roster
+# (38 expects). Its byte-identity oracle re-hashes the ~376 KB reference
+# bundle in pure R: locally measured 51.9 s for the five bundled COSMIC files
+# plus 0.3 s for the nine edge payloads (R 4.6.2), sealed at the rounded
+# 52 s weight. Witness: this row is the generator's roster-lockstep fix for
+# the guard-prep byte-gate failure ("weights roster drifts from disk:
+# missing=test-refdb-sha256.R") -- the generator refused to write its temp
+# --out file, and the gate's unguarded readLines() surfaced only
+# "cannot open file '/tmp/Rtmp.../shard-manifest-gate-...'".
 key	value	note
-t0-measured	6614	re-sealed 2026-11-29 from the FILETIME census (run 46274424321, ubuntu-release + ubuntu-oldrel-1 arms, median per file; supersedes the 630 s 2026-11-26 seal whose CS-10..21 rows were 1 s placeholders — the measured wave was 33.0 min, push-run 46213157518 job 141191472078)
+t0-measured	6666	re-sealed 2026-12-02 to 6666 s (the 2026-11-29 FILETIME seal was 6614 s; supersedes the 630 s 2026-11-26 seal): test-refdb-sha256.R joined T0 at a locally measured 52 s (51.9 s pure-R oracle over the five bundled files + 0.3 s edge payloads, R 4.6.2)
 t0-ceiling	8600	t0-measured + one drift class (~30%); re-seal deliberately with a witness

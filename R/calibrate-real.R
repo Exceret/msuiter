@@ -325,7 +325,7 @@ ms_calibration_sanity <- function(catalog_real, sigs_real, n_boot = 200L,
   h_hat <- point$exposures # k x n (count scale, rescale semantics)
   col_tot <- colSums(h_hat)
   # Pseudo-truth shares (zero-total fits degenerate to 0, never NaN).
-  shares <- matrix(0, nrow = nrow(h_hat), ncol = ncol(h_hat))
+  shares <- matrix(0L, nrow = nrow(h_hat), ncol = ncol(h_hat))
   pos <- col_tot > 0L
   if (any(pos)) {
     shares[, pos] <- sweep(h_hat[, pos, drop = FALSE], 2L, col_tot[pos], `/`)
@@ -370,7 +370,7 @@ ms_calibration_sanity <- function(catalog_real, sigs_real, n_boot = 200L,
     truth_level <- h_hat[, live, drop = FALSE] *
       rep(n_level / totals_full[live], each = nrow(h_hat))
     for (d in seq_len(as.integer(n_dilutions))) {
-      dil <- matrix(0, nrow = nrow(counts_full), ncol = ncol(counts_full))
+      dil <- matrix(0L, nrow = nrow(counts_full), ncol = ncol(counts_full))
       for (j in live) {
         dil[, j] <- as.numeric(stats::rmultinom(
           1L, size = n_level, prob = counts_full[, j] / totals_full[[j]]
@@ -446,16 +446,16 @@ ms_calibration_sanity <- function(catalog_real, sigs_real, n_boot = 200L,
 #' @export
 print.ms_calibration_sanity <- function(x, ...) {
   verdict <- if (isTRUE(x$pass)) "PASS" else "FAIL"
-  cat(sprintf("ms_calibration_sanity: %s\n", verdict))
-  cat(sprintf(
-    "  S(N) over levels %s | %d dilutions/level | kept entries: %d | synthetic: %s\n",
+  message(sprintf("ms_calibration_sanity: %s", verdict))
+  message(sprintf(
+    "  S(N) over levels %s | %d dilutions/level | kept entries: %d | synthetic: %s",
     msuiter_quote_trunc(x$dilution_sizes), x$n_dilutions, nrow(x$kept),
     if (x$synthetic_used) "supplied" else "floor band only"
   ))
   print(x$s_curve[, c("n", "s", "se", "within")], row.names = FALSE)
   if (x$systematic_inversion) {
-    cat(sprintf(
-      "  systematic inversion along N (%d inverted steps at levels %s)\n",
+    message(sprintf(
+      "  systematic inversion along N (%d inverted steps at levels %s)",
       x$n_inversions, msuiter_quote_trunc(x$inverted_at)
     ))
   }

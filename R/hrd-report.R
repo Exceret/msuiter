@@ -349,10 +349,10 @@ as.data.frame.MsHrdReport <- function(x, ...) x$rows
 #' @export
 print.MsHrdReport <- function(x, ...) {
   rows <- x$rows
-  cat("<msuiter HRD report>\n")
-  cat(sprintf("  genome=%s  caller=%s  assay=%s\n", x$genome,
+  message("<msuiter HRD report>")
+  message(sprintf("  genome=%s  caller=%s  assay=%s", x$genome,
               if (is.null(x$caller)) "(none)" else x$caller, x$assay))
-  cat(sprintf("  samples=%d\n", nrow(rows)))
+  message(sprintf("  samples=%d", nrow(rows)))
   if (nrow(rows)) {
     print(rows, row.names = FALSE)
   } else {
