@@ -141,3 +141,48 @@ test_that("the guard reddens on a fabricated replacement-form line", {
   cat("DG CONTROL: probes=", length(probe), " caught=", sum(caught),
       " sanctioned-clean=", sum(clean), "\n", sep = "")
 })
+
+# The source law above reads R/. This block asserts the runtime effect the
+# source law exists to prevent: a replacement-form registration binds the
+# generic NAME in the loaded namespace (verified: the bound value is
+# base::print / base::format itself), and base's loader then misfiles the
+# package's plain-S3 methods into the namespace's OWN .__S3MethodsTable__.
+# instead of the generic's home table, darkening UseMethod() dispatch. Only
+# FOREIGN generics are checked: the package's *own* generics (fit_engine,
+# ms_tally, ...) are defined in the namespace by design, so a local binding
+# for them is correct; a foreign generic (print, format, as.data.frame) must
+# reach us only through imports. Skipped when the namespace cannot be loaded,
+# so the source law at the top stays portable.
+test_that("no foreign generic is shadowed in the loaded namespace", {
+  ns <- if (isNamespaceLoaded("msuiter")) asNamespace("msuiter") else
+    tryCatch(loadNamespace("msuiter"), error = function(e) NULL)
+  if (is.null(ns)) skip("msuiter namespace not loadable here")
+
+  census <- .ms_dg_census()
+  foreign <- sort(unique(c(census$s3, census$foreign)))
+  if (!length(foreign)) skip("repo root not reachable")
+  shadowed <- foreign[vapply(foreign, function(g)
+    exists(g, envir = ns, inherits = FALSE), logical(1L))]
+  expect_identical(shadowed, character(),
+    info = paste0("namespace-local bindings shadow foreign generics: ",
+                  paste(shadowed, collapse = ", ")))
+
+  # A misfiled plain-S3 method lands in the namespace's own table; base's
+  # table must hold every one of them instead (R/zzz.R re-homes them).
+  info <- getNamespaceInfo(ns, "S3methods")
+  if (!is.null(info) && length(info) && !is.null(dim(info))) {
+    g <- as.character(info[, 1L]); k <- as.character(info[, 2L])
+    keep <- !is.na(g) & nzchar(g) & !is.na(k) & nzchar(k) &
+      !grepl("::", k, fixed = TRUE)
+    tab <- baseenv()[[".__S3MethodsTable__."]]
+    nm <- paste0(g[keep], ".", k[keep])
+    miss <- nm[!vapply(nm,
+      function(x) exists(x, envir = tab, inherits = FALSE), logical(1L))]
+    expect_identical(miss, character(),
+      info = paste0("plain-S3 methods absent from base's table: ",
+                    paste(miss, collapse = ", ")))
+    cat("DG RUNTIME: shadowed=", length(shadowed),
+        " plain-registered=", sum(keep),
+        " missing-from-home=", length(miss), "\n", sep = "")
+  }
+})
