@@ -23,6 +23,7 @@ shard	file	seconds	tier
 4	test-scenario-segments-witness.R	2	T0
 4	test-site-claim-gate.R	93	T0
 4	test-vendor-gate-law.R	1	T0
+5	test-calibration-window-sync.R	0	T0
 5	test-capability-matrix-truth.R	0	T0
 5	test-catalog-tally.R	1	T0
 5	test-channels-reference.R	0	T0
@@ -47,6 +48,7 @@ shard	file	seconds	tier
 5	test-ffi-probes.R	0	T0
 5	test-ffi-surface-drift.R	0	T0
 5	test-ffi-tally.R	0	T0
+5	test-fit-constants-sync.R	0	T0
 5	test-fit.R	1	T0
 5	test-gitignore-hygiene.R	0	T0
 5	test-hrd-independent.R	0	T0
@@ -55,6 +57,7 @@ shard	file	seconds	tier
 5	test-io-sv.R	0	T0
 5	test-islam-xval.R	0	T0
 5	test-kernel-cli.R	1	T0
+5	test-kernel-constants-sync.R	0	T0
 5	test-kernel-gate-evidence.R	0	T0
 5	test-kernel-pipeline-parse.R	0	T0
 5	test-kernel-pipeline-status.R	0	T0
