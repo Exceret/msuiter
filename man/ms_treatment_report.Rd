@@ -16,16 +16,16 @@ ms_treatment_report(
 )
 }
 \arguments{
-\item{catalog}{An [MsCatalog] in SBS96 channel space.}
+\item{catalog}{An \link{MsCatalog} in SBS96 channel space.}
 
-\item{treatments}{`NULL` or a data.frame with columns `sample` (catalog
-ids) and `treatment` (a governed class label or `NA` for unexposed).}
+\item{treatments}{\code{NULL} or a data.frame with columns \code{sample} (catalog
+ids) and \code{treatment} (a governed class label or \code{NA} for unexposed).}
 
-\item{clonality}{`NULL` or a data.frame with columns `sample`, `signature`
-and `clonal_fraction` in `[0, 1]`, covering every sample x governed-
+\item{clonality}{\code{NULL} or a data.frame with columns \code{sample}, \code{signature}
+and \code{clonal_fraction} in \verb{[0, 1]}, covering every sample x governed-
 signature cell exactly once.}
 
-\item{exposure_map}{`NULL` for the governed default map, or a named list
+\item{exposure_map}{\code{NULL} for the governed default map, or a named list
 binding therapy classes to bundled-refdb signature labels.}
 
 \item{n_boot}{Bootstrap replicate count (delegated scalar gate).}
@@ -34,31 +34,31 @@ binding therapy classes to bundled-refdb signature labels.}
 
 \item{build}{Reference build for the bundled refdb dictionary.}
 
-\item{method}{Fit method (delegated to [ms_fit_bootstrap()]).}
+\item{method}{Fit method (delegated to \code{\link[=ms_fit_bootstrap]{ms_fit_bootstrap()}}).}
 }
 \value{
-An object of class `MsTreatmentReport`. [as.data.frame()][as.data.frame.MsTreatmentReport]
-  yields the association table (`treatment`, `signature`, `n_exposed`,
-  `n_unexposed`, `prevalence_exposed`, `prevalence_unexposed`,
-  `mean_exposed`, `mean_unexposed`, `contrast`, `contrast_lower`,
-  `contrast_upper`, `is_associated`). `is_associated` is an effect-size
-  call: the bootstrap interval must clear zero by the adjudication floor
-  `.MS_TRT_ASSOC_FLOOR` (50 exposure-count units, documented at the
-  constant). The clonal-timing table (attrs
-  `timing`: `treatment`, `signature`, `n_exposed`, `exposure_pre`,
-  `exposure_post`, `pre_lower`, `pre_upper`, `post_lower`, `post_upper`),
-  the degradation ledger (attr `attestation`: `face`, `status`, `detail`)
-  and the run record (attr `provenance`) ride as attributes.
+An object of class \code{MsTreatmentReport}. \link[=as.data.frame.MsTreatmentReport]{as.data.frame()}
+yields the association table (\code{treatment}, \code{signature}, \code{n_exposed},
+\code{n_unexposed}, \code{prevalence_exposed}, \code{prevalence_unexposed},
+\code{mean_exposed}, \code{mean_unexposed}, \code{contrast}, \code{contrast_lower},
+\code{contrast_upper}, \code{is_associated}). \code{is_associated} is an effect-size
+call: the bootstrap interval must clear zero by the adjudication floor
+\code{.MS_TRT_ASSOC_FLOOR} (50 exposure-count units, documented at the
+constant). The clonal-timing table (attrs
+\code{timing}: \code{treatment}, \code{signature}, \code{n_exposed}, \code{exposure_pre},
+\code{exposure_post}, \code{pre_lower}, \code{pre_upper}, \code{post_lower}, \code{post_upper}),
+the degradation ledger (attr \code{attestation}: \code{face}, \code{status}, \code{detail})
+and the run record (attr \code{provenance}) ride as attributes.
 }
 \description{
 Adjudicates which governed therapy class associates which officially
 recognised signature in a fitted cohort. Point estimates delegate to the
 public fit face; interval estimates ride the public bootstrap face
-([ms_fit_bootstrap()]) -- this module never reimplements a resampler.
+(\code{\link[=ms_fit_bootstrap]{ms_fit_bootstrap()}}) -- this module never reimplements a resampler.
 Without treatment records the association face degrades honestly (empty
 table plus attestation) instead of fabricating groups; without clonality
 records the timing face does the same.
 }
 \seealso{
-[ms_fit()] and [ms_fit_bootstrap()] for the delegated fit faces.
+\code{\link[=ms_fit]{ms_fit()}} and \code{\link[=ms_fit_bootstrap]{ms_fit_bootstrap()}} for the delegated fit faces.
 }

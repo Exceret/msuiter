@@ -14,18 +14,18 @@ MsVariants(table = NULL, genome = character(0), provenance = list())
 \item{provenance}{named list with the somaticness signal fields.}
 }
 \description{
-An [MsVariants] object holds a canonical variant table plus the genome
+An \link{MsVariants} object holds a canonical variant table plus the genome
 build and the somaticness signal provenance. It is the input container
-for [ms_catalog()] and the tally step. Channel/label matching everywhere
+for \code{\link[=ms_catalog]{ms_catalog()}} and the tally step. Channel/label matching everywhere
 in msuiter is by label, never by position.
 }
 \details{
-Required columns of `table`: `chrom`, `start`, `end`, `ref`, `alt`.
-Optional columns: `vaf` (numeric in [0, 1]) and `filter` (character,
+Required columns of \code{table}: \code{chrom}, \code{start}, \code{end}, \code{ref}, \code{alt}.
+Optional columns: \code{vaf} (numeric in \link{0, 1}) and \code{filter} (character,
 FILTER confidence passthrough). Coordinates are 1-based and closed
-(`start >= 1`, `end >= start`); alleles are uppercase `A/C/G/T/N`.
+(\code{start >= 1}, \code{end >= start}); alleles are uppercase \code{A/C/G/T/N}.
 
-Required `provenance` fields: `caller` (non-empty character) and
-`matched_normal` (single character, `"none"` for tumor-only calls).
-Optional field: `vaf_floor` (numeric in [0, 1]).
+Required \code{provenance} fields: \code{caller} (non-empty character) and
+\code{matched_normal} (single character, \code{"none"} for tumor-only calls).
+Optional field: \code{vaf_floor} (numeric in \link{0, 1}).
 }

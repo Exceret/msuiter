@@ -14,7 +14,7 @@ ms_embed(
 }
 \arguments{
 \item{exposures}{k x n exposure matrix (rows = signatures, columns =
-samples), or an [MsSignature].}
+samples), or an \link{MsSignature}.}
 
 \item{method}{"umap" (uwot; Suggests) or "kmeans" (stats, always
 available).}
@@ -28,8 +28,8 @@ row. kmeans is bitwise deterministic for a given input regardless.}
 }
 \value{
 A data.frame: sample, embed_1, embed_2 (UMAP coordinates, or
-  for kmeans the sample's loadings on the first two signature axes —
-  a deterministic projection, not an embedding), cluster.
+for kmeans the sample's loadings on the first two signature axes —
+a deterministic projection, not an embedding), cluster.
 }
 \description{
 Projects the samples of an exposure matrix to 2-D (UMAP via uwot, or

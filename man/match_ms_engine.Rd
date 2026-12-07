@@ -7,17 +7,17 @@
 match_ms_engine(name_or_engine)
 }
 \arguments{
-\item{name_or_engine}{an [MsEngine] object (returned as-is) or a single
+\item{name_or_engine}{an \link{MsEngine} object (returned as-is) or a single
 string naming a registered engine.}
 }
 \value{
-an [MsEngine] spec built from the registered engine class defaults.
+an \link{MsEngine} spec built from the registered engine class defaults.
 }
 \description{
-`match_ms_engine()` implements the method-argument discipline (A14):
-[MsEngine] objects are first-class citizens and pass through unchanged;
+\code{match_ms_engine()} implements the method-argument discipline (A14):
+\link{MsEngine} objects are first-class citizens and pass through unchanged;
 strings are sugar resolved against the engine registry. Resolution failure
 lists every available engine name. Resolving a non-certified engine
-(`certified` is `"self-reported"` or `"unknown"`) raises a one-time warning
+(\code{certified} is \code{"self-reported"} or \code{"unknown"}) raises a one-time warning
 per session per engine.
 }

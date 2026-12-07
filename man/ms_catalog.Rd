@@ -8,22 +8,22 @@ ms_catalog(counts, channels, samples, provenance)
 }
 \arguments{
 \item{counts}{numeric matrix (channels x samples) with rownames equal to
-the channel labels and colnames equal to `samples`.}
+the channel labels and colnames equal to \code{samples}.}
 
-\item{channels}{channel-registry snapshot: a named list with `name`
-(table id, e.g. `"SBS96"`) and `labels` (canonical labels). A `hash`
+\item{channels}{channel-registry snapshot: a named list with \code{name}
+(table id, e.g. \code{"SBS96"}) and \code{labels} (canonical labels). A \code{hash}
 element is computed automatically and must not be forged.}
 
 \item{samples}{character vector of sample ids.}
 
-\item{provenance}{named list; must carry `genome` (the build label).}
+\item{provenance}{named list; must carry \code{genome} (the build label).}
 }
 \value{
-An [MsCatalog] object.
+An \link{MsCatalog} object.
 }
 \description{
-Builds and validates an [MsCatalog]. The channel-snapshot hash is computed
-from the labels; violations raise errors of class `msuiter_error_catalog`.
+Builds and validates an \link{MsCatalog}. The channel-snapshot hash is computed
+from the labels; violations raise errors of class \code{msuiter_error_catalog}.
 }
 \examples{
 labels <- paste0("CH", 1:4)

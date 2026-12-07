@@ -7,12 +7,12 @@
 \method{print}{MsQcProvenance}(x, ...)
 }
 \arguments{
-\item{x}{An `MsQcProvenance` as returned by [ms_qc_provenance()].}
+\item{x}{An \code{MsQcProvenance} as returned by \code{\link[=ms_qc_provenance]{ms_qc_provenance()}}.}
 
 \item{...}{Further arguments (unused; compatibility with the generic).}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 }
 \description{
 Print a provenance checklist

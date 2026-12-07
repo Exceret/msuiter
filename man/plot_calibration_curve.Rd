@@ -7,30 +7,30 @@
 plot_calibration_curve(calibration_df, window = NULL, se = TRUE)
 }
 \arguments{
-\item{calibration_df}{A data.frame as returned by [ms_calibration_grid()]
-(columns `n`, `share`, `mean_coverage`, `se`, `pass_window`).}
+\item{calibration_df}{A data.frame as returned by \code{\link[=ms_calibration_grid]{ms_calibration_grid()}}
+(columns \code{n}, \code{share}, \code{mean_coverage}, \code{se}, \code{pass_window}).}
 
-\item{window}{Numeric `c(lo, hi)`: the shaded acceptance band. Defaults
-to the table's recorded `window` attribute, falling back to the frozen
-`c(0.930, 0.970)`.}
+\item{window}{Numeric \code{c(lo, hi)}: the shaded acceptance band. Defaults
+to the table's recorded \code{window} attribute, falling back to the frozen
+\code{c(0.930, 0.970)}.}
 
-\item{se}{Single logical (default `TRUE`): draw the binomial standard
-errors (requires the `se` column).}
+\item{se}{Single logical (default \code{TRUE}): draw the binomial standard
+errors (requires the \code{se} column).}
 }
 \value{
-A ggplot object. All violations raise `msuiter_error_*`
-  conditions (including the missing-ggplot2 case: ggplot2 is a Suggests
-  dependency and is required only at call time).
+A ggplot object. All violations raise \verb{msuiter_error_*}
+conditions (including the missing-ggplot2 case: ggplot2 is a Suggests
+dependency and is required only at call time).
 }
 \description{
-`plot_calibration_curve()` renders an empirical-coverage-vs-N curve from
-an [ms_calibration_grid()] table (U-M3b-05): one facet per true share,
+\code{plot_calibration_curve()} renders an empirical-coverage-vs-N curve from
+an \code{\link[=ms_calibration_grid]{ms_calibration_grid()}} table (U-M3b-05): one facet per true share,
 the acceptance window as a shaded band, per-cell binomial standard
 errors as error bars, and cells outside the window as red cross markers.
-The plot is the visual twin of [ms_calibration_verdict()] -- it never
-re-judges, it only marks the kernel-side `pass_window` column.
+The plot is the visual twin of \code{\link[=ms_calibration_verdict]{ms_calibration_verdict()}} -- it never
+re-judges, it only marks the kernel-side \code{pass_window} column.
 }
 \seealso{
-[ms_calibration_grid()] for the measurement,
-  [ms_calibration_verdict()] for the automated gate.
+\code{\link[=ms_calibration_grid]{ms_calibration_grid()}} for the measurement,
+\code{\link[=ms_calibration_verdict]{ms_calibration_verdict()}} for the automated gate.
 }

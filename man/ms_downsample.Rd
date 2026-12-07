@@ -7,21 +7,21 @@
 ms_downsample(catalog, depth = "min", seed = 1L)
 }
 \arguments{
-\item{catalog}{An [MsCatalog].}
+\item{catalog}{An \link{MsCatalog}.}
 
 \item{depth}{A positive whole number (the common depth) or the string
-`"min"` (use the smallest live-sample total).}
+\code{"min"} (use the smallest live-sample total).}
 
 \item{seed}{Single finite seed for the multinomial draws.}
 }
 \value{
-A new [MsCatalog] with the same channels/labels/samples and a
-  `downsample` provenance record.
+A new \link{MsCatalog} with the same channels/labels/samples and a
+\code{downsample} provenance record.
 }
 \description{
-Down-samples every live sample of an [MsCatalog] to a common mutation
+Down-samples every live sample of an \link{MsCatalog} to a common mutation
 burden through \code{Multinomial(depth, counts_j / total_j)} — the same
 law as the real-data sanity harness. Samples already at or below
-`depth` are kept verbatim (never upsampled); zero-total samples stay
+\code{depth} are kept verbatim (never upsampled); zero-total samples stay
 zero. Deterministic for a given catalog and seed.
 }

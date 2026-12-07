@@ -8,16 +8,16 @@ plot_signature_catalog(matrix, columns = NULL, mode = c("share", "count"))
 }
 \arguments{
 \item{matrix}{An m x k numeric matrix in canonical order (k <= 20
-sensible), or an [MsSignature].}
+sensible), or an \link{MsSignature}.}
 
 \item{columns}{Column selection (default: all).}
 
-\item{mode}{"share" or "count" (see [plot_catalog_profile()]).}
+\item{mode}{"share" or "count" (see \code{\link[=plot_catalog_profile]{plot_catalog_profile()}}).}
 }
 \value{
 A ggplot object.
 }
 \description{
 One panel per signature, the same COSMIC semantics as
-[plot_catalog_profile()].
+\code{\link[=plot_catalog_profile]{plot_catalog_profile()}}.
 }

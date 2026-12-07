@@ -7,13 +7,13 @@
 \method{print}{MsQcMechanismChannels}(x, ...)
 }
 \arguments{
-\item{x}{An `MsQcMechanismChannels` as returned by
-[ms_qc_mechanism_channels()].}
+\item{x}{An \code{MsQcMechanismChannels} as returned by
+\code{\link[=ms_qc_mechanism_channels]{ms_qc_mechanism_channels()}}.}
 
 \item{...}{Further arguments (unused; compatibility with the generic).}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 }
 \description{
 Print a mechanism-channel roster

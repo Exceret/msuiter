@@ -8,16 +8,16 @@ ms_sitrep()
 }
 \value{
 A named list (invisibly) with the collected sections:
-  `r_version`, `package_version`, `rust_core`, `threads`, `refdb`,
-  `options`, `not_yet_available`.
+\code{r_version}, \code{package_version}, \code{rust_core}, \code{threads}, \code{refdb},
+\code{options}, \code{not_yet_available}.
 }
 \description{
 Prints and (invisibly) returns the state of the installation: R and
 package versions, the compiled Rust compute core (toolchain reported
-through the `msffi_build_info` FFI probe), the per-call thread-pool
+through the \code{msffi_build_info} FFI probe), the per-call thread-pool
 configuration, the bundled reference-database status and the
 msuiter-related options. Items that do not exist in this release are
-reported as `"not yet available"` rather than guessed.
+reported as \code{"not yet available"} rather than guessed.
 }
 \examples{
 ms_sitrep()

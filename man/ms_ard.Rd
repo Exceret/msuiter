@@ -16,11 +16,11 @@ ms_ard(a0 = 10L, b0 = 5L, tol = 1e-05, max_iter = 2000L, seed = 1L)
 \item{seed}{initializer seed (in-house PCG64 stream).}
 }
 \value{
-an [MsArd] spec object.
+an \link{MsArd} spec object.
 }
 \description{
-Build an [MsArd] spec for [ms_extract(method =)]: KL likelihood with an
+Build an \link{MsArd} spec for \link{ms_extract(method =)}: KL likelihood with an
 ARD prior over component precisions (SignatureAnalyzer semantics) and
-automatic rank pruning — the returned fit reports `k_est <= k0` active
+automatic rank pruning — the returned fit reports \code{k_est <= k0} active
 components.
 }

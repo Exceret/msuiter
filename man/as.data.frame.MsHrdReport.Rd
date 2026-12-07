@@ -7,7 +7,7 @@
 \method{as.data.frame}{MsHrdReport}(x, ...)
 }
 \arguments{
-\item{x}{An `MsHrdReport` as returned by [ms_hrd_report()].}
+\item{x}{An \code{MsHrdReport} as returned by \code{\link[=ms_hrd_report]{ms_hrd_report()}}.}
 
 \item{...}{Further arguments (unused; compatibility with the generic).}
 }
@@ -15,6 +15,6 @@
 The report's all-atomic per-sample table.
 }
 \description{
-All-atomic per-sample view of an `MsHrdReport`: one row per sample with the
-contract columns documented in [ms_hrd_report()].
+All-atomic per-sample view of an \code{MsHrdReport}: one row per sample with the
+contract columns documented in \code{\link[=ms_hrd_report]{ms_hrd_report()}}.
 }

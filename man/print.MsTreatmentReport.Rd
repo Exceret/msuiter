@@ -7,14 +7,14 @@
 \method{print}{MsTreatmentReport}(x, ...)
 }
 \arguments{
-\item{x}{An `MsTreatmentReport` as returned by [ms_treatment_report()].}
+\item{x}{An \code{MsTreatmentReport} as returned by \code{\link[=ms_treatment_report]{ms_treatment_report()}}.}
 
 \item{...}{Further arguments (unused; compatibility with the generic).}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 }
 \description{
-Compact print of an `MsTreatmentReport`: the provenance line, the
+Compact print of an \code{MsTreatmentReport}: the provenance line, the
 attestation ledger and both tables.
 }

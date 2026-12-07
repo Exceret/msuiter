@@ -21,9 +21,9 @@ MsSparse(
 )
 }
 \arguments{
-\item{name}{registry key; fixed to `"sparse"`.}
+\item{name}{registry key; fixed to \code{"sparse"}.}
 
-\item{mode}{spec mode; fixed to `"extract"`.}
+\item{mode}{spec mode; fixed to \code{"extract"}.}
 
 \item{params}{named list of hyper-parameters (empty: the sparse
 hyper-parameters live in the dedicated properties below).}
@@ -35,7 +35,7 @@ deterministic.}
 
 \item{label}{human-readable engine label.}
 
-\item{variant}{`"volume"` or `"l1"`.}
+\item{variant}{\code{"volume"} or \code{"l1"}.}
 
 \item{lambda}{penalty on the signatures (volume strength / H-row L1).}
 
@@ -49,14 +49,14 @@ kernel default 1).}
 
 \item{max_iter}{single positive whole number of update iterations.}
 
-\item{seed}{single whole number in `[0, 2^31 - 1]`.}
+\item{seed}{single whole number in \verb{[0, 2^31 - 1]}.}
 }
 \description{
-[MsSparse] is the concrete [MsEngine] spec for penalized sparse NMF
-extraction (U-M2-05): `"volume"` = KL likelihood with a log-det volume
-regularizer on W (Leplat-Gillis-Ang), `"l1"` = KL with L1 penalties on
+\link{MsSparse} is the concrete \link{MsEngine} spec for penalized sparse NMF
+extraction (U-M2-05): \code{"volume"} = KL likelihood with a log-det volume
+regularizer on W (Leplat-Gillis-Ang), \code{"l1"} = KL with L1 penalties on
 both factors (Hoyer/Cichocki KL-L1L1 MU; SparseSignatures itself is
 least-squares + LASSO — attribution erratum in engine/sparse.rs).
 mu = 0 degenerates). Build one
-with [ms_sparse()]. Violations raise `msuiter_error_engine`.
+with \code{\link[=ms_sparse]{ms_sparse()}}. Violations raise \code{msuiter_error_engine}.
 }

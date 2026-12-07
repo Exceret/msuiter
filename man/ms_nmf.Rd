@@ -7,26 +7,26 @@
 ms_nmf(engine = "kl", max_iter = 500L, seed = 1L)
 }
 \arguments{
-\item{engine}{one of `"kl"` (generalized KL divergence, the D6 default:
+\item{engine}{one of \code{"kl"} (generalized KL divergence, the D6 default:
 the multiplicative updates are the Poisson MLE of the multinomial
-catalog model) or `"eu"` (squared Frobenius). Stored on the spec's
-`variant` property.}
+catalog model) or \code{"eu"} (squared Frobenius). Stored on the spec's
+\code{variant} property.}
 
 \item{max_iter}{single positive whole number of multiplicative-update
 iterations (no early stopping: a run is a pure function of its inputs).}
 
-\item{seed}{single whole number in `[0, 2^31 - 1]` seeding the in-house
+\item{seed}{single whole number in \verb{[0, 2^31 - 1]} seeding the in-house
 PCG64 stream of the initializer.}
 }
 \value{
-An [MsNmf] object (an [MsEngine] subclass).
+An \link{MsNmf} object (an \link{MsEngine} subclass).
 }
 \description{
-`ms_nmf()` builds an [MsNmf] spec for [ms_extract()]: non-negative
-matrix factorization on the Rust kernel (`engine::nmf`, U-M1s-02) with
+\code{ms_nmf()} builds an \link{MsNmf} spec for \code{\link[=ms_extract]{ms_extract()}}: non-negative
+matrix factorization on the Rust kernel (\code{engine::nmf}, U-M1s-02) with
 the hyper-parameters frozen at factory time. The returned object is the
-first-class `method` citizen (A14); the string `"nmf"` is sugar that
-resolves to the registered factory defaults via [match_ms_engine()].
+first-class \code{method} citizen (A14); the string \code{"nmf"} is sugar that
+resolves to the registered factory defaults via \code{\link[=match_ms_engine]{match_ms_engine()}}.
 }
 \examples{
 ms_nmf()                       # D6 default: KL, 500 iterations, seed 1

@@ -7,7 +7,7 @@
 \method{as.data.frame}{MsTreatmentReport}(x, ...)
 }
 \arguments{
-\item{x}{An `MsTreatmentReport` as returned by [ms_treatment_report()].}
+\item{x}{An \code{MsTreatmentReport} as returned by \code{\link[=ms_treatment_report]{ms_treatment_report()}}.}
 
 \item{...}{Further arguments (unused; compatibility with the generic).}
 }
@@ -15,6 +15,6 @@
 The report's association table.
 }
 \description{
-All-atomic association view of an `MsTreatmentReport`: one row per
-treatment x governed-signature cell, as documented in [ms_treatment_report()].
+All-atomic association view of an \code{MsTreatmentReport}: one row per
+treatment x governed-signature cell, as documented in \code{\link[=ms_treatment_report]{ms_treatment_report()}}.
 }

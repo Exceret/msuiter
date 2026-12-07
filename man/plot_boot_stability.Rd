@@ -7,7 +7,7 @@
 plot_boot_stability(fit, sample = 1L)
 }
 \arguments{
-\item{fit}{An [MsFit] produced by [ms_fit_bootstrap()].}
+\item{fit}{An \link{MsFit} produced by \code{\link[=ms_fit_bootstrap]{ms_fit_bootstrap()}}.}
 
 \item{sample}{Sample name or index (one column).}
 }

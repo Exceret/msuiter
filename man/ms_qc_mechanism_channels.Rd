@@ -7,9 +7,9 @@
 ms_qc_mechanism_channels()
 }
 \value{
-An `MsQcMechanismChannels` data.frame of 32 rows in SBS96
-  registry order, columns in the frozen order `label`, `mechanism`
-  ("oxoG" / "ffpe"), `citation`.
+An \code{MsQcMechanismChannels} data.frame of 32 rows in SBS96
+registry order, columns in the frozen order \code{label}, \code{mechanism}
+("oxoG" / "ffpe"), \code{citation}.
 }
 \description{
 The channel membership of the two certified mechanism sentinels: the
@@ -20,9 +20,9 @@ of the sentries surface -- which specific channels a per-sample
 sentinel share counts.
 }
 \references{
-Design memo `paper/devlog-2026-10-04-M4-02b-qc-memo.qmd` section 1 and
+Design memo \verb{paper/devlog-2026-10-04-M4-02b-qc-memo.qmd} section 1 and
 section 3 (the two mechanism families); computation core
-`R/ms-qc-report.R` (.ms_qc_gt_channels / .ms_qc_ct_channels and their
+\code{R/ms-qc-report.R} (.ms_qc_gt_channels / .ms_qc_ct_channels and their
 header note on the pyrimidine view). oxoG: Costello et al., NAR 2013
 (doi:10.1093/nar/gks1443); FFPE: Guo et al., Nat Commun 2022
 (doi:10.1038/s41467-022-32041-5).
