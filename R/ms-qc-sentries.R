@@ -305,7 +305,9 @@ ms_qc_roster_share <- function(catalog, signatures, exposures) {
   }
   counts <- catalog@counts
   labels <- as.character(catalog@channels$labels)
-  plan <- .ms_qc_channel_plan(labels, nrow(counts))
+  # fail-closed SBS96 channel-plan guard (msuiter_abort on any other
+  # channel count); the report reads its own roster block below
+  .ms_qc_channel_plan(labels, nrow(counts))
   rb <- .ms_qc_roster_block(counts, labels, nrow(counts),
                             signatures, exposures)
   out <- data.frame(

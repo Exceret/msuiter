@@ -121,7 +121,9 @@ ms_export <- function(x, format = "cosmic", file = NULL) {
       c = "pass a catalog (counts) or a signature set (probabilities)"
     )
   }
-  table_nm <- .ms_io_resolve_table(rownames(mat))
+  # validates channel labels against the registry's canonical row order
+  # (msuiter_abort("input", ...) on mismatch); the resolved name is unused here
+  .ms_io_resolve_table(rownames(mat))
   if (is.null(cols)) {
     cols <- if (S7::S7_inherits(x, MsCatalog)) x@samples else
       paste0("col", seq_len(ncol(mat)))

@@ -215,7 +215,6 @@
     dim = nrow(P),
     thresholds = as.numeric(taus)
   ))
-  k_est <- ncol(P)
   rows <- vector("list", length(raw$threshold))
   classes <- vector("list", length(raw$threshold))
   offset <- 0L

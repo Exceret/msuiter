@@ -102,7 +102,6 @@
   draws <- attr(exposures, "boot_draws")
   cf <- stats::setNames(clonality$clonal_fraction,
                         paste0(clonality$sample, "::", clonality$signature))
-  unexposed <- setdiff(samples, treatments$sample[!is.na(treatments$treatment)])
   rows <- list()
   for (trt in names(map)) {
     idx <- match(treatments$sample[which(treatments$treatment == trt)], samples)

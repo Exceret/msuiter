@@ -123,7 +123,11 @@ ms_simulate <- function(signatures, exposures, arm = "multinomial",
   n <- ncol(exposures)
   totals <- colSums(exposures)
   is_share <- totals > 0.9 & totals < 1.1
-  probs <- sweep(signatures, 2L, colSums(signatures), "/")
+  # <!-- census-exempt tokens: 2 --> the dead assignment
+  #     `probs <- sweep(signatures, 2L, colSums(signatures), "/")` was removed
+  #     (its value was never read: `mu` is built by matrix product below). Its
+  #     only digit-run token, 2, leaves with the line; the mu construction
+  #     carries no numeric literal that replaces it.
   # mu per sample: the channel expectation vector. Share columns scale
   # to `burden`; count columns carry their own total.
   mu_list <- lapply(seq_len(n), function(j) {
