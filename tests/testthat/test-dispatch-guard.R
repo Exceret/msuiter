@@ -168,7 +168,10 @@ test_that("no foreign generic is shadowed in the loaded namespace", {
                   paste(shadowed, collapse = ", ")))
 
   # A misfiled plain-S3 method lands in the namespace's own table; base's
-  # table must hold every one of them instead (R/zzz.R re-homes them).
+  # table must hold every one of them instead. This assertion is deliberately
+  # mechanism-neutral: on this branch the invariant holds by construction (R/
+  # registers via S7::`method<-`, so nothing is ever misfiled), and it would
+  # hold equally under a runtime re-homing shim in R/zzz.R.
   info <- getNamespaceInfo(ns, "S3methods")
   if (!is.null(info) && length(info) && !is.null(dim(info))) {
     g <- as.character(info[, 1L]); k <- as.character(info[, 2L])
