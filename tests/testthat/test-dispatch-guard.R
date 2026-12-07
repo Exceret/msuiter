@@ -56,6 +56,28 @@
   unique(trimws(inside))
 }
 
+# The package's OWN S7 generics (`g <- S7::new_generic("g", ...)` in R/).
+# The replacement form leaks the generic's own name the same way; there the
+# leak coincides with the namespace binding so it is benign today, but the
+# form is still the documented footgun and the direct-call form is the one
+# S7 documents. Cover them with the same source-level law.
+.ms_dg_own_generics <- function() {
+  files <- .ms_dg_sources()
+  if (!length(files)) return(character())
+  pat <- "^[[:space:]]*([A-Za-z_.][A-Za-z0-9_.]*)[[:space:]]*<-"
+  want <- "[[:space:]]*S7::new_generic\\("
+  out <- character()
+  for (f in files) {
+    ln <- readLines(f, warn = FALSE)
+    hit <- grep(want, ln)
+    for (i in hit) {
+      m <- regmatches(ln[i], regexec(pat, ln[i]))
+      if (length(m[[1L]]) >= 2L) out <- c(out, m[[1L]][[2L]])
+    }
+  }
+  unique(out)
+}
+
 test_that("no replacement-form S7 registration shadows an S3 generic", {
   files <- .ms_dg_sources()
   if (!length(files)) skip("repo root not reachable")
@@ -79,6 +101,32 @@ test_that("no replacement-form S7 registration shadows an S3 generic", {
   }
   expect_identical(bad, list(), info = paste(unlist(bad), collapse = "\n"))
   cat("DG CENSUS: files=", length(files), " generics=", length(generics),
+      " violations=0\n", sep = "")
+})
+
+test_that("no replacement-form S7 registration for an own generic", {
+  files <- .ms_dg_sources()
+  if (!length(files)) skip("repo root not reachable")
+  generics <- .ms_dg_own_generics()
+  expect_true(length(generics) > 0L)
+
+  bad <- list()
+  for (f in files) {
+    ln <- readLines(f, warn = FALSE)
+    for (g in generics) {
+      pat <- sprintf("^S7::method\\(%s,", g)
+      hit <- grep(pat, ln)
+      hit <- hit[!grepl("`method<-`", ln[hit], fixed = TRUE)]
+      for (i in hit) {
+        bad[[length(bad) + 1L]] <- sprintf(
+          "%s:%d  S7::method(%s, ...) <- ...  (use S7::`method<-`(%s, ..., fn))",
+          basename(f), i, g, g
+        )
+      }
+    }
+  }
+  expect_identical(bad, list(), info = paste(unlist(bad), collapse = "\n"))
+  cat("DG CENSUS (own): files=", length(files), " generics=", length(generics),
       " violations=0\n", sep = "")
 })
 
