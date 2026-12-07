@@ -118,7 +118,7 @@ ms_comparison <- function(metrics, hungarian = NULL, islam = NULL,
 }
 
 # One-line print/format: metric names + the protocols actually present.
-S7::method(format, MsComparison) <- function(x, ...) {
+S7::`method<-`(format, MsComparison, function(x, ...) {
   protocols <- c(
     hungarian = !is.null(x@hungarian),
     islam = !is.null(x@islam),
@@ -129,9 +129,9 @@ S7::method(format, MsComparison) <- function(x, ...) {
     paste(names(x@metrics), collapse = ","),
     if (any(protocols)) paste(names(protocols)[protocols], collapse = "+") else "none"
   )
-}
+})
 
-S7::method(print, MsComparison) <- function(x, ...) {
+S7::`method<-`(print, MsComparison, function(x, ...) {
   cat(format(x, ...), "\n", sep = "")
   invisible(x)
-}
+})

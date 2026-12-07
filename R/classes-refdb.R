@@ -222,14 +222,14 @@ ms_refdb <- function(matrices, metadata) {
 }
 
 # One-line print/format: class name / class field / version / matrix count.
-S7::method(format, MsRefDb) <- function(x, ...) {
+S7::`method<-`(format, MsRefDb, function(x, ...) {
   sprintf(
     "<MsRefDb> class: %s | version: %s | %d matrices",
     x@metadata$class, x@metadata$version, length(x@matrices)
   )
-}
+})
 
-S7::method(print, MsRefDb) <- function(x, ...) {
+S7::`method<-`(print, MsRefDb, function(x, ...) {
   cat(format(x, ...), "\n", sep = "")
   invisible(x)
-}
+})

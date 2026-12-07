@@ -108,11 +108,11 @@ ms_benchmark <- function(results, settings = list()) {
 }
 
 # One-line print/format: class name / result count.
-S7::method(format, MsBenchmark) <- function(x, ...) {
+S7::`method<-`(format, MsBenchmark, function(x, ...) {
   sprintf("<MsBenchmark> %d results", nrow(x@results))
-}
+})
 
-S7::method(print, MsBenchmark) <- function(x, ...) {
+S7::`method<-`(print, MsBenchmark, function(x, ...) {
   cat(format(x, ...), "\n", sep = "")
   invisible(x)
-}
+})

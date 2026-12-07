@@ -168,7 +168,7 @@ msuiter_check_whole_number <- function(x, what, topic) {
 }
 
 # One-line print/format.
-S7::method(format, MsStratification) <- function(x, ...) {
+S7::`method<-`(format, MsStratification, function(x, ...) {
   line <- sprintf(
     "<MsStratification> GMM cutoff %d: %d/%d hypermutated",
     as.integer(x@cutoff), as.integer(x@n_hyper),
@@ -181,12 +181,12 @@ S7::method(format, MsStratification) <- function(x, ...) {
     )
   }
   line
-}
+})
 
-S7::method(print, MsStratification) <- function(x, ...) {
+S7::`method<-`(print, MsStratification, function(x, ...) {
   cat(format(x, ...), "\n", sep = "")
   invisible(x)
-}
+})
 
 # ---------------------------------------------------------------------------
 # Pure-R replication of the canonical MsRng stream (PCG64 + SplitMix64).

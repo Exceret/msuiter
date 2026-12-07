@@ -275,7 +275,7 @@ ms_catalog <- function(counts, channels, samples, provenance) {
 # One-line print/format: class name / table id / dimensions, plus a skip
 # summary when the provenance carries tally counters (U-M1s-11 audit P3).
 # Hand-built catalogs without n_skipped/n_variants keep the old line only.
-S7::method(format, MsCatalog) <- function(x, ...) {
+S7::`method<-`(format, MsCatalog, function(x, ...) {
   line <- sprintf(
     "<MsCatalog> %s: %d channels x %d samples",
     x@channels$name, nrow(x@counts), ncol(x@counts)
@@ -290,9 +290,9 @@ S7::method(format, MsCatalog) <- function(x, ...) {
     )
   }
   line
-}
+})
 
-S7::method(print, MsCatalog) <- function(x, ...) {
+S7::`method<-`(print, MsCatalog, function(x, ...) {
   cat(format(x, ...), "\n", sep = "")
   invisible(x)
-}
+})

@@ -299,14 +299,14 @@ ms_signature <- function(signatures, exposures, catalog_summary, engine, seed,
 }
 
 # One-line print/format: class name / dimensions / method identity.
-S7::method(format, MsSignature) <- function(x, ...) {
+S7::`method<-`(format, MsSignature, function(x, ...) {
   sprintf(
     "<MsSignature> %d signatures x %d samples | engine: %s | seed: %s",
     ncol(x@signatures), ncol(x@exposures), x@engine, format(x@seed)
   )
-}
+})
 
-S7::method(print, MsSignature) <- function(x, ...) {
+S7::`method<-`(print, MsSignature, function(x, ...) {
   cat(format(x, ...), "\n", sep = "")
   invisible(x)
-}
+})

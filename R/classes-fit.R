@@ -124,15 +124,15 @@ msuiter_validate_fit <- function(self) {
 # `ms_fit` is now the fitting generic of R/fit.R — ms_fit(catalog,
 # signatures, ...) — and precomputed-parts assembly goes through the S7
 # class constructor `MsFit(...)`, which runs the same validator.)
-S7::method(format, MsFit) <- function(x, ...) {
+S7::`method<-`(format, MsFit, function(x, ...) {
   sprintf(
     "<MsFit> %d signatures x %d samples | engine: %s | refdb: %s",
     nrow(x@exposures), ncol(x@exposures), x@engine,
     x@reference_summary$version
   )
-}
+})
 
-S7::method(print, MsFit) <- function(x, ...) {
+S7::`method<-`(print, MsFit, function(x, ...) {
   cat(format(x, ...), "\n", sep = "")
   invisible(x)
-}
+})
