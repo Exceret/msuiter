@@ -168,7 +168,7 @@ msuiter_abort_dots <- function(dots) {
 # Method: read one variant file. Dispatch by extension (or forced
 # `format`), then funnel the canonical table + io provenance through the
 # internal constructor.
-S7::method(ms_variants, S7::class_character) <- function(
+S7::`method<-`(ms_variants, S7::class_character, function(
     x, genome, caller, matched_normal, vaf_floor = NULL,
     format = NULL, chrom_col = NULL, pos_col = NULL, end_col = NULL,
     ref_col = NULL, alt_col = NULL, filter_col = NULL, vaf_col = NULL,
@@ -231,11 +231,11 @@ S7::method(ms_variants, S7::class_character) <- function(
     provenance$fileformat <- parsed$fileformat
   }
   ms_variants_from_table(parsed$table, genome, provenance)
-}
+})
 
 # Method: canonical data.frame, validated direct construction. File-only
 # column-mapping arguments are rejected instead of silently ignored.
-S7::method(ms_variants, S7::class_data.frame) <- function(
+S7::`method<-`(ms_variants, S7::class_data.frame, function(
     x, genome, caller, matched_normal, vaf_floor = NULL,
     format = NULL, chrom_col = NULL, pos_col = NULL, end_col = NULL,
     ref_col = NULL, alt_col = NULL, filter_col = NULL, vaf_col = NULL,
@@ -260,11 +260,11 @@ S7::method(ms_variants, S7::class_data.frame) <- function(
     )
   }
   ms_variants_from_table(x, genome, provenance)
-}
+})
 
 # Fallback: anything that is neither a path nor a table gets a project
 # error instead of the raw S7 dispatch failure.
-S7::method(ms_variants, S7::class_any) <- function(
+S7::`method<-`(ms_variants, S7::class_any, function(
     x, genome, caller, matched_normal, vaf_floor = NULL,
     format = NULL, chrom_col = NULL, pos_col = NULL, end_col = NULL,
     ref_col = NULL, alt_col = NULL, filter_col = NULL, vaf_col = NULL,
@@ -279,7 +279,7 @@ S7::method(ms_variants, S7::class_any) <- function(
       "chrom/start/end/ref/alt"
     )
   )
-}
+})
 
 # ---------------------------------------------------------------------------
 # Format resolution

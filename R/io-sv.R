@@ -167,7 +167,7 @@ ms_sv <- S7::new_generic(
 )
 
 # Method: read one BEDPE file.
-S7::method(ms_sv, S7::class_character) <- function(x, ...) {
+S7::`method<-`(ms_sv, S7::class_character, function(x, ...) {
   msuiter_sv_abort_dots(list(...))
   if (length(x) != 1L || is.na(x) || !nzchar(x)) {
     msuiter_abort(
@@ -206,11 +206,11 @@ S7::method(ms_sv, S7::class_character) <- function(x, ...) {
   attr(table, "parse_stats") <- NULL
   attr(table, "kat_stats") <- NULL
   table
-}
+})
 
 # Method: direct construction from a BEDPE-like data.frame; the same
 # derivation and annotation pipeline runs, minus the file reading.
-S7::method(ms_sv, S7::class_data.frame) <- function(x, ...) {
+S7::`method<-`(ms_sv, S7::class_data.frame, function(x, ...) {
   msuiter_sv_abort_dots(list(...))
   table <- msuiter_sv_from_table(x, NULL)
   attr(table, "provenance") <- list(
@@ -221,11 +221,11 @@ S7::method(ms_sv, S7::class_data.frame) <- function(x, ...) {
   attr(table, "parse_stats") <- NULL
   attr(table, "kat_stats") <- NULL
   table
-}
+})
 
 # Fallback: structured project error instead of the raw S7 dispatch
 # failure.
-S7::method(ms_sv, S7::class_any) <- function(x, ...) {
+S7::`method<-`(ms_sv, S7::class_any, function(x, ...) {
   msuiter_sv_abort_dots(list(...))
   msuiter_abort(
     "input",
@@ -237,7 +237,7 @@ S7::method(ms_sv, S7::class_any) <- function(x, ...) {
       "chrom1/start1/end1/chrom2/start2/end2 plus svclass or strand1/strand2"
     )
   )
-}
+})
 
 # ---------------------------------------------------------------------------
 # Format resolution and the shared mapping pipeline

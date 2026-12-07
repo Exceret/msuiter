@@ -155,7 +155,7 @@ ms_tally <- S7::new_generic(
 # Method: MsVariants -> MsCatalog. Single method for M1s; the FFI kernel
 # does the counting, this body only validates, dispatches the table switch
 # and assembles.
-S7::method(ms_tally, MsVariants) <- function(variants, genome, mode = "SBS96",
+S7::`method<-`(ms_tally, MsVariants, function(variants, genome, mode = "SBS96",
                                              ...) {
   .ms_tally_abort_dots(list(...))
 
@@ -286,11 +286,11 @@ S7::method(ms_tally, MsVariants) <- function(variants, genome, mode = "SBS96",
     samples = unique(sample_col),
     provenance = provenance
   )
-}
+})
 
 # Fallback: anything that is not an MsVariants gets a project error instead
 # of the raw S7 dispatch failure.
-S7::method(ms_tally, S7::class_any) <- function(variants, genome,
+S7::`method<-`(ms_tally, S7::class_any, function(variants, genome,
                                                 mode = "SBS96", ...) {
   msuiter_abort(
     "input",
@@ -299,4 +299,4 @@ S7::method(ms_tally, S7::class_any) <- function(variants, genome,
     j = paste0("received: ", class(variants)[1L]),
     c = "read the calls with ms_variants() first (ms_variants() |> ms_tally())"
   )
-}
+})
