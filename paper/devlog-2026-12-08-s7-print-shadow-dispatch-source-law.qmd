@@ -118,4 +118,11 @@ and mechanism-neutral; only the stale provenance was fixed (`a4ae2ed`).
   `pkgload::load_all` — `test-scenario-hrd` 28/0, `test-hrd-report` 67/0,
   `test-treatment-report` 87/0, `test-ms-qc-sentries` 114/0,
   `test-calibrate-real` 133/0 — confirming the source fix subsumes that
-  repair by removing the cause.
+  repair by removing the cause. Pre-fix control: the same file under
+  `pkgload::load_all` on `9efd012` is **132 pass / 1 fail** — the exact
+  `print(res)` red the 2026-12-03 devlog
+  (`paper/devlog-2026-12-03-pr149-audit-output-channel.qmd` §Verification)
+  recorded as a "pkgload/S3-dispatch harness artifact" and left standing.
+  It was not a harness artifact: it was this defect, with `print`'s
+  methods unreachable from a non-namespace caller. The source fix clears
+  it in both the installed and the `pkgload` harness.
