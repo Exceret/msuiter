@@ -52,6 +52,7 @@ test-classes-roundtrip.R	0	68	T0
 test-classes-signature.R	0	76	T0
 test-classes-utils.R	0	16	T0
 test-classes-variants.R	0	74	T0
+test-compat-matrix.R	1	20	T0
 test-dispatch-guard.R	0	6	T0
 test-docs-sync.R	2	10	T0
 test-engines-registry.R	0	120	T0
