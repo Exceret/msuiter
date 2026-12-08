@@ -538,14 +538,9 @@ msuiter_kat_get_mad <- function(x) {
   stats::median(abs(dif - med))
 }
 
-# Sequential left-to-right float64 accumulation, matching Python's
-# builtin sum() over a numpy array; R's sum() may accumulate in extended
-# precision, which would change low-order bits.
-msuiter_seq_sum <- function(y) {
-  acc <- 0L
-  for (v in y) acc <- acc + v
-  acc
-}
+# Sequential left-to-right float64 accumulation lives in the `classes` section
+# (R/classes-utils.R): it has callers in two sections, so it is defined there
+# rather than duplicated here (ARCHITECTURE 3.1).
 
 # exactPcf (:359-468) with flag = TRUE (the only call shape annotateBedpe
 # uses, :865): piecewise-constant fit of the distance profile with

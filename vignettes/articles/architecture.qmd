@@ -185,7 +185,7 @@ src/rust/
 
 ### 3.1 The directory layout (modular, reserving the package-split line; each section carries a three-line README declaring the allowed dependency directions)
 
-> **Implementation note (the U-M0-03 real measurement)**: the R package machinery (WRE §1.1.5) installs only the top-level `.R` files of `R/` -- the `R/<section>/` sub-directories of the diagram above cannot land literally. The convention changed to **flat prefixed naming** `<section>-<topic>.R` (e.g. `classes-variants.R`, the future `io-variants.R`, `catalog-tally.R`); the section membership is expressed by the file-name prefix and the load order is controlled by the DESCRIPTION `Collate`; each section's dependency-direction rules are enforced by the static architecture tests (carried by the M2 contract test suite, the pattern same as `tools/check-dep-direction.sh` and `tools/docs-sync.R`).
+> **Implementation note (the U-M0-03 real measurement)**: the R package machinery (WRE §1.1.5) installs only the top-level `.R` files of `R/` -- the `R/<section>/` sub-directories of the diagram above cannot land literally. The convention changed to **flat prefixed naming** `<section>-<topic>.R` (e.g. `classes-variants.R`, the future `io-variants.R`, `catalog-tally.R`); the section membership is expressed by the file-name prefix and the load order is controlled by the DESCRIPTION `Collate`; each section's dependency-direction rules are enforced by the static architecture test `tools/ci/check-r-dep-direction.R` (an AST walk over `R/`, the same gate shape as `tools/ci/check-error-discipline.R`; the whitelist is exact `from|to|function` triples with a liveness refusal).
 
 ```
 R/

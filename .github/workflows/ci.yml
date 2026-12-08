@@ -165,6 +165,7 @@ jobs:
           Rscript tools/ci/check-output-channel.R --selftest
           Rscript tools/ci/check-golden-refresh.R --selftest
           Rscript tools/ci/check-error-discipline.R --selftest
+          Rscript tools/ci/check-r-dep-direction.R --selftest
       - name: Attest the R version banner (fail-closed)
         shell: bash
         run: Rscript tools/ci/attest-r-version.R --label=release
@@ -223,6 +224,18 @@ jobs:
       # exemption reddens.
       - name: error-discipline gate (section 3.5/7, fail-closed)
         run: Rscript tools/ci/check-error-discipline.R
+
+      # ARCHITECTURE 3.1 (the R-side dependency-direction law) advertised "the
+      # static architecture tests" as the enforcement, but no test read R/
+      # section structure: R/<section>/ may call only its own section plus
+      # classes/ + ffi/ + extendr/ and the explicit whitelist. This gate is
+      # that instrument: AST-exact over R/ (section membership = file-name
+      # prefix), every remaining cross-section edge carried as an explicit
+      # whitelist triple with a liveness refusal (a vanished edge reddens as
+      # stale). The self-test above already proved the matchers fire and that a
+      # stale row reddens.
+      - name: R dependency-direction gate (section 3.1, fail-closed)
+        run: Rscript tools/ci/check-r-dep-direction.R
 
       # CAPABILITY-MATRIX.md legend law: checkmark = delivered. The CLI face
       # of the gate runs here over the source tree (tarball checks have no

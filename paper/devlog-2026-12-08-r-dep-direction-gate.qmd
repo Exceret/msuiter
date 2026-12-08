@@ -1,0 +1,170 @@
+---
+title: "The R dependency-direction gate: turning ARCHITECTURE section 3.1's section graph from a claim into an instrument"
+---
+
+Date: 2026-12-08. Scope: CI instrumentation + one code relocation. No
+ROADMAP unit: this closes the enforcement gap the section-3.1
+architecture review opened. This is the fourth instance of the same
+campaign -- a law that lives only in prose, promoted to a gate -- after
+CONTRIBUTING section 8 (`check-output-channel.R`, PR #149's measured
+cost), CONTRIBUTING section 5 (`check-golden-refresh.R`), and
+ARCHITECTURE section 3.5 / CONTRIBUTING section 7
+(`check-error-discipline.R`).
+
+## The law, and the false claim
+
+`vignettes/articles/architecture.qmd` section 3.1 states the R-side
+dependency law: the R-side architecture tests enforce that
+`R/<section>/` may call only its own section plus `classes/`, the FFI
+wrappers, and the explicit whitelist. The section's implementation note
+(the same page) resolves the filesystem fiction -- WRE section 1.1.5
+installs only top-level `.R` files, so a literal `R/<section>/`
+directory cannot ship -- to the flat convention
+**`<section>-<topic>.R`**, membership by file-name prefix, load order
+pinned by `Collate`. It then names the enforcer: the static architecture
+tests, carried by the M2 contract test suite, the pattern same as
+`tools/check-dep-direction.sh` and `tools/docs-sync.R`.
+`paper/review-04-software-engineer.qmd` item 10 lists the same fix as
+adopted, and promises each section a three-line README declaring its
+dependency direction.
+
+**The test the architecture doc advertises does not exist.**
+`tools/check-dep-direction.sh` is real but watches the *Rust* side only
+(ffi -> catalog -> engine); `tools/docs-sync.R` is real but compares the
+documented API surface. No test reads `R/` section structure. The two
+nearest candidates, `tests/testthat/test-extend-contract.R` and
+`test-ffi-surface-drift.R`, parse nothing about section membership. The
+law is a doc-only law, exactly as sections 5, 8, and 3.5 were before
+their gates.
+
+## The measured footprint
+
+An AST census of every top-level `name <- function(...)` in `R/` (via
+`utils::getParseData`, so a string or comment naming a function is never
+counted) resolves the section graph to:
+
+- **371 top-level function definitions** across **21 sections**; 18 of
+  those sections have a dove-tailing prefix, and the single-file sections
+  (`stratify.R`, `extract.R`, `fit.R`, `sitrep.R`, `refdb.R`, `zzz.R`)
+  are their own section by stem.
+- **730 cross-section call edges**, of which 44 fall outside the
+  blanket-allowed `classes` / `ffi` / `extendr` and so need an explicit
+  whitelist entry. The rest are the mechanical `msuiter_abort()` /
+  class-constructor traffic every section owes to `classes`, plus the FFI
+  wrappers.
+- **One duplicated helper**, `msuiter_seq_sum`, defined in *two*
+  sections -- `R/io-sv.R:544` and `R/stratify.R:384`. Both definitions
+  compute the same sequential left-to-right float64 sum (matching
+  Python's builtin `sum()` / the Rust kernels' f64 reduction, where R's
+  `sum()` may accumulate in extended precision), and the duplication
+  created a genuine **bidirectional** coupling: `io -> stratify` at three
+  `msuiter_exact_pcf` call sites plus `stratify -> io` at one
+  `msuiter_population_mean_sd` site. This is the one true violation the
+  gate exposes -- every other cross-section edge is a stable
+  dependency-direction fact (e.g. `calibrate -> fit`, `ms -> engines`)
+  that belongs in the whitelist.
+
+## The resolution: relocate, do not whitelist
+
+The duplication is fixed at the source, not papered over. `classes` is
+the single-source-of-truth section every other section may call without a
+whitelist entry (the law's own carve-out), and the `classes-utils.R`
+header already documents itself as the shared-infrastructure module
+(error contract, channel-label hashing, snapshot builders). So
+`msuiter_seq_sum` moves there once, and both duplicate definitions are
+deleted. The bidirectional edge disappears entirely: there is nothing
+left to whitelist.
+
+This is the correct shape for the law: a whitelist row is for a *real,
+stable* one-directional dependency; a 2-cycle is almost always a shared
+helper that belongs in the foundation section. After the move the gate
+reports **371 top-level functions, 730 cross-section edges, 44
+whitelisted, clean**.
+
+## The instrument: `tools/ci/check-r-dep-direction.R`
+
+The predicate is AST-exact, never a text grep. It parses each `R/*.R`
+source, maps every top-level `name <- function(...)` to its defining
+section (membership = the file-name prefix before the first `-`, per the
+architecture note; a file with no `-` is its own section by stem), then
+reads `SYMBOL_FUNCTION_CALL` tokens for each file and resolves each to
+the sections that define it. A call whose target is defined in the
+caller's own section is not an edge; a call to an undefined name (base,
+`stats`, imports) is not an edge; and a **qualified** call `pkg::fn` is
+not an edge -- the caller names the owner, so the parse tree's
+`NS_GET`/`NS_GET_INT` sibling marks it exempt (this matters: `R/` holds
+448 qualified call sites, including `stats::median`).
+
+The allowed set is exactly what section 3.1 states: the caller's own
+section, `classes`, `ffi`, `extendr`, and the explicit whitelist. The
+whitelist is a plain vector of **exact `from|to|function` triples** --
+growth is a visible, reviewable edit, never a silent widening of the
+matcher. It carries a **liveness refusal**: a row that matches no live
+cross-section edge (the edge vanished, or the function moved into the
+caller's own section) is **stale** and reddens, and a row that is
+*redundant* -- its `to` is a blanket-allowed section, or `from == to` --
+reddens too. The roster is kept honest and cannot become a dumping
+ground.
+
+### The firing control
+
+`--selftest` drives a synthetic tree through both directions. The red
+fixture plants one cross-section call to a non-whitelisted function
+(`bar_bad -> foo_leaf`) and asserts the exact `loc`
+(`R/bar-CORE.R:9`). The clean fixtures assert that a call to the caller's
+own section, to `classes`/`ffi`/`extendr`, to a whitelisted function, a
+qualified `stats::median(x)`, an undefined name, and a function name
+appearing only inside a string or a comment all stay clean. The
+self-test also asserts a nonexistent whitelist row and a redundant
+(blanket-allowed) row both redden as stale, and that the whitelist has
+not collapsed -- so neither the matcher nor the roster can pass
+vacuously.
+
+## Exit codes and the blindness refusal
+
+- `0` -- clean.
+- `1` -- one or more cross-section calls outside the whitelist.
+- `2` -- the walk found fewer than 20 top-level definitions (the static
+  scan is blind: no `R/` section surface), or a stale/redundant
+  whitelist row exists. The blind branch is a vacuity refusal: a tree
+  with no parseable definitions must never report clean.
+
+## The wiring
+
+Two CI-hygiene edits make the gate un-removable:
+
+- `.github/workflows/ci.yml` -- `Rscript tools/ci/check-r-dep-direction.R
+  --selftest` joins the "CI tool self-tests" step in `guard-prep`, and a
+  fail-closed `- name: R dependency-direction gate (section 3.1,
+  fail-closed)` step runs the scan beside the section-8, section-5, and
+  section-3.5 gates. The step comment names the false "static
+  architecture tests" claim and the whitelist liveness refusal.
+- `tools/ci-selfcheck.py` -- `tools/ci/check-r-dep-direction.R` is added
+  to the file-existence list, the "firing controls gate" tool tuple now
+  names it, and a new check asserts both the plain and `--selftest`
+  invocations are exact stripped lines in `guard-prep`.
+
+## Verification
+
+- `Rscript tools/ci/check-r-dep-direction.R --selftest` ->
+  `RDEP SELF-TEST OK (cross-section hit fires; own/classes/ffi/extendr/
+  whitelisted/qualified/undefined/string & comment clean; stale row
+  reddens)`, exit 0.
+- `Rscript tools/ci/check-r-dep-direction.R` on the branch ->
+  `r-dep-direction: clean (371 top-level fn(s); 730 cross-section
+  edge(s), 44 whitelisted)`, exit 0.
+- Every `R/*.R` parses (57 files); the relocated helper resolves and
+  computes (`msuiter_seq_sum(c(1,2,3,4.5))` is `10.5`).
+- `python3 tools/ci-selfcheck.py` -> `ci-selfcheck: PASS`.
+
+## Outcome
+
+ARCHITECTURE section 3.1's "the static architecture tests enforce ..." is
+now true: there is a static architecture test -- an AST gate over the
+R-side section graph, an explicit liveness-guarded whitelist, and a
+firing positive control with a vacuity refusal. The one genuine
+violation the gate found (the duplicated `msuiter_seq_sum` and its
+io<->stratify 2-cycle) was fixed by relocating the helper into the
+single-source-of-truth `classes` section, not by whitelisting the cycle.
+The four doc-only laws the campaign found -- CONTRIBUTING sections 8 and
+5, ARCHITECTURE section 3.5, and now section 3.1 -- are all instruments.

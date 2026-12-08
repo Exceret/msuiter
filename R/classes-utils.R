@@ -149,3 +149,16 @@ msuiter_refdb_summary <- function(refdb) {
   )
 }
 
+# Sequential left-to-right float64 accumulation, matching Python's builtin
+# sum() over a numpy array (and the Rust kernels' f64 reduction): R's
+# sum()/mean() may accumulate in extended precision, which would change
+# low-order bits. Lives in the `classes` section -- the single-source-of-truth
+# section every other section may call without a whitelist entry
+# (ARCHITECTURE 3.1) -- because two callers in different sections (io and
+# stratify) share it; defining it in either would create a cross-section edge.
+msuiter_seq_sum <- function(y) {
+  acc <- 0L
+  for (v in y) acc <- acc + v
+  acc
+}
+

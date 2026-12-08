@@ -379,13 +379,9 @@ msuiter_log_normal_pdf <- function(x, mean, var) {
   -0.5 * (log(2L * pi) + log(var) + (x - mean) * (x - mean) / var)
 }
 
-# Sequential-order sums: mirror the Rust kernel's left-to-right f64
-# reduction (R's sum()/mean() may accumulate in extended precision).
-msuiter_seq_sum <- function(x) {
-  s <- 0L
-  for (v in x) s <- s + v
-  s
-}
+# Sequential left-to-right float64 accumulation lives in the `classes` section
+# (R/classes-utils.R): it has callers in two sections, so it is defined there
+# rather than duplicated here (ARCHITECTURE 3.1).
 
 msuiter_population_mean_sd <- function(values) {
   n <- length(values)
