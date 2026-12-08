@@ -2,8 +2,10 @@
 title: "Review 06 — full-stack architecture audit: science, engineering, performance, accuracy, layer by layer"
 ---
 
-Date: 2026-11-28 (~01:00 local). Commissioned by the user order
-「全面以科学、专业、性能、准确逐层检查整个项目架构的每一层……形成任务汇总和清单」.
+Date: 2026-11-28 (~01:00 local). Commissioned by the user order:
+
+> 「全面以科学、专业、性能、准确逐层检查整个项目架构的每一层……形成任务汇总和清单」.
+
 Method: a read-only audit over the committed tree (main@c2264be), the
 campaign/CI ledgers, and this session's measured evidence. Every claim
 cites a witness, a run ID, or a committed file — nothing is asserted from

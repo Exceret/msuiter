@@ -103,6 +103,7 @@ options(warn = 1)
   "paper/review-03-ml-statistician.qmd"            = "normative",
   "paper/review-04-software-engineer.qmd"          = "normative",
   "paper/review-05-nature-editor.qmd"              = "normative",
+  "paper/review-06-full-stack-architecture-audit.qmd" = "normative",
   "vignettes/articles/adr-0001-twobit-reader-choice.qmd"         = "normative",
   "vignettes/articles/adr-0002-vendor-budget.qmd"                = "normative",
   "bench/g0/README.md"                            = "normative",

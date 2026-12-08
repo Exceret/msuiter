@@ -146,7 +146,13 @@ test_that("the specs enrollment covers the governed surface (firing control)", {
                  ".github/workflows/scheduled.yml",
                  "tests/testthat/test-cjk-census.R",
                  "src/rust/engine/src/assign.rs",
-                 "bench/g0/g0/__init__.py")) {
+                 "bench/g0/g0/__init__.py",
+                 # review-06 (the seventh review, review-06 T-ledger source) was
+                 # omitted from the hand-curated roster though review-00..05 and
+                 # research-00..09 were enrolled; its one CJK line is the quoted
+                 # user order, kept inside quote context. Pin the enrollment so a
+                 # future roster edit cannot silently re-open the blind spot.
+                 "paper/review-06-full-stack-architecture-audit.qmd")) {
     expect_true(enrolled(path), info = paste0("not enrolled: ", path))
   }
 })
