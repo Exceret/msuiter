@@ -78,12 +78,6 @@ options(warn = 1)
 
 # Corpus roster: path -> compliance class.
 .corpus <- c(
-  "vignettes/articles/roadmap.qmd"                              = "normative",
-  "vignettes/articles/architecture.qmd"                          = "normative",
-  "vignettes/articles/capability-matrix.qmd"                     = "normative",
-  "vignettes/articles/implementation-plan.qmd"                   = "normative",
-  "vignettes/articles/performance.qmd"                           = "normative",
-  "vignettes/articles/ffi-surface.qmd"                           = "normative",
   "CONTRIBUTING.md"                               = "normative",
   "NEWS.md"                                      = "normative",
   "README.md"                                    = "normative",
@@ -104,8 +98,6 @@ options(warn = 1)
   "paper/review-04-software-engineer.qmd"          = "normative",
   "paper/review-05-nature-editor.qmd"              = "normative",
   "paper/review-06-full-stack-architecture-audit.qmd" = "normative",
-  "vignettes/articles/adr-0001-twobit-reader-choice.qmd"         = "normative",
-  "vignettes/articles/adr-0002-vendor-budget.qmd"                = "normative",
   "bench/g0/README.md"                            = "normative",
   "bench/g0/adapters/adapter_protocol.md"         = "normative",
   "bench/m1s/README.md"                           = "normative",
@@ -134,8 +126,13 @@ options(warn = 1)
   # The enrollment surface (issue #32 governance-integrity pass, phase 2): the
   # governance instruments themselves, the shipped Rust sources, the testthat
   # suite, the shipped inst/ and data-raw/ sources, the .github/ project
-  # surface and the bench/ harness code are normative English sources and
-  # must not be able to hide CJK outside the gate's corpus while it governs.
+  # surface, the shipped/site-rendered vignettes tree and the bench/ harness
+  # code are normative English sources and must not be able to hide CJK
+  # outside the gate's corpus while it governs. The vignettes tree joins by
+  # glob, not by the hand-curated roster it used to ride: that roster named
+  # only six of the eleven articles, so msu-map / mutation-signatures /
+  # reproduction-proof could have drifted silently -- the same hidden-by-
+  # absence class the review-06 enrollment closed (2026-12-08).
   # Recorded evidence (result.md / judgment files) joins in the explicit
   # roster above as `reference`, never here.
   specs <- list(
@@ -154,6 +151,7 @@ options(warn = 1)
     inst    = list(dir = "inst",     pattern = "[.](R|md|yml|yaml)$"),
     dataraw = list(dir = "data-raw", pattern = "[.]R$"),
     github  = list(dir = ".github",  pattern = "[.](yml|yaml|md)$"),
+    vign    = list(dir = "vignettes", pattern = "[.](qmd|Rmd)$"),  # shipped + rendered docs
     bench   = list(dir = "bench",    pattern = "[.](py|sh|R|md)$",
                     exclude = "^results/")              # recorded campaign trees
   )

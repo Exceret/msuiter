@@ -152,7 +152,14 @@ test_that("the specs enrollment covers the governed surface (firing control)", {
                  # research-00..09 were enrolled; its one CJK line is the quoted
                  # user order, kept inside quote context. Pin the enrollment so a
                  # future roster edit cannot silently re-open the blind spot.
-                 "paper/review-06-full-stack-architecture-audit.qmd")) {
+                 "paper/review-06-full-stack-architecture-audit.qmd",
+                 # The vignettes tree rode the hand-curated roster too, which
+                 # named six of the eleven articles; the tree now joins by glob
+                 # (vign spec). Pin one article that only the glob admits
+                 # (never on the roster) plus one top-level .Rmd, so dropping
+                 # the spec re-opens the blind spot loudly.
+                 "vignettes/articles/msu-map.qmd",
+                 "vignettes/get-started.Rmd")) {
     expect_true(enrolled(path), info = paste0("not enrolled: ", path))
   }
 })
