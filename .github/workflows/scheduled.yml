@@ -256,6 +256,55 @@ jobs:
             stop("site check: the deploy guard refused (incomplete bundle)")
           }
 
+  # ARCHITECTURE 3.4 / A17: the reverse-dependency compatibility matrix face.
+  # Five public surfaces promise a reverse-dependency compatibility matrix over
+  # the certified engines, but no workflow implemented it -- a doc-only law.
+  # The honoured instrument is a dormant guard reading the MEASURED CRAN
+  # reverse-dependency set (tools/compat-matrix.R), the same honesty convention
+  # as the Pages deploy guard beside it. Lane probe 2026-12-08: msuiter is
+  # unpublished (crandb /msuiter -> 404 not_found) and crandb
+  # /-/revdeps/msuiter -> {} (empty), so the guard can only voice
+  # COMPAT-MATRIX DORMANT today. It never fabricates a matrix and never
+  # installs a package; it ARMS itself the first night the roster is
+  # non-empty, so riding the nightly deep check delivers the promised matrix
+  # strictly faster than the monthly cadence the prose named.
+  compat-matrix:
+    # The guard is pure base R (no package install, no Rust build): the cost
+    # is the checkout + setup-r provisioning class only. 15 = that class + one
+    # runner-slowness class (the site job's own measured tail).
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          r-version: 'release'
+          use-public-rspm: true
+
+      # Fail-closed firing control first: a guard without a firing control is
+      # refused (the CI warning-zero tool family law). The proof runs
+      # pre-flight here, where a silent vacuity reddens cheaply.
+      - name: "Compat-matrix guard: firing control"
+        shell: bash
+        run: Rscript tools/compat-matrix.R --selftest
+
+      # Fail-closed measured gate: reads the live crandb reverse-dependency
+      # set and speaks its verdict. exit 2 only when the measured state is
+      # unparseable (a real red); an unreachable endpoint degrades to an
+      # UNMEASURED voice at exit 0 -- never a fabricated empty set.
+      - name: "Compat-matrix guard: measured state (dormant until published)"
+        shell: Rscript {0}
+        run: |
+          res <- system2(file.path(R.home("bin"), "Rscript"),
+                         c("tools/compat-matrix.R", "--live"),
+                         stdout = TRUE, stderr = TRUE)
+          cat(as.character(res), sep = "\n")
+          st <- attr(res, "status")
+          if (!is.null(st) && st != 0L) {
+            stop("compat-matrix guard refused (unparseable measured state)")
+          }
+
   vendor-prep:
     runs-on: ubuntu-latest
     timeout-minutes: 30

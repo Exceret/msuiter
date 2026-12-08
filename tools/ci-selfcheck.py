@@ -305,6 +305,7 @@ def main():
               REPO / "tools/ci/check-golden-refresh.R",
               REPO / "tools/ci/check-error-discipline.R",
               REPO / "tools/ci/check-r-dep-direction.R",
+              REPO / "tools/compat-matrix.R",
               REPO / "src/rust/audit.toml",
               REPO / "tools/ci/shard-manifest.tsv",
               REPO / "tools/ci/shard-weights.tsv",
@@ -1013,6 +1014,31 @@ def main():
           "reference/index.html" in st and "articles/extending.html" in st)
     check("scheduled: site job uploads the rendered site artifact",
           any("upload-artifact@" in u for u in uses_list(site)))
+
+    # ---- scheduled reverse-dependency compatibility matrix (A17) ----------
+    # ARCHITECTURE 3.4 / A17: five public surfaces promise a reverse-dependency
+    # compatibility matrix over the certified engines; before this the promise
+    # had no workflow at all (a doc-only law). The honoured instrument is a
+    # dormant guard reading the MEASURED crandb reverse-dependency set.
+    # Lane probe 2026-12-08: msuiter is unpublished (crandb /msuiter -> 404)
+    # and /-/revdeps/msuiter -> {} (empty), so it can only voice DORMANT
+    # today and arms the first night the roster is non-empty.
+    cm = sched["jobs"].get("compat-matrix", {})
+    check("scheduled: compat-matrix job exists (A17 promised instrument)",
+          bool(cm))
+    check("scheduled: compat-matrix job is a hard gate (no continue-on-error)",
+          bool(cm) and cm.get("continue-on-error") is not True)
+    check("scheduled: compat-matrix job carries a timeout-minutes budget",
+          isinstance(cm.get("timeout-minutes"), (int, float))
+          and 0 < cm.get("timeout-minutes") <= 30,
+          f"got {cm.get('timeout-minutes')}")
+    cmt = job_script(sched, "compat-matrix")
+    check("scheduled: compat-matrix runs the guard self-test (firing control)",
+          "tools/compat-matrix.R --selftest" in cmt)
+    check("scheduled: compat-matrix reads the MEASURED reverse-dependency set",
+          "tools/compat-matrix.R" in cmt and "--live" in cmt)
+    check("scheduled: compat-matrix gate is fail-closed in Rscript",
+          "attr(res" in cmt and "stop(" in cmt)
 
     # ---- R.home must be CALLED, in every workflow ---------------------------
     # Measured defect (2026-11-07): the site job's two `shell: Rscript {0}`
