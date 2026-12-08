@@ -114,4 +114,8 @@ and mechanism-neutral; only the stale provenance was fixed (`a4ae2ed`).
 - 19 pre-existing test failures across five files
   (`test-scenario-hrd`, `test-hrd-report`, `test-treatment-report`,
   `test-ms-qc-sentries`, `test-calibrate-real`) are what PR 174's branch
-  reported fixing; the source fix subsumes that by removing the cause.
+  reported fixing. All five are **green on the source-fix branch** under
+  `pkgload::load_all` — `test-scenario-hrd` 28/0, `test-hrd-report` 67/0,
+  `test-treatment-report` 87/0, `test-ms-qc-sentries` 114/0,
+  `test-calibrate-real` 133/0 — confirming the source fix subsumes that
+  repair by removing the cause.
