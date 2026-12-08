@@ -156,13 +156,14 @@ jobs:
       # (push-run 39864490318 adjudication). Every scanner ships controls that
       # must fire; a scanner without a firing control is refused -- so the
       # proof runs pre-flight here, where a silent vacuity reddens cheaply.
-      - name: CI tool self-tests (covr extras, dep-declaration, R-version attest, output-channel)
+      - name: CI tool self-tests (covr extras, dep-declaration, R-version attest, output-channel, golden-refresh)
         shell: bash
         run: |
           Rscript tools/ci/run-covr-extras.R --selftest
           Rscript tools/ci/check-dep-declaration.R --selftest
           Rscript tools/ci/attest-r-version.R --selftest
           Rscript tools/ci/check-output-channel.R --selftest
+          Rscript tools/ci/check-golden-refresh.R --selftest
       - name: Attest the R version banner (fail-closed)
         shell: bash
         run: Rscript tools/ci/attest-r-version.R --label=release
@@ -197,6 +198,19 @@ jobs:
       # above already proved the matchers fire on a planted defect.
       - name: output-channel gate (section 8, fail-closed)
         run: Rscript tools/ci/check-output-channel.R
+
+      # CONTRIBUTING section 5 (the golden-refresh iron law) was documentation
+      # only until this gate: a golden-fixture update must state the upstream
+      # reason in the corresponding devlog, or it is refused outright. Three
+      # commits moved a golden with no devlog companion (8b8f3de, 91d038c,
+      # 3395d3c) -- the measured incident. Fail-closed over the PR change range
+      # (origin/main...HEAD, resolved from the merge-base): a golden-roster path
+      # changed with no devlog anywhere in the range is the defect. The self-test
+      # above already proved the matchers fire, and the roster has a liveness
+      # refusal (a blind entry reddens, never passes). fetch-depth: 0 above lets
+      # the gate read the range.
+      - name: golden-refresh gate (section 5, fail-closed)
+        run: Rscript tools/ci/check-golden-refresh.R
 
       # CAPABILITY-MATRIX.md legend law: checkmark = delivered. The CLI face
       # of the gate runs here over the source tree (tarball checks have no
