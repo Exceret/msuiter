@@ -156,7 +156,7 @@ jobs:
       # (push-run 39864490318 adjudication). Every scanner ships controls that
       # must fire; a scanner without a firing control is refused -- so the
       # proof runs pre-flight here, where a silent vacuity reddens cheaply.
-      - name: CI tool self-tests (covr extras, dep-declaration, R-version attest)
+      - name: CI tool self-tests (covr extras, dep-declaration, R-version attest, output-channel)
         shell: bash
         run: |
           Rscript tools/ci/run-covr-extras.R --selftest
