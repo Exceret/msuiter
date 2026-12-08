@@ -1,0 +1,135 @@
+---
+title: "The error-discipline gate: turning ARCHITECTURE section 3.5's stop() ban from a claim into an instrument"
+---
+
+Date: 2026-12-08. Scope: CI instrumentation + governance. No ROADMAP
+unit: this closes the enforcement gap the section-3.5 architecture
+review opened. This is the third instance of the same campaign -- a law
+that lives only in prose, promoted to a gate -- after CONTRIBUTING
+section 8 (`check-output-channel.R`, PR #149's measured cost) and
+CONTRIBUTING section 5 (`check-golden-refresh.R`).
+
+## The law, and the false claim
+
+`vignettes/articles/architecture.qmd` section 3.5 states the error
+convention: "The error class convention `msuiter_error_<topic>` (the
+rlang abort + the cnd payload + the i/j/c three-segment message); **the
+lint bans the raw `stop()`**". `CONTRIBUTING.md` section 7 repeats it:
+"the error classes follow the `msuiter_error_<topic>` convention, a bare
+`stop()` is forbidden."
+
+**The lint the architecture doc advertises does not exist.** There is no
+`.lintr` file in the repository, no `lintr` reference in `DESCRIPTION`,
+`.github/`, or `tools/`, and no lint step in any workflow. The claim is
+a doc-only law, exactly as sections 5 and 8 were before their gates.
+
+The nearest existing instrument, `tests/testthat/test-abort-contract.R`,
+is an AST census that enforces the mandatory `i`/`j`/`c` payload on
+`msuiter_abort()` calls. It is **blind to a raw `stop()`**: a `stop()`
+call raises a `simpleError`, never an `msuiter_error_*` condition, and
+the census only walks `SYMBOL_FUNCTION_CALL` tokens named
+`msuiter_abort`. So the one instrument in the error domain measures the
+opposite edge of the contract from the one the docs advertise.
+
+## The measured footprint
+
+An AST census of every `stop()` call in `R/` (via
+`utils::getParseData`, so a string or comment mentioning `stop()` is
+never counted) resolves the raw-`stop()` footprint to exactly two
+classes:
+
+- **One sanctioned site**, `R/ffi-probes.R:67`. `.msffi_check()` does
+  `stop(res)` to **re-signal** an already-structured
+  `msuiter_error_rust` condition across the FFI boundary, so a
+  `tryCatch` handler downstream sees the classed condition rather than a
+  fresh `simpleError`. This is the documented idiom, and it is
+  distinguishable by shape: a single `SYMBOL` argument.
+- **Sixty-nine sites across the four P2 kernel modules** --
+  `R/kernel-pipeline.R` (44), `R/kernel-parse.R` (12),
+  `R/kernel-farm.R` (7), `R/kernel-bridge.R` (6). These define **no
+  `msuiter_error_*` class at all** and do not import `rlang`. They are
+  the `kp_*` process-orchestration layer added by `1673a7f` (parity plan
+  P2): the isolated-process call site, the worker farm, and the
+  vectorized output readers. Their faults are structure/byte-shape
+  faults on an **un-exported** internal surface, surfaced from a single
+  internal caller, not to a package user.
+
+Every other top-level `R/*.R` file that advertises the ban in its header
+(ms-compare, catalog-tally, fit, kselect-select, extract, io-\*) has
+**zero** real `stop()` calls; they all route through `msuiter_abort()`.
+
+So the law is true of the user-facing surface and false only in a
+domain the architecture doc never qualified -- an internal plumbing
+layer that predates nothing and is un-exported.
+
+## The instrument: `tools/ci/check-error-discipline.R`
+
+The predicate is AST-exact, never a text grep. It reads
+`SYMBOL_FUNCTION_CALL` tokens equal to `stop` for each `R/*.R`, and a
+raw `stop()` is a **violation** unless it is one of two sanctioned forms:
+
+- **the re-signal idiom `stop(<condition>)`** -- a `stop()` whose single
+  argument is a bare `SYMBOL` (the `.msffi_check()` shape);
+- **the P2 kernel orchestration layer** -- an explicit, commented roster
+  of the four `R/kernel-*.R` paths, with a **liveness guard**: a roster
+  entry that names no file, or a file containing no `stop()` at all,
+  reddens as a **stale/blind exemption** and exits 2. The exemption is
+  therefore a visible, reviewable edit, and it is revocable by deleting
+  one line; an exemption for a file that no longer stops is itself a
+  defect, and the guard forces the deletion.
+
+The leaf-token detail that made the first draft wrong, recorded so it is
+not re-learned: `getParseData` wraps every argument in a non-terminal
+`expr` row, so a naive "collect depth-0 tokens" walk counts the wrapper
+and misreads `stop(res)` as arity 2. The fix counts **terminal** tokens
+only (`pd$terminal`). That bug is why the first run reddened on the one
+legitimate re-signal site; the self-test's resignal-clean fixture pins
+it.
+
+### The firing control
+
+`--selftest` drives a synthetic tree through both directions. The red
+fixtures plant a bare `stop("...")`, a `stop(paste(...))`, and a
+multi-argument `stop(x, "...")` (three hits, none exempt). The clean
+fixtures assert the `stop(<symbol>)` re-signal, an exempt kernel file, a
+`stopifnot()` (a different symbol), and a string/comment mentioning
+`stop()` all stay clean. The self-test also asserts a **stale exemption**
+(a kernel file with no `stop()`) reddens the liveness guard, and that
+the roster is non-empty, so a collapsed roster cannot pass vacuously.
+
+## The wiring
+
+Two CI-hygiene edits make the gate un-removable:
+
+- `.github/workflows/ci.yml` -- `Rscript tools/ci/check-error-discipline.R
+  --selftest` joins the "CI tool self-tests" step in `guard-prep`, and a
+  fail-closed `- name: error-discipline gate (section 3.5/7, fail-closed)`
+  step runs the scan beside the section-8 and section-5 gates. The step
+  comment names the false lint claim and the two sanctioned forms.
+- `tools/ci-selfcheck.py` -- `tools/ci/check-error-discipline.R` is added
+  to the file-existence list, the "firing controls gate" tool tuple now
+  names it, and a new check asserts both the plain and `--selftest`
+  invocations are exact stripped lines in `guard-prep`.
+
+## Verification
+
+- `Rscript tools/ci/check-error-discipline.R --selftest` ->
+  `ERRDISC SELF-TEST OK (bare/multi-arg/paste stops fire; resignal,
+  kernel exemption, stopifnot, string/comment clean; stale exemption
+  reddens)`, exit 0.
+- `Rscript tools/ci/check-error-discipline.R` on the branch ->
+  `error-discipline: clean (70 stop() site(s); every non-exempt,
+  non-re-signal call is msuiter_abort())`, exit 0. The 70 sites are the
+  69 exempt kernel stops + the 1 resignal; the non-exempt domain (every
+  user-facing `R/*.R`) is fully `msuiter_abort()`.
+- `python3 tools/ci-selfcheck.py` -> `ci-selfcheck: PASS`.
+
+## Outcome
+
+ARCHITECTURE section 3.5's "the lint bans the raw `stop()`" is now true:
+there is a lint -- an AST gate that fires on a bare `stop()`, with a
+firing positive control and a liveness-guarded exemption roster. The
+kernel exemption is a recorded design decision (un-exported plumbing,
+structure faults, no user-facing condition class), not a silent
+widening. The three doc-only laws the campaign found -- sections 8, 5,
+and now 3.5/7 -- are all instruments.

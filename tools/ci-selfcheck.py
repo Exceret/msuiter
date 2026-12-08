@@ -303,6 +303,7 @@ def main():
               REPO / "tools/ci/attest-r-version.R",
               REPO / "tools/ci/check-output-channel.R",
               REPO / "tools/ci/check-golden-refresh.R",
+              REPO / "tools/ci/check-error-discipline.R",
               REPO / "src/rust/audit.toml",
               REPO / "tools/ci/shard-manifest.tsv",
               REPO / "tools/ci/shard-weights.tsv",
@@ -860,7 +861,7 @@ def main():
           all(f"{t} --selftest" in gp_text
               for t in ("run-covr-extras.R", "check-dep-declaration.R",
                         "attest-r-version.R", "check-output-channel.R",
-                        "check-golden-refresh.R")))
+                        "check-golden-refresh.R", "check-error-discipline.R")))
     gp_lines = [ln.strip() for ln in gp_text.splitlines()]
     check("output-channel gate (CONTRIBUTING section 8) runs fail-closed over R/",
           "Rscript tools/ci/check-output-channel.R" in gp_lines
@@ -868,6 +869,9 @@ def main():
     check("golden-refresh gate (CONTRIBUTING section 5) runs fail-closed over the PR range",
           "Rscript tools/ci/check-golden-refresh.R" in gp_lines
           and "Rscript tools/ci/check-golden-refresh.R --selftest" in gp_lines)
+    check("error-discipline gate (ARCHITECTURE 3.5 / CONTRIBUTING 7) runs fail-closed over R/",
+          "Rscript tools/ci/check-error-discipline.R" in gp_lines
+          and "Rscript tools/ci/check-error-discipline.R --selftest" in gp_lines)
     check("coverage extras leg rides the committed attested runner",
           "run-covr-extras.R" in cov_job_text)
     check("dep-declaration census runs fail-closed in the guards lane",
