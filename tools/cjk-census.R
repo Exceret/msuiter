@@ -81,6 +81,9 @@ options(warn = 1)
   "CONTRIBUTING.md"                               = "normative",
   "NEWS.md"                                      = "normative",
   "README.md"                                    = "normative",
+  "CODE_OF_CONDUCT.md"                           = "normative",
+  "CITATION.cff"                                 = "normative",
+  "LICENSE"                                      = "normative",
   "paper/research-00-executive-summary.qmd"         = "normative",
   "paper/research-01-extraction-methods.qmd"        = "normative",
   "paper/research-02-fitting-inference.qmd"         = "normative",
@@ -126,8 +129,9 @@ options(warn = 1)
   # The enrollment surface (issue #32 governance-integrity pass, phase 2): the
   # governance instruments themselves, the shipped Rust sources, the testthat
   # suite, the shipped inst/ and data-raw/ sources, the .github/ project
-  # surface, the shipped/site-rendered vignettes tree and the bench/ harness
-  # code are normative English sources and must not be able to hide CJK
+  # surface, the shipped/site-rendered vignettes tree, the bench/ harness
+  # code and the repository-root prose/build scripts are normative English
+  # sources and must not be able to hide CJK
   # outside the gate's corpus while it governs. The vignettes tree joins by
   # glob, not by the hand-curated roster it used to ride: that roster named
   # only six of the eleven articles, so msu-map / mutation-signatures /
@@ -151,18 +155,25 @@ options(warn = 1)
     inst    = list(dir = "inst",     pattern = "[.](R|md|yml|yaml)$"),
     dataraw = list(dir = "data-raw", pattern = "[.]R$"),
     github  = list(dir = ".github",  pattern = "[.](yml|yaml|md)$"),
+    # The root build/contract scripts are user-facing English prose
+    # (configure delegates to tools/config.R; its header comments are
+    # read as docs) -- they must not hide CJK any more than
+    # CONTRIBUTING.md. Top-level only: recursive = FALSE.
+    root    = list(dir = ".",       pattern = "^(configure|cleanup)([.]win)?$",
+                    recursive = FALSE),
     vign    = list(dir = "vignettes", pattern = "[.](qmd|Rmd)$"),  # shipped + rendered docs
     bench   = list(dir = "bench",    pattern = "[.](py|sh|R|md)$",
                     exclude = "^results/")              # recorded campaign trees
   )
   for (nm in names(specs)) {
     sp <- specs[[nm]]
+    recurse <- if (is.null(sp$recursive)) TRUE else sp$recursive
     hits <- list.files(file.path(.repo_root, sp$dir), pattern = sp$pattern,
-                       full.names = FALSE, recursive = TRUE)
+                       full.names = FALSE, recursive = recurse)
     hits <- hits[!grepl("^helper", hits)]      # testthat helpers are not shipped docs
     if (!is.null(sp$exclude)) hits <- hits[!grepl(sp$exclude, hits)]
     for (h in hits) {
-      rel <- paste0(sp$dir, "/", h)
+      rel <- if (sp$dir == ".") h else paste0(sp$dir, "/", h)
       if (!(rel %in% names(corpus))) corpus[[rel]] <- "normative"
     }
   }

@@ -159,7 +159,14 @@ test_that("the specs enrollment covers the governed surface (firing control)", {
                  # (never on the roster) plus one top-level .Rmd, so dropping
                  # the spec re-opens the blind spot loudly.
                  "vignettes/articles/msu-map.qmd",
-                 "vignettes/get-started.Rmd")) {
+                 "vignettes/get-started.Rmd",
+                 # The root surface joined too: the community/licence
+                 # docs are shipped English prose, and the configure/
+                 # cleanup build scripts carry user-facing contract
+                 # comments (the root spec pins them by exact name,
+                 # top-level only).
+                 "CODE_OF_CONDUCT.md",
+                 "configure")) {
     expect_true(enrolled(path), info = paste0("not enrolled: ", path))
   }
 })
