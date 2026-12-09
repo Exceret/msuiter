@@ -7,12 +7,12 @@
 \method{print}{MsQcBurden}(x, ...)
 }
 \arguments{
-\item{x}{An `MsQcBurden` as returned by [ms_qc_burden()].}
+\item{x}{An \code{MsQcBurden} as returned by \code{\link[=ms_qc_burden]{ms_qc_burden()}}.}
 
 \item{...}{Further arguments (unused; compatibility with the generic).}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 }
 \description{
 Print a burden distribution table

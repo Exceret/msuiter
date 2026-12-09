@@ -19,9 +19,9 @@ MsArd(
 )
 }
 \arguments{
-\item{name}{registry key; fixed to `"ard"`.}
+\item{name}{registry key; fixed to \code{"ard"}.}
 
-\item{mode}{spec mode; fixed to `"extract"`.}
+\item{mode}{spec mode; fixed to \code{"extract"}.}
 
 \item{params}{named list of hyper-parameters (empty: the ARD
 hyper-parameters live in the dedicated properties below).}
@@ -42,13 +42,13 @@ deterministic.}
 
 \item{max_iter}{single positive whole number of update iterations.}
 
-\item{seed}{single whole number in `[0, 2^31 - 1]` seeding the in-house
+\item{seed}{single whole number in \verb{[0, 2^31 - 1]} seeding the in-house
 PCG64 stream of the initializer.}
 }
 \description{
-[MsArd] is the concrete [MsEngine] spec for automatic-relevance-
+\link{MsArd} is the concrete \link{MsEngine} spec for automatic-relevance-
 determination NMF extraction (U-M2-04; SignatureAnalyzer semantics:
 KL likelihood with an ARD prior on component precisions, automatic
-rank pruning). Build one with [ms_ard()]. Violations raise
-`msuiter_error_engine`.
+rank pruning). Build one with \code{\link[=ms_ard]{ms_ard()}}. Violations raise
+\code{msuiter_error_engine}.
 }

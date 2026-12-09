@@ -7,7 +7,7 @@
 plot_boot_ci(fit, sample = 1L, show_zero = FALSE)
 }
 \arguments{
-\item{fit}{An [MsFit] produced by [ms_fit_bootstrap()].}
+\item{fit}{An \link{MsFit} produced by \code{\link[=ms_fit_bootstrap]{ms_fit_bootstrap()}}.}
 
 \item{sample}{Sample name or index (one column).}
 
@@ -19,5 +19,5 @@ A ggplot object.
 \description{
 Point exposures with their percentile/BCa CI whiskers for one sample,
 ordered by exposure share. Zero-support signatures (share-zeroed by
-the fit) are dropped unless `show_zero = TRUE`.
+the fit) are dropped unless \code{show_zero = TRUE}.
 }

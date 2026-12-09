@@ -7,14 +7,14 @@
 ms_qc_provenance(catalog)
 }
 \arguments{
-\item{catalog}{An [MsCatalog].}
+\item{catalog}{An \link{MsCatalog}.}
 }
 \value{
-An `MsQcProvenance` data.frame, the frozen checklist rows in
-  the fixed order (`catalog.class`, `channel.space`,
-  `provenance.genome`, `provenance.keys`, `refdb.pin`, `roster.pin`,
-  `thresholds.declared`, `msuiter.version`), columns `check`,
-  `status`, `value`.
+An \code{MsQcProvenance} data.frame, the frozen checklist rows in
+the fixed order (\code{catalog.class}, \code{channel.space},
+\code{provenance.genome}, \code{provenance.keys}, \code{refdb.pin}, \code{roster.pin},
+\code{thresholds.declared}, \code{msuiter.version}), columns \code{check},
+\code{status}, \code{value}.
 }
 \description{
 The audit checklist the QC report carries (parity plan P4 acceptance:
@@ -29,9 +29,9 @@ parameters). Unlike the computed surfaces this AUDIT face never aborts
 on a bad channel space -- it records it as "fail".
 }
 \references{
-House provenance idiom: `R/classes-catalog.R:218-236` (the
-catalog@provenance validator), `R/catalog-tally.R:238-250` (the tally
-key set), `R/ms-simulate.R:157-166` (the simulation generation
-params), `R/refdb.R:357-373` (the governance manifest, "every field
+House provenance idiom: \code{R/classes-catalog.R:218-236} (the
+catalog@provenance validator), \code{R/catalog-tally.R:238-250} (the tally
+key set), \code{R/ms-simulate.R:157-166} (the simulation generation
+params), \code{R/refdb.R:357-373} (the governance manifest, "every field
 is safe to embed in a provenance record").
 }

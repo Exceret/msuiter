@@ -14,61 +14,61 @@ ms_hrd_report(
 )
 }
 \arguments{
-\item{segments}{A `data.frame` with columns `sample`, `chromosome`, `start`,
-`end`, `state` (integer major copy number), `minor_cn`, `caller` and
-`assay`. `start`/`end` are 1-based closed bp and together with
-`state`/`minor_cn` must be numeric.}
+\item{segments}{A \code{data.frame} with columns \code{sample}, \code{chromosome}, \code{start},
+\code{end}, \code{state} (integer major copy number), \code{minor_cn}, \code{caller} and
+\code{assay}. \code{start}/\code{end} are 1-based closed bp and together with
+\code{state}/\code{minor_cn} must be numeric.}
 
-\item{genome}{Build label, one of `"GRCh37"` / `"GRCh38"`. Required and
+\item{genome}{Build label, one of \code{"GRCh37"} / \code{"GRCh38"}. Required and
 explicit -- there is no silent default. Anything else raises
-`msuiter_error_genome`.}
+\code{msuiter_error_genome}.}
 
 \item{caller}{The allele-specific caller label to attribute and validate
-against the five-name whitelist (`battenberg`, `ascat`, `facets`,
-`purple`, `sequenza`); compared case-insensitively. `NULL` or `"auto"`
-derives it from the segment table's `caller` column.}
+against the five-name whitelist (\code{battenberg}, \code{ascat}, \code{facets},
+\code{purple}, \code{sequenza}); compared case-insensitively. \code{NULL} or \code{"auto"}
+derives it from the segment table's \code{caller} column.}
 
-\item{assay}{Modality, `"wgs"` (default) or `"wes"`. A `"wes"` assay is
-refused unless `experimental = TRUE`.}
+\item{assay}{Modality, \code{"wgs"} (default) or \code{"wes"}. A \code{"wes"} assay is
+refused unless \code{experimental = TRUE}.}
 
-\item{experimental}{Single logical (default `FALSE`): the opt-in that lets a
-`"wes"` assay through the WGS-only gate; the tier column then reads
-`"experimental"`.}
+\item{experimental}{Single logical (default \code{FALSE}): the opt-in that lets a
+\code{"wes"} assay through the WGS-only gate; the tier column then reads
+\code{"experimental"}.}
 
-\item{...}{Reference-geometry injections: `chr_size` (positive pLOH
-denominator), `arms` (`data.frame(chrom, location, arm_start, arm_end)`),
-`ploidy` (numeric; `ploidy[1]` is subtracted by the aneuploidy flag) and
-`rm_black_arms` (single logical, default `FALSE`; drops the acrocentric
-p-arms `13,14,15,21,22` from the aneuploidy count). Any other name is
+\item{...}{Reference-geometry injections: \code{chr_size} (positive pLOH
+denominator), \code{arms} (\code{data.frame(chrom, location, arm_start, arm_end)}),
+\code{ploidy} (numeric; \code{ploidy[1]} is subtracted by the aneuploidy flag) and
+\code{rm_black_arms} (single logical, default \code{FALSE}; drops the acrocentric
+p-arms \verb{13,14,15,21,22} from the aneuploidy count). Any other name is
 ignored.}
 }
 \value{
-An object of class `MsHrdReport`. Its [as.data.frame()][as.data.frame.MsHrdReport]
-  face is an all-atomic table with one row per sample and the columns
-  `sample`, `genome`, `caller`, `assay`, `ploh_fraction`, `aneuploidy_count`,
-  `hrd_score`, `evidence_tier`, `n_windows_scored`, `coverage_note` and
-  `ploidy_source`. A `chrom`-level aneuploidy table is carried on the object
-  as `attr(rep, "aneuploidy_detail")`.
+An object of class \code{MsHrdReport}. Its \link[=as.data.frame.MsHrdReport]{as.data.frame()}
+face is an all-atomic table with one row per sample and the columns
+\code{sample}, \code{genome}, \code{caller}, \code{assay}, \code{ploh_fraction}, \code{aneuploidy_count},
+\code{hrd_score}, \code{evidence_tier}, \code{n_windows_scored}, \code{coverage_note} and
+\code{ploidy_source}. A \code{chrom}-level aneuploidy table is carried on the object
+as \code{attr(rep, "aneuploidy_detail")}.
 }
 \description{
-`ms_hrd_report()` scores each sample of an allele-specific segment table
+\code{ms_hrd_report()} scores each sample of an allele-specific segment table
 with the two Cortes-Castro genomic-scar scores -- the fraction of partial
-loss of heterozygosity ([pLOH][hrd_ploh_score]) and the autosome-level
-[aneuploidy][hrd_aneuploidy] count -- and combines them into the composite
+loss of heterozygosity (\link[=hrd_ploh_score]{pLOH}) and the autosome-level
+\link[=hrd_aneuploidy]{aneuploidy} count -- and combines them into the composite
 HRD call. The verbatim scoring expressions are anchored on the
-cran/SigMiner reference in [R/hrd-reference.R][hrd_ploh_score] and are
+cran/SigMiner reference in \link[=hrd_ploh_score]{R/hrd-reference.R} and are
 replayed digit-for-digit against an independent oracle by the fidelity
 suite.
 }
 \details{
 Two hard gates protect the score's provenance (design memo section 2):
-a `wes` assay needs `experimental = TRUE` (`msuiter_error_hrd-wes-experimental`);
+a \code{wes} assay needs \code{experimental = TRUE} (\code{msuiter_error_hrd-wes-experimental});
 a caller outside the five validated allele-specific callers is refused
-(`msuiter_error_hrd-caller-whitelist`). Reference geometry (the pLOH
-denominator, the arm table and ploidy) is injected through `...` --
+(\code{msuiter_error_hrd-caller-whitelist}). Reference geometry (the pLOH
+denominator, the arm table and ploidy) is injected through \code{...} --
 msuiter ships no genome-derived default and never fabricates one, so
 un-supplied geometry is surfaced through the uncertainty columns
-(`n_windows_scored`, `coverage_note`, `ploidy_source`) rather than invented.
+(\code{n_windows_scored}, \code{coverage_note}, \code{ploidy_source}) rather than invented.
 }
 \examples{
 seg <- data.frame(
@@ -87,5 +87,5 @@ rep1 <- ms_hrd_report(seg, genome = "GRCh37", caller = "ascat", assay = "wgs",
 as.data.frame(rep1)
 }
 \seealso{
-[hrd_ploh_score()] and [hrd_aneuploidy()] for the verbatim scorers.
+\code{\link[=hrd_ploh_score]{hrd_ploh_score()}} and \code{\link[=hrd_aneuploidy]{hrd_aneuploidy()}} for the verbatim scorers.
 }

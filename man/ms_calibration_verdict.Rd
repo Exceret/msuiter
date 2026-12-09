@@ -7,32 +7,34 @@
 ms_calibration_verdict(calibration, window = NULL)
 }
 \arguments{
-\item{calibration}{A data.frame as returned by [ms_calibration_grid()]
-(must expose a numeric, NA-free `mean_coverage` column).}
+\item{calibration}{A data.frame as returned by \code{\link[=ms_calibration_grid]{ms_calibration_grid()}}
+(must expose a numeric, NA-free \code{mean_coverage} column).}
 
-\item{window}{Numeric `c(lo, hi)`: the acceptance band. Defaults to the
-table's recorded `window` attribute, falling back to the frozen
-`c(0.930, 0.970)`.}
+\item{window}{Numeric \code{c(lo, hi)}: the acceptance band. Defaults to the
+table's recorded \code{window} attribute, falling back to the frozen
+\code{c(0.930, 0.970)}.}
 }
 \value{
 A named list:
-  * `all_in_window` -- single logical, TRUE iff every cell passed;
-  * `per_cell_in` -- logical vector, window membership per cell (input
-    order);
-  * `failing_cells` -- integer vector of the 1-based cell indices outside
-    the window (empty when `all_in_window` is TRUE);
-  * `window` -- the band actually applied.
+\itemize{
+\item \code{all_in_window} -- single logical, TRUE iff every cell passed;
+\item \code{per_cell_in} -- logical vector, window membership per cell (input
+order);
+\item \code{failing_cells} -- integer vector of the 1-based cell indices outside
+the window (empty when \code{all_in_window} is TRUE);
+\item \code{window} -- the band actually applied.
+}
 
-  All violations raise `msuiter_error_*` conditions.
+All violations raise \verb{msuiter_error_*} conditions.
 }
 \description{
-`ms_calibration_verdict()` re-derives the M3b acceptance verdict of a
-[ms_calibration_grid()] table in pure R -- the twin of the kernel-side
-`calibration_verdict` (same inclusive membership semantics, pinned equal
-by tests): a cell passes iff its `mean_coverage` lies inside the
-inclusive `[lo, hi]` window.
+\code{ms_calibration_verdict()} re-derives the M3b acceptance verdict of a
+\code{\link[=ms_calibration_grid]{ms_calibration_grid()}} table in pure R -- the twin of the kernel-side
+\code{calibration_verdict} (same inclusive membership semantics, pinned equal
+by tests): a cell passes iff its \code{mean_coverage} lies inside the
+inclusive \verb{[lo, hi]} window.
 }
 \seealso{
-[ms_calibration_grid()] for the measurement,
-  [plot_calibration_curve()] for the visual verdict.
+\code{\link[=ms_calibration_grid]{ms_calibration_grid()}} for the measurement,
+\code{\link[=plot_calibration_curve]{plot_calibration_curve()}} for the visual verdict.
 }

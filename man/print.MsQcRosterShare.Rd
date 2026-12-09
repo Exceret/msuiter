@@ -7,12 +7,12 @@
 \method{print}{MsQcRosterShare}(x, ...)
 }
 \arguments{
-\item{x}{An `MsQcRosterShare` as returned by [ms_qc_roster_share()].}
+\item{x}{An \code{MsQcRosterShare} as returned by \code{\link[=ms_qc_roster_share]{ms_qc_roster_share()}}.}
 
 \item{...}{Further arguments (unused; compatibility with the generic).}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 }
 \description{
 Print a roster exposure-share table

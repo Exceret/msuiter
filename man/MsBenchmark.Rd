@@ -12,8 +12,8 @@ MsBenchmark(results = NULL, settings = list())
 \item{settings}{named list of benchmark settings.}
 }
 \description{
-An [MsBenchmark] stores the score table of an engine x scenario grid:
-one row per engine/scenario/metric with the columns `.engine`,
-`.scenario`, `.metric` (character) and `.estimate` (numeric), plus the
-benchmark `settings`. Violations raise `msuiter_error_benchmark`.
+An \link{MsBenchmark} stores the score table of an engine x scenario grid:
+one row per engine/scenario/metric with the columns \code{.engine},
+\code{.scenario}, \code{.metric} (character) and \code{.estimate} (numeric), plus the
+benchmark \code{settings}. Violations raise \code{msuiter_error_benchmark}.
 }

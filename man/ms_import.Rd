@@ -14,9 +14,9 @@ ms_import(
 \arguments{
 \item{file}{Input path.}
 
-\item{format}{`"cosmic"` or `"sigprofiler"` (see [ms_export()]).}
+\item{format}{\code{"cosmic"} or \code{"sigprofiler"} (see \code{\link[=ms_export]{ms_export()}}).}
 
-\item{kind}{`"catalog"` (integer counts) or `"signatures"`
+\item{kind}{\code{"catalog"} (integer counts) or \code{"signatures"}
 (probabilities; the zero-column exposure face, validator-revised
 U-M4-02).}
 
@@ -24,11 +24,11 @@ U-M4-02).}
 order (SBS96/SBS192/SBS384/SBS1536/DBS78); inferred when omitted.}
 }
 \value{
-An [MsCatalog] or an [MsSignature].
+An \link{MsCatalog} or an \link{MsSignature}.
 }
 \description{
-Reads a `cosmic`-format TSV ("Type" first header column) and returns an
-[MsCatalog] (kind = "catalog", integer counts) or an [MsSignature]
+Reads a \code{cosmic}-format TSV ("Type" first header column) and returns an
+\link{MsCatalog} (kind = "catalog", integer counts) or an \link{MsSignature}
 (kind = "signatures"). The channel table is inferred by exact label-set
-match against the registry, or pinned via `channel_table`.
+match against the registry, or pinned via \code{channel_table}.
 }

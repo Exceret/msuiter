@@ -7,23 +7,23 @@
 ms_export(x, format = "cosmic", file = NULL)
 }
 \arguments{
-\item{x}{An [MsCatalog] or [MsSignature].}
+\item{x}{An \link{MsCatalog} or \link{MsSignature}.}
 
-\item{format}{`"cosmic"` (the bundled reference layout, first header
-column "Type") or `"sigprofiler"` (first header column
+\item{format}{\code{"cosmic"} (the bundled reference layout, first header
+column "Type") or \code{"sigprofiler"} (first header column
 "MutationType"; verified against upstream specimens --  memo section 4).
 WTSI long format is deferred (no verifiable upstream specimen).}
 
-\item{file}{Output path; `NULL` returns the assembled data.frame
+\item{file}{Output path; \code{NULL} returns the assembled data.frame
 instead of writing.}
 }
 \value{
 The data.frame (file = NULL) or the file path, invisibly.
 }
 \description{
-Writes the channel x column matrix of an [MsCatalog] (counts) or
-[MsSignature] (probabilities) in the requested format. The first
-interop format is `cosmic` (the bundled COSMIC v3.6 file layout: TSV,
+Writes the channel x column matrix of an \link{MsCatalog} (counts) or
+\link{MsSignature} (probabilities) in the requested format. The first
+interop format is \code{cosmic} (the bundled COSMIC v3.6 file layout: TSV,
 "Type" first header column, one row per channel label in canonical
 registry order).
 }

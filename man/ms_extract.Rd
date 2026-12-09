@@ -7,55 +7,54 @@
 ms_extract(catalog, k, method = NULL, ...)
 }
 \arguments{
-\item{catalog}{An [MsCatalog] object, as returned by [ms_tally()] or
-[ms_catalog()].}
+\item{catalog}{An \link{MsCatalog} object, as returned by \code{\link[=ms_tally]{ms_tally()}} or
+\code{\link[=ms_catalog]{ms_catalog()}}.}
 
 \item{k}{Single positive whole number of signatures to extract; must not
-exceed `min(nrow(counts), ncol(counts))` (a rank-k NMF needs at most
+exceed \code{min(nrow(counts), ncol(counts))} (a rank-k NMF needs at most
 one rank per channel and per sample).}
 
-\item{method}{`NULL` (default) or an [MsEngine] spec ([ms_nmf()]) / a
-single registered engine name (`"nmf"`).}
+\item{method}{\code{NULL} (default) or an \link{MsEngine} spec (\code{\link[=ms_nmf]{ms_nmf()}}) / a
+single registered engine name (\code{"nmf"}).}
 
-\item{...}{No passthrough arguments: anything arriving in `...` is
-rejected as an argument-spelling error (`msuiter_error_input`).}
+\item{...}{No passthrough arguments: anything arriving in \code{...} is
+rejected as an argument-spelling error (\code{msuiter_error_input}).}
 }
 \value{
-An [MsSignature] object with the extracted `signatures`,
-  `exposures`, the source `catalog_summary` snapshot (A5: dimensions,
-  channel-table hash, build -- never the catalog), the engine name, the
-  seed and the method evidence: the pipeline path fills `stability` and
-  `k_evidence`; the single-method path leaves them empty (M1s shape).
+An \link{MsSignature} object with the extracted \code{signatures},
+\code{exposures}, the source \code{catalog_summary} snapshot (A5: dimensions,
+channel-table hash, build -- never the catalog), the engine name, the
+seed and the method evidence: the pipeline path fills \code{stability} and
+\code{k_evidence}; the single-method path leaves them empty (M1s shape).
 }
 \description{
-`ms_extract()` runs a signature extraction engine on an [MsCatalog] and
-returns an [MsSignature]. The method is an [MsEngine] spec built with a
-factory such as [ms_nmf()] (first-class citizen, A14); a single string
-(`"nmf"`) is sugar resolved against the engine registry via
-[match_ms_engine()]. All violations raise `msuiter_error_*` conditions.
+\code{ms_extract()} runs a signature extraction engine on an \link{MsCatalog} and
+returns an \link{MsSignature}. The method is an \link{MsEngine} spec built with a
+factory such as \code{\link[=ms_nmf]{ms_nmf()}} (first-class citizen, A14); a single string
+(\code{"nmf"}) is sugar resolved against the engine registry via
+\code{\link[=match_ms_engine]{match_ms_engine()}}. All violations raise \verb{msuiter_error_*} conditions.
 }
 \details{
-**Default (D16, U-M2-03): the consensus-CV extraction pipeline.**
-`method = NULL` runs the ARCHITECTURE section 5 default path at the
+\strong{Default (D16, U-M2-03): the consensus-CV extraction pipeline.}
+\code{method = NULL} runs the ARCHITECTURE section 5 default path at the
 requested rank: a multi-initialization KL-NMF ensemble (initialization
 seeds only, no bootstrap -- PI ruling 2026-09-30), the iterative
 Hungarian consensus of the stacked replicate signatures (SigProfiler
 v1.5 semantics, U-M2-01), a per-sample NNLS refit of the exposures
 against the consensus signatures, and the SUITOR cross-validation
-evidence on the rank grid `1..k` (U-M2-02). Package defaults are frozen:
-`replicates = 8`, `max_iter = 200`, `seed = 1`, `k_folds = 10`,
-`n_seeds = 10` (the seed count is a documented divergence from the
+evidence on the rank grid \verb{1..k} (U-M2-02). Package defaults are frozen:
+\code{replicates = 8}, \code{max_iter = 200}, \code{seed = 1}, \code{k_folds = 10},
+\code{n_seeds = 10} (the seed count is a documented divergence from the
 SUITOR upstream 30; the effective values are recorded in the result's
-`stability` slot). The result fills the [MsSignature] `stability` and
-`k_evidence` slots; `engine` reads `"nmf-pipeline"`. `k_folds` is
+\code{stability} slot). The result fills the \link{MsSignature} \code{stability} and
+\code{k_evidence} slots; \code{engine} reads \code{"nmf-pipeline"}. \code{k_folds} is
 clamped to the channel count (a catalog with fewer than two channels
 cannot run the CV path -- pass an explicit single-method spec there).
-The `selected` column of `k_evidence` records which rank the K
-arbitration ([ms_select_k()]) would pick within the evaluated grid.
+The \code{selected} column of \code{k_evidence} records which rank the K
+arbitration (\code{\link[=ms_select_k]{ms_select_k()}}) would pick within the evaluated grid.
 
-**Single-method path (M1s).** An explicit method keeps the single
-seeded KL-NMF fit: `ms_extract(cat, 3, ms_nmf(engine = "kl", seed =
-42))` reproduces the M1s result across versions (hyper-parameters are
+\strong{Single-method path (M1s).} An explicit method keeps the single
+seeded KL-NMF fit: \code{ms_extract(cat, 3, ms_nmf(engine = "kl", seed = 42))} reproduces the M1s result across versions (hyper-parameters are
 frozen on the spec). This is the retained form of the pre-M2 default --
 a first-class spec, not a new variant string.
 
@@ -63,7 +62,7 @@ Normalization declaration (both paths): the kernels return raw factors
 W (channels x signatures) and H (signatures x samples). The assembly
 layer scales each W column to sum 1 (the catalog convention for
 signature profiles) and multiplies each H row by the same factor, so
-the `signatures %*% exposures` reconstruction of the counts is
+the \code{signatures \%*\% exposures} reconstruction of the counts is
 preserved up to floating-point rounding; exposures therefore carry the
 per-sample mutation mass attributed to each signature.
 }
@@ -83,7 +82,7 @@ ext@k_evidence[, c("k", "selected")]
 
 }
 \seealso{
-[ms_nmf()] for the engine factory, [ms_select_k()] for the K
-  arbitration over a rank grid, [ms_tally()] for the upstream catalog,
-  [ms_signature()] for the low-level constructor.
+\code{\link[=ms_nmf]{ms_nmf()}} for the engine factory, \code{\link[=ms_select_k]{ms_select_k()}} for the K
+arbitration over a rank grid, \code{\link[=ms_tally]{ms_tally()}} for the upstream catalog,
+\code{\link[=ms_signature]{ms_signature()}} for the low-level constructor.
 }

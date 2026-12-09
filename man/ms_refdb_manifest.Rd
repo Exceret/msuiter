@@ -8,7 +8,7 @@ ms_refdb_manifest()
 }
 \value{
 A named list (the manifest). Every field is safe to embed in a
-  provenance record; the per-file `sha256` digests pin the exact bytes.
+provenance record; the per-file \code{sha256} digests pin the exact bytes.
 }
 \description{
 Returns the reference governance manifest after a full integrity
@@ -20,5 +20,5 @@ the documented legal-ambiguity note), citations, and per-file records
 and signature labels).
 }
 \seealso{
-[ms_refdb_bundled()] for the resolved matrices.
+\code{\link[=ms_refdb_bundled]{ms_refdb_bundled()}} for the resolved matrices.
 }

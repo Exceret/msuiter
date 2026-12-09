@@ -19,11 +19,11 @@ MsSignature(
 channel labels, colnames = signature labels.}
 
 \item{exposures}{numeric matrix (signatures x samples) with rownames
-identical to `colnames(signatures)` and colnames = sample labels.}
+identical to \code{colnames(signatures)} and colnames = sample labels.}
 
 \item{stability}{named list of stability evidence (default empty).}
 
-\item{k_evidence}{data.frame of K-selection evidence with a `k` column
+\item{k_evidence}{data.frame of K-selection evidence with a \code{k} column
 when non-empty (default empty).}
 
 \item{engine}{single non-empty string naming the engine used.}
@@ -31,13 +31,13 @@ when non-empty (default empty).}
 \item{seed}{single finite number: the seed behind the result.}
 
 \item{catalog_summary}{snapshot summary as built by
-[msuiter_catalog_summary()]: list with fields `n_channels`, `n_samples`,
-`channel_name`, `channel_hash`, `build`.}
+\code{\link[=msuiter_catalog_summary]{msuiter_catalog_summary()}}: list with fields \code{n_channels}, \code{n_samples},
+\code{channel_name}, \code{channel_hash}, \code{build}.}
 }
 \description{
-An [MsSignature] holds de-novo extracted signatures and their exposures
+An \link{MsSignature} holds de-novo extracted signatures and their exposures
 plus the method evidence (stability, K selection), the engine name, the
-seed and a **snapshot summary** of the source catalog. The summary carries
+seed and a \strong{snapshot summary} of the source catalog. The summary carries
 dimensions, the channel-table hash and the build -- never the catalog
-itself (A5). Violations raise `msuiter_error_signature`.
+itself (A5). Violations raise \code{msuiter_error_signature}.
 }

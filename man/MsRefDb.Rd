@@ -13,9 +13,9 @@ all matrices must share the same channel labels.}
 \item{metadata}{named list with the governance fields listed above.}
 }
 \description{
-An [MsRefDb] bundles reference signature matrices with governance metadata.
-The metadata carries `version`, `class` (e.g. `"SBS"`), `build`,
-`schema_version`, `sha256`, `license`, `build_independent` and
-`availability`. A `build` of NA is only legal together with
-`build_independent = TRUE` (A13). Violations raise `msuiter_error_refdb`.
+An \link{MsRefDb} bundles reference signature matrices with governance metadata.
+The metadata carries \code{version}, \code{class} (e.g. \code{"SBS"}), \code{build},
+\code{schema_version}, \code{sha256}, \code{license}, \code{build_independent} and
+\code{availability}. A \code{build} of NA is only legal together with
+\code{build_independent = TRUE} (A13). Violations raise \code{msuiter_error_refdb}.
 }

@@ -13,10 +13,10 @@ all matrices must share the same channel labels.}
 \item{metadata}{named list with the governance fields listed above.}
 }
 \value{
-An [MsRefDb] object.
+An \link{MsRefDb} object.
 }
 \description{
-Builds and validates an [MsRefDb] with its governance metadata.
+Builds and validates an \link{MsRefDb} with its governance metadata.
 }
 \examples{
 m <- matrix(c(0.9, 0.1, 0.1, 0.9), 2, 2,

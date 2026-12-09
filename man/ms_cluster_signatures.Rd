@@ -9,20 +9,20 @@ ms_cluster_signatures(signatures, threshold = 0.9)
 \arguments{
 \item{signatures}{An m x k numeric matrix (columns sum to 1 after
 normalization; canonical rownames enforced as everywhere), or an
-[MsSignature].}
+\link{MsSignature}.}
 
 \item{threshold}{Single number in (0, 1]: the cosine join threshold
 (default 0.90, the Islam TP line).}
 }
 \value{
-A data.frame with one row per signature: `signature`,
-  `cluster` (label `C1`, `C2`, ... by descending size),
-  `is_medoid`, `cluster_size`; the pairwise cosine matrix rides as
-  attribute `cosines`.
+A data.frame with one row per signature: \code{signature},
+\code{cluster} (label \code{C1}, \code{C2}, ... by descending size),
+\code{is_medoid}, \code{cluster_size}; the pairwise cosine matrix rides as
+attribute \code{cosines}.
 }
 \description{
 Groups a signature set into cosine-threshold connected components:
-signatures with pairwise cosine >= `threshold` share a cluster. Each
+signatures with pairwise cosine >= \code{threshold} share a cluster. Each
 cluster reports its size and its medoid (the member with the highest
 mean within-cluster cosine). Deterministic.
 }

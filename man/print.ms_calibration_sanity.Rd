@@ -7,15 +7,15 @@
 \method{print}{ms_calibration_sanity}(x, ...)
 }
 \arguments{
-\item{x}{An `ms_calibration_sanity` result as returned by
-[ms_calibration_sanity()].}
+\item{x}{An \code{ms_calibration_sanity} result as returned by
+\code{\link[=ms_calibration_sanity]{ms_calibration_sanity()}}.}
 
 \item{...}{Further arguments (unused; compatibility with the generic).}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 }
 \description{
-Compact print of an `ms_calibration_sanity` result: the pass verdict, a
+Compact print of an \code{ms_calibration_sanity} result: the pass verdict, a
 one-line protocol echo and the S(N) curve table.
 }

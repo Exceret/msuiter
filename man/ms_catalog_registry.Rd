@@ -8,14 +8,14 @@ ms_catalog_registry(path = NULL)
 }
 \arguments{
 \item{path}{NULL (default; the bundled
-`inst/catalog-currency/catalog_registry.rds`) or a single path to an
+\code{inst/catalog-currency/catalog_registry.rds}) or a single path to an
 alternative sidecar (review candidates, test fixtures).}
 }
 \value{
 A named list: the validated registry (schema_version, kind,
-  pinned_release, mirror provenance, refdb pointers, the official
-  documents/releases/structure block, and the UNMEASURED matrix-bytes
-  record).
+pinned_release, mirror provenance, refdb pointers, the official
+documents/releases/structure block, and the UNMEASURED matrix-bytes
+record).
 }
 \description{
 Reads and fully validates the provenance sidecar that makes msuiter's
@@ -25,13 +25,13 @@ availability source documents, the pinned/target version labels, the
 BSD-2 mirror provenance and the refdb cross-reference pointers.
 }
 \details{
-**Governance (fail-closed, the refdb loader pattern).** The sidecar's
-`schema_version` gates the read (a newer schema is refused, never read
+\strong{Governance (fail-closed, the refdb loader pattern).} The sidecar's
+\code{schema_version} gates the read (a newer schema is refused, never read
 best-effort), every digests/URL/label field is validated against its
 documented shape, and the login-gated matrix-bytes leg must be recorded
-`UNMEASURED` -- a fabricated digests there is a hard stop.
+\code{UNMEASURED} -- a fabricated digests there is a hard stop.
 }
 \seealso{
-[ms_catalog_currency()] for the verdict, [ms_refdb_manifest()]
-  for the shipped-bytes governance it cross-checks.
+\code{\link[=ms_catalog_currency]{ms_catalog_currency()}} for the verdict, \code{\link[=ms_refdb_manifest]{ms_refdb_manifest()}}
+for the shipped-bytes governance it cross-checks.
 }

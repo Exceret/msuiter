@@ -7,13 +7,13 @@
 required_pkgs(engine)
 }
 \arguments{
-\item{engine}{an [MsEngine] spec.}
+\item{engine}{an \link{MsEngine} spec.}
 }
 \value{
 a character vector of package names (possibly empty).
 }
 \description{
-`required_pkgs()` returns the R packages an engine needs before it runs.
+\code{required_pkgs()} returns the R packages an engine needs before it runs.
 For a registered engine the registry row is authoritative; for an
-unregistered spec the spec's own `packages` property is reported.
+unregistered spec the spec's own \code{packages} property is reported.
 }

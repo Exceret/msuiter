@@ -18,6 +18,6 @@ A ggplot object.
 Histogram of MsStratification@totals with the samples partitioned by
 the stored hyper/nonhyper adjudication and a dashed vertical at the
 stored @cutoff. Nothing is re-thresholded: the plot draws the class
-as adjudicated; `show_gmm` annotates the GMM diagnostics that
+as adjudicated; \code{show_gmm} annotates the GMM diagnostics that
 produced the cutoff.
 }

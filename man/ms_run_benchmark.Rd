@@ -7,17 +7,17 @@
 ms_run_benchmark(grid, engines = NULL, seed = 1L)
 }
 \arguments{
-\item{grid}{A named list of [ms_benchmark_grid()] scenarios.}
+\item{grid}{A named list of \code{\link[=ms_benchmark_grid]{ms_benchmark_grid()}} scenarios.}
 
 \item{engines}{A named list of extract-mode engine specs (e.g.
-`list(nmf = ms_nmf())`); NULL = the three certified in-house
+\code{list(nmf = ms_nmf())}); NULL = the three certified in-house
 defaults. Non-certified specs warn once through the registry.}
 
 \item{seed}{Master seed (the scenario dictionary draw and the truth
 exposures derive from it deterministically).}
 }
 \value{
-An [MsBenchmark].
+An \link{MsBenchmark}.
 }
 \description{
 Drives every (scenario x engine) cell of the grid through the
@@ -30,13 +30,13 @@ confirmation.
 }
 \details{
 Single-cell isolation: extraction AND scoring live in one guarded
-block -- a failure in either records a `cell_error` metric for that
+block -- a failure in either records a \code{cell_error} metric for that
 cell and the grid continues. Scenario-level generation failures
 (ms_simulate / the dictionary draw) abort the run: the v1 isolation
 boundary is the cell, not the scenario.
 
-Create specs with [ms_benchmark_grid()], execute with
-`ms_run_benchmark()`, store via [ms_benchmark()] -- the trio stays
+Create specs with \code{\link[=ms_benchmark_grid]{ms_benchmark_grid()}}, execute with
+\code{ms_run_benchmark()}, store via \code{\link[=ms_benchmark]{ms_benchmark()}} -- the trio stays
 three separate functions by the U-M7-04 ergonomics ruling (no generic
 merge).
 }

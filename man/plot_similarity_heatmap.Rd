@@ -8,7 +8,7 @@ plot_similarity_heatmap(similarity, high = "#B2182B")
 }
 \arguments{
 \item{similarity}{A k_est x k_ref numeric matrix (e.g.
-`ms_compare(...)\@metrics$cosine`).}
+\verb{ms_compare(...)\\@metrics$cosine}).}
 
 \item{high}{Colour at similarity 1.}
 }
@@ -16,6 +16,6 @@ plot_similarity_heatmap(similarity, high = "#B2182B")
 A ggplot object.
 }
 \description{
-Tiles the cosine matrix of an [MsComparison] (or any named similarity
+Tiles the cosine matrix of an \link{MsComparison} (or any named similarity
 matrix); the diagonal reads 1 for self-comparisons.
 }

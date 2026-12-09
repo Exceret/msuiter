@@ -7,7 +7,7 @@
 plot_boot_distribution(fit, sample = 1L, bins = 30L)
 }
 \arguments{
-\item{fit}{An [MsFit] produced by [ms_fit_bootstrap()].}
+\item{fit}{An \link{MsFit} produced by \code{\link[=ms_fit_bootstrap]{ms_fit_bootstrap()}}.}
 
 \item{sample}{Sample name or index (one column).}
 
@@ -19,7 +19,7 @@ A ggplot object.
 \description{
 Per-signature histograms of the RAW boot draws for one sample, with
 the point estimate and the CI bounds marked. Requires the fit to
-carry the draws cube (re-run [ms_fit_bootstrap()] with
-`return_draws = TRUE`); without it the CI endpoints are the only
+carry the draws cube (re-run \code{\link[=ms_fit_bootstrap]{ms_fit_bootstrap()}} with
+\code{return_draws = TRUE}); without it the CI endpoints are the only
 stored summary and the structured error says so.
 }

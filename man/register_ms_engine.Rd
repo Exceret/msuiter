@@ -18,24 +18,24 @@ register_ms_engine(
 }
 \arguments{
 \item{name}{single lower-case snake_case engine name (the registry key;
-same grammar as the `MsEngine` `name` property).}
+same grammar as the \code{MsEngine} \code{name} property).}
 
-\item{mode}{one of `"extract"` (signature discovery) or `"fit"`
+\item{mode}{one of \code{"extract"} (signature discovery) or \code{"fit"}
 (reference-based fitting).}
 
-\item{engine_class}{an S7 class deriving from the abstract [MsEngine].
-String sugar resolves through `engine_class()`, so its property defaults
-must form a valid spec (defaults for `name`, `mode`, `deterministic`).}
+\item{engine_class}{an S7 class deriving from the abstract \link{MsEngine}.
+String sugar resolves through \code{engine_class()}, so its property defaults
+must form a valid spec (defaults for \code{name}, \code{mode}, \code{deterministic}).}
 
-\item{fit_fn}{the engine implementation. For `mode = "extract"` engines
-it is called as `fit_fn(engine, catalog = <MsCatalog>, k = <rank>)` and
-must return a list with `signatures` (channels x k, row-major) and
-`exposures` (k x samples); `ms_extract()` owns display normalization
-and the MsSignature assembly. For `mode = "fit"` engines the
-`ms_fit()` face contracts apply (see R/fit.R).}
+\item{fit_fn}{the engine implementation. For \code{mode = "extract"} engines
+it is called as \verb{fit_fn(engine, catalog = <MsCatalog>, k = <rank>)} and
+must return a list with \code{signatures} (channels x k, row-major) and
+\code{exposures} (k x samples); \code{ms_extract()} owns display normalization
+and the MsSignature assembly. For \code{mode = "fit"} engines the
+\code{ms_fit()} face contracts apply (see R/fit.R).}
 
 \item{packages}{character vector of required R packages reported by
-[required_pkgs()] (may be empty).}
+\code{\link[=required_pkgs]{required_pkgs()}} (may be empty).}
 
 \item{tags}{character vector of free-form tags (may be empty), e.g. for
 benchmark filtering.}
@@ -46,25 +46,25 @@ implementation.}
 \item{contract_version}{required single string: version of the msuiter
 registry/extension contract the engine was written against.}
 
-\item{certified}{required single string, one of `"certified"`,
-`"self-reported"`, `"unknown"`.}
+\item{certified}{required single string, one of \code{"certified"},
+\code{"self-reported"}, \code{"unknown"}.}
 }
 \value{
-`name`, invisibly.
+\code{name}, invisibly.
 }
 \description{
-`register_ms_engine()` is the extension entry point of the engine registry
-(ARCHITECTURE.md section 3.4). It stores a row keyed by `name` holding the
-S7 spec class (`engine_class`), the implementation function (`fit_fn`) and
-the governance fields `engine_version`, `contract_version` and `certified`
+\code{register_ms_engine()} is the extension entry point of the engine registry
+(ARCHITECTURE.md section 3.4). It stores a row keyed by \code{name} holding the
+S7 spec class (\code{engine_class}), the implementation function (\code{fit_fn}) and
+the governance fields \code{engine_version}, \code{contract_version} and \code{certified}
 (A17). Registry rows are data: the package itself ships an empty registry,
-and third-party packages register their engines from `.onLoad()`.
+and third-party packages register their engines from \code{.onLoad()}.
 }
 \details{
 Trust boundary: registered engine code runs with your permissions.
-`certified` marks engines that passed the maintainer compatibility review;
-`"self-reported"` and `"unknown"` engines trigger a one-time warning per
-session when resolved by [match_ms_engine()].
+\code{certified} marks engines that passed the maintainer compatibility review;
+\code{"self-reported"} and \code{"unknown"} engines trigger a one-time warning per
+session when resolved by \code{\link[=match_ms_engine]{match_ms_engine()}}.
 }
 \examples{
 \dontrun{
