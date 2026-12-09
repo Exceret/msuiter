@@ -61,11 +61,21 @@
 # These cut-offs therefore derive from the study protocol of the
 # pLOH+aneuploidy HRD classifier (Cortes-Castro et al., Cancer Research
 # 2020, per the adjudication memo), not from a SigMiner default.
-# TODO(paper): pin the exact bibliographic record (DOI/volume/pages) and the
-# printed methods values before the manuscript cites them; the general web
-# search environment proved unreliable for this citation at audit time, so
-# the pin is carried as the adjudication memo's authoritative value and is
-# exercised only through the already-fidelity-tested sub-scores.
+# PIN ATTEMPTED (2026-11-28, working Crossref/PubMed/Europe PMC access):
+# HONEST NEGATIVE -- the attributed record could not be pinned because it
+# does not exist in any major bibliographic database. Crossref author query
+# "Cortes-Castro" returns no Cancer Research 2020 HRD paper (no HRD paper at
+# all); PubMed `Cortes-Castro[Author] AND 2020[dp]` has no record; Europe
+# PMC returns only an unrelated cancer-psychology author and no HRD work.
+# The scores' true anchor is the reference implementation's own citation --
+# Steele et al., "Signatures of copy number alterations in human cancer",
+# Nature 606:984-991 (2022), the `@references` carried by the upstream
+# R/get_pLOH_score.R. Correcting the attribution is a user-owned ruling, not
+# a silent edit: the constants below and the attribution claim above are
+# left byte-for-byte intact pending it, and the manuscript must not cite
+# "Cortes-Castro et al., Cancer Research 2020" until so ruled. Full evidence
+# and the correction proposal: paper/devlog-2026-11-28-t10-submission-citations.qmd
+# section 3.
 .HRD_PLOH_CUTOFF <- 0.4
 .HRD_ANEU_CUTOFF <- 4L
 
