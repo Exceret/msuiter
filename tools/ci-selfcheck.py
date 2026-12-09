@@ -1162,6 +1162,71 @@ def main():
           and pages_dotfile_ok(3, False) and pages_dotfile_ok(4, True)
           and pages_dotfile_ok(5, "true"))
 
+    # ---- the transient-deploy retry law (2026-12-09) -----------------------
+    # deploy-pages failed on main twice with "Found 0 artifact(s)" and "Is
+    # githubstatus.com reporting issues..." the second after an upload that
+    # had just reported success (47793580930, 48219565500), with byte-identical
+    # YAML green in between: the artifact metadata is eventually consistent.
+    # The cure is a retry, and the retry must GATE: attempt 1 is advisory
+    # (continue-on-error, so its failure is recorded in `outcome`, not fatal),
+    # the retry is not -- a real defect reddens the job on attempt 2. Pinned
+    # so a "simplification" back to a single fatal step (the flaky red) or to
+    # an unbounded advisory step (a masked defect) is a guards failure.
+    def deploy_steps(doc):
+        return [s for j in (doc.get("jobs") or {}).values()
+                for s in j.get("steps", [])
+                if isinstance(s, dict)
+                and str(s.get("uses", "")).startswith("actions/deploy-pages@")]
+
+    dps = deploy_steps(pk)
+    check("pkgdown.yaml: the Pages deploy is retried once against the transient "
+          "`Found 0 artifact(s)` artifact-metadata miss",
+          len(dps) == 2, f"got {len(dps)} deploy-pages steps")
+    check("pkgdown.yaml: deploy attempt 1 is advisory (continue-on-error) and "
+          "attempt 2 is the gate",
+          len(dps) == 2
+          and dps[0].get("continue-on-error") is True
+          and dps[1].get("continue-on-error") is not True
+          and isinstance(dps[0].get("id"), str) and dps[0]["id"]
+          and isinstance(dps[1].get("id"), str) and dps[1]["id"]
+          and dps[0]["id"] != dps[1]["id"])
+    check("pkgdown.yaml: the retry is conditioned on attempt 1's outcome "
+          "(and backs off first -- the metadata is eventually consistent)",
+          len(dps) == 2
+          and f"steps.{dps[0].get('id')}.outcome == 'failure'"
+          in str(dps[1].get("if", ""))
+          and any(isinstance(s, dict)
+                  and "sleep" in str(s.get("run", ""))
+                  and f"steps.{dps[0].get('id')}.outcome == 'failure'"
+                  in str(s.get("if", ""))
+                  for j in (pk.get("jobs") or {}).values()
+                  for s in j.get("steps", [])))
+    check("pkgdown.yaml: the environment URL falls back to the retry's page_url "
+          "(the deploy that succeeded is the one that must speak)",
+          "steps.deployment_retry.outputs.page_url" in pktxt)
+    def deploy_retry_law_ok(doc):
+        """True iff the doc carries the advisory-then-gating retry pair."""
+        s = deploy_steps(doc)
+        return (len(s) == 2
+                and s[0].get("continue-on-error") is True
+                and s[1].get("continue-on-error") is not True
+                and isinstance(s[0].get("id"), str) and s[0]["id"]
+                and isinstance(s[1].get("id"), str) and s[1]["id"]
+                and s[0]["id"] != s[1]["id"]
+                and f"steps.{s[0]['id']}.outcome == 'failure'" in str(s[1].get("if", "")))
+
+    check("deploy-retry law firing control: the single-fatal and the "
+          "both-advisory shapes are refused, the retry pair is accepted",
+          not deploy_retry_law_ok({"jobs": {"j": {"steps": [
+              {"uses": "actions/deploy-pages@x", "id": "deployment"}]}}})
+          and not deploy_retry_law_ok({"jobs": {"j": {"steps": [
+              {"uses": "actions/deploy-pages@x", "id": "deployment",
+               "continue-on-error": True},
+              {"uses": "actions/deploy-pages@x", "id": "deployment_retry",
+               "continue-on-error": True,
+               "if": "steps.deployment.outcome == 'failure'"}]}}})
+          and deploy_retry_law_ok(pk))
+
     # ---- the CRAN-shape monolith the PR gate retired (round 2) --------------
     # Sealed by test-ci-shard-map.R: the full-test-phase monolith must keep
     # a home on the scheduled gate with the verbatim args/error-on contract
