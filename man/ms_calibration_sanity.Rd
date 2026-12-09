@@ -19,19 +19,19 @@ ms_calibration_sanity(
 )
 }
 \arguments{
-\item{catalog_real}{An [MsCatalog] holding the real counts (channels x
+\item{catalog_real}{An \link{MsCatalog} holding the real counts (channels x
 samples). Samples with zero total are dead and excluded from the
 dilution draws (their pseudo-truth is zero anyway).}
 
 \item{sigs_real}{The dictionary to fit against: a numeric matrix
-(channels x signatures) or an [MsSignature], resolved exactly as in
-[ms_fit()] (channel alignment by label, display normalization).}
+(channels x signatures) or an \link{MsSignature}, resolved exactly as in
+\code{\link[=ms_fit]{ms_fit()}} (channel alignment by label, display normalization).}
 
 \item{n_boot}{Single positive whole number: bootstrap replicates of every
 diluted fit (the memo protocol uses 1000; the default here is the
 reduced 200 for interactive budgets).}
 
-\item{bca}{Single logical (default `FALSE`): read the BCa face of the
+\item{bca}{Single logical (default \code{FALSE}): read the BCa face of the
 diluted CIs instead of the percentile face (fallback cells are
 bit-identical to percentile either way).}
 
@@ -43,9 +43,9 @@ downsample of every live sample (level <= the smallest live total).}
 \item{n_dilutions}{Single positive whole number in \eqn{[1, 4096]}:
 dilution replicates per level (the memo protocol uses 100).}
 
-\item{synthetic}{NULL (default) or a data.frame with columns `n` and
-`coverage`: the synthetic MAIN-arm calibration curve to compare
-against (a subset of [ms_calibration_grid()] output over the same N
+\item{synthetic}{NULL (default) or a data.frame with columns \code{n} and
+\code{coverage}: the synthetic MAIN-arm calibration curve to compare
+against (a subset of \code{\link[=ms_calibration_grid]{ms_calibration_grid()}} output over the same N
 axis, run at the frozen protocol). With NULL the acceptance falls back
 to the floor band \eqn{[0.90, 1.00]} alone (recorded in the result).}
 
@@ -57,62 +57,61 @@ slack.}
 dilution draws consume base R's RNG seeded exactly once (draws run in
 fixed level x replicate x sample order; the caller's RNG state is
 restored on exit), and the bootstrap of dilution (level i, replicate d)
-uses the derived PCG64 seed `seed + (i-1)*n_dilutions + (d-1)` -- the
+uses the derived PCG64 seed \code{seed + (i-1)*n_dilutions + (d-1)} -- the
 whole result is a pure function of the inputs.}
 
-\item{nb_size, n_threads}{As in [ms_fit()] / [ms_fit_bootstrap()].}
+\item{nb_size, n_threads}{As in \code{\link[=ms_fit]{ms_fit()}} / \code{\link[=ms_fit_bootstrap]{ms_fit_bootstrap()}}.}
 }
 \value{
-A list of class `ms_calibration_sanity` with elements:
-  `pass`; `s_curve` (data.frame `n`, `s`, `se`, `tallies`, `deviation`,
-  `within` -- `deviation` is |S(N) - synthetic(N)| (NA without a
-  synthetic curve) and `within` the per-level acceptance: the
-  +/-`tolerance` band around the synthetic value OR the floor band
-  [0.90, 1.00], whichever wider, floor alone without a synthetic curve);
-  `synthetic_used`; `n_inversions`, `inverted_at`,
-  `systematic_inversion`; `tolerance`; `floor_band`; `share_floor`;
-  `dilution_sizes`; `n_dilutions`; `n_boot`; `bca`; `seed`; `nb_size`;
-  `method`; `kept` (data.frame `signature`, `sample`, `truth`,
-  `truth_share` -- the pseudo-truth entries S(N) is measured on);
-  `n_live_samples`; `dead_samples`. All violations raise
-  `msuiter_error_*` conditions.
+A list of class \code{ms_calibration_sanity} with elements:
+\code{pass}; \code{s_curve} (data.frame \code{n}, \code{s}, \code{se}, \code{tallies}, \code{deviation},
+\code{within} -- \code{deviation} is |S(N) - synthetic(N)| (NA without a
+synthetic curve) and \code{within} the per-level acceptance: the
++/-\code{tolerance} band around the synthetic value OR the floor band
+\link{0.90, 1.00}, whichever wider, floor alone without a synthetic curve);
+\code{synthetic_used}; \code{n_inversions}, \code{inverted_at},
+\code{systematic_inversion}; \code{tolerance}; \code{floor_band}; \code{share_floor};
+\code{dilution_sizes}; \code{n_dilutions}; \code{n_boot}; \code{bca}; \code{seed}; \code{nb_size};
+\code{method}; \code{kept} (data.frame \code{signature}, \code{sample}, \code{truth},
+\code{truth_share} -- the pseudo-truth entries S(N) is measured on);
+\code{n_live_samples}; \code{dead_samples}. All violations raise
+\verb{msuiter_error_*} conditions.
 }
 \description{
-`ms_calibration_sanity()` runs the M3b real-data sanity protocol (design
+\code{ms_calibration_sanity()} runs the M3b real-data sanity protocol (design
 memo paper/devlog-2026-10-04-M3b-design-memo.qmd section 4) on a
 CALLER-SUPPLIED real catalog: the frozen production face fits the full
-catalog (the point estimate is the declared **pseudo-truth**), every
-dilution level \eqn{N \in} `dilution_sizes` down-samples each live
+catalog (the point estimate is the declared \strong{pseudo-truth}), every
+dilution level \eqn{N \in} \code{dilution_sizes} down-samples each live
 sample through \eqn{\mathrm{Multinomial}(N,\ \mathrm{counts}_j /
-\mathrm{total}_j)} `n_dilutions` times, each diluted catalog is refit
+\mathrm{total}_j)} \code{n_dilutions} times, each diluted catalog is refit
 with the production face + CI, and \eqn{S(N)} -- the coverage of the
 pseudo-truth entries with pseudo-truth share >= 0.05 -- forms the
 downsampling curve.
 }
 \details{
-**This is a sanity/stability instrument, never calibration evidence**
+\strong{This is a sanity/stability instrument, never calibration evidence}
 (memo section 4, non-claim discipline): the pseudo-truth is an estimator
 and real data violate the fitted model. Data acquisition and governance
 (PCAWG WGS primary / TCGA GDC open WXS secondary, WES and panel axes
 deferred to M4 by PI ruling) live in
 \code{inst/sanity/README.md}; this function never downloads data.
 
-
-**The pseudo-truth.** The full catalog is fit once with the production
-face (`"likelihood_bidirectional"`, zero_threshold 0.01, rescale), the
+\strong{The pseudo-truth.} The full catalog is fit once with the production
+face (\code{"likelihood_bidirectional"}, zero_threshold 0.01, rescale), the
 same face the synthetic grid declares on. Kept entries are the
 (signature, sample) cells whose pseudo-truth share is >= 0.05; S(N)
 pools over kept entries x dilution replicates.
 
-**Acceptance.** `pass = all(within) && !systematic_inversion`, where
-`within` is per level: |S(N) - synthetic(N)| <= `tolerance`, OR S(N)
-inside the wider floor band [0.90, 1.00] (the memo's "the wider one" union);
+\strong{Acceptance.} \code{pass = all(within) && !systematic_inversion}, where
+\code{within} is per level: |S(N) - synthetic(N)| <= \code{tolerance}, OR S(N)
+inside the wider floor band \link{0.90, 1.00} (the memo's "the wider one" union);
 without a synthetic curve, the floor band alone. A level-to-level drop
-steeper than `tolerance` is an inversion; the inversion is systematic
+steeper than \code{tolerance} is an inversion; the inversion is systematic
 when a strict majority of steps invert.
 }
 \seealso{
-[ms_calibration_grid()] for the synthetic comparison curve,
-  [ms_fit_bootstrap()] for the interval face, and
-  \code{inst/sanity/README.md} for the data protocol.
+\code{\link[=ms_calibration_grid]{ms_calibration_grid()}} for the synthetic comparison curve,
+\code{\link[=ms_fit_bootstrap]{ms_fit_bootstrap()}} for the interval face, and
+\code{inst/sanity/README.md} for the data protocol.
 }

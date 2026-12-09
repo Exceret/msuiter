@@ -22,7 +22,7 @@ ms_benchmark_grid(
 
 \item{k_active}{Active signature count (2 <= k_active <= 20).}
 
-\item{arm}{Generative arm for [ms_simulate()]: "multinomial",
+\item{arm}{Generative arm for \code{\link[=ms_simulate]{ms_simulate()}}: "multinomial",
 "poisson" or "nb".}
 
 \item{size}{NB size kappa (arm = "nb" only).}
@@ -32,11 +32,11 @@ A validated scenario list.
 }
 \description{
 One calibration-layer scenario: a burden, a sample count, an active
-signature count, and a generative arm -- all fed to [ms_simulate()]
+signature count, and a generative arm -- all fed to \code{\link[=ms_simulate]{ms_simulate()}}
 against a seeded draw from the bundled COSMIC v3.6 SBS96 dictionary.
 A grid is a named list of scenarios. Create specs with
-`ms_benchmark_grid()`, execute with [ms_run_benchmark()], store via
-[ms_benchmark()] -- the trio stays three separate functions by the
+\code{ms_benchmark_grid()}, execute with \code{\link[=ms_run_benchmark]{ms_run_benchmark()}}, store via
+\code{\link[=ms_benchmark]{ms_benchmark()}} -- the trio stays three separate functions by the
 U-M7-04 ergonomics ruling (no generic merge).
 }
 \seealso{

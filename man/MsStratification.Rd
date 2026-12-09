@@ -21,7 +21,7 @@ MsStratification(
 
 \item{totals}{named numeric vector of per-sample mutation totals.}
 
-\item{hyper}{character vector: sample ids with `total > cutoff` (the
+\item{hyper}{character vector: sample ids with \code{total > cutoff} (the
 samples M2 excludes from de novo extraction).}
 
 \item{nonhyper}{character vector: the remaining sample ids (the de novo
@@ -29,20 +29,20 @@ extraction input).}
 
 \item{n_hyper, n_nonhyper}{single whole numbers: group sizes.}
 
-\item{gmm}{named list of cutoff diagnostics: `retained_mean`,
-`retained_sd`, `retained_n`, `n_fits`, `converged` (feeds the
+\item{gmm}{named list of cutoff diagnostics: \code{retained_mean},
+\code{retained_sd}, \code{retained_n}, \code{n_fits}, \code{converged} (feeds the
 load-distribution / cutoff plot).}
 
 \item{policy}{single string: the downstream pipeline semantics this
-decision feeds (`"exclude_de_novo_then_refit"`; upstream rescales
+decision feeds (\code{"exclude_de_novo_then_refit"}; upstream rescales
 instead -- declared divergence, memo section 1.4).}
 
 \item{seed}{single whole number: the seed behind the GMM initialization.}
 }
 \description{
-The decision record produced by [ms_stratify_hypermutants()]: the GMM
+The decision record produced by \code{\link[=ms_stratify_hypermutants]{ms_stratify_hypermutants()}}: the GMM
 cutoff in mutations per sample, the per-sample totals, the hypermutant /
 non-hypermutant sample lists and counts, the cutoff diagnostics, and the
 pipeline policy this decision feeds. Violations raise
-`msuiter_error_stratify`.
+\code{msuiter_error_stratify}.
 }

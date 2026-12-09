@@ -15,10 +15,10 @@ ms_simulate(
 }
 \arguments{
 \item{signatures}{An m x k numeric matrix in a supported canonical
-channel order (SBS96 or DBS78), or an [MsSignature].}
+channel order (SBS96 or DBS78), or an \link{MsSignature}.}
 
 \item{exposures}{A k x n matrix; columns summing to 1 (or near it)
-are read as shares and scaled to `burden`, larger columns as
+are read as shares and scaled to \code{burden}, larger columns as
 count-scale activities (the target is then the column sums).}
 
 \item{arm}{"multinomial" (exactly N per sample), "poisson", or "nb".}
@@ -30,7 +30,7 @@ count-scale activities (the target is then the column sums).}
 \item{seed}{Single non-negative finite seed.}
 }
 \value{
-An [MsCatalog] with the draw recorded in provenance.
+An \link{MsCatalog} with the draw recorded in provenance.
 }
 \description{
 Draws synthetic mutation counts from a dictionary and an exposure

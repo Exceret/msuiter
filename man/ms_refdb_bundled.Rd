@@ -8,49 +8,49 @@ ms_refdb_bundled(version = NULL, build = NULL)
 }
 \arguments{
 \item{version}{NULL (default; the bundled version) or the requested
-version string. Only the bundled version (`"v3.6"`) resolves;
+version string. Only the bundled version (\code{"v3.6"}) resolves;
 anything else is refused with the available version in the message.}
 
 \item{build}{NULL (default; every build of each class) or a single
-genome build (`"GRCh37"` / `"GRCh38"`). A class with no official set
-for the requested build but declared `build_independent` (ID83) is
+genome build (\code{"GRCh37"} / \code{"GRCh38"}). A class with no official set
+for the requested build but declared \code{build_independent} (ID83) is
 served with a message naming the nearest official build, exactly as
 ARCHITECTURE section 6 prescribes.}
 }
 \value{
-A named list of [MsRefDb] objects, one per class/build:
-  `SBS_GRCh37`, `SBS_GRCh38`, `DBS_GRCh37`, `DBS_GRCh38` and `ID` (the
-  build-agnostic indel set). A list (not a single object) because one
-  MsRefDb requires all its matrices to share channel labels. Each
-  object's metadata carries `version` (`"v3.6"`), `class`, `build`,
-  `schema_version` (`"1"`), `sha256` (a summary digest over the member
-  files' manifest digests), `license` (`"BSD-2-Clause"`),
-  `build_independent` and `availability`.
+A named list of \link{MsRefDb} objects, one per class/build:
+\code{SBS_GRCh37}, \code{SBS_GRCh38}, \code{DBS_GRCh37}, \code{DBS_GRCh38} and \code{ID} (the
+build-agnostic indel set). A list (not a single object) because one
+MsRefDb requires all its matrices to share channel labels. Each
+object's metadata carries \code{version} (\code{"v3.6"}), \code{class}, \code{build},
+\code{schema_version} (\code{"1"}), \code{sha256} (a summary digest over the member
+files' manifest digests), \code{license} (\code{"BSD-2-Clause"}),
+\code{build_independent} and \code{availability}.
 }
 \description{
 Returns the reference signature matrices bundled with the package:
 human COSMIC v3.6 SBS96 and DBS78 for GRCh37 + GRCh38, and ID83 (the
 build-agnostic indel set, sourced from GRCh37). The data comes from the
 Alexandrov-lab BSD-2-Clause mirror (SigProfilerAssignment at a pinned
-commit) -- not from cancer.sanger.ac.uk; see [ms_refdb_manifest()] for
+commit) -- not from cancer.sanger.ac.uk; see \code{\link[=ms_refdb_manifest]{ms_refdb_manifest()}} for
 the full provenance and license record.
 }
 \details{
-**Governance (fail-closed).** Every call re-verifies the bundle: the
-manifest `schema_version` is checked against the supported set (a
+\strong{Governance (fail-closed).} Every call re-verifies the bundle: the
+manifest \code{schema_version} is checked against the supported set (a
 forward-incompatible bundle is refused, never read best-effort), every
 file's SHA-256 is recomputed over the exact bytes, and channel/signature
 labels must match the manifest exactly (order included). An explicit
-`version` is honored only if it IS the bundled version -- anything else
+\code{version} is honored only if it IS the bundled version -- anything else
 is a structured refusal (the on-demand cache is a later unit), so an
 analysis can never silently run against a different reference than it
 named (precedence discipline, ARCHITECTURE section 6).
 
-**Naming deviation (documented).** The bundled accessor is
-`ms_refdb_bundled()` because `ms_refdb()` is already the exported
-[MsRefDb] constructor.
+\strong{Naming deviation (documented).} The bundled accessor is
+\code{ms_refdb_bundled()} because \code{ms_refdb()} is already the exported
+\link{MsRefDb} constructor.
 }
 \seealso{
-[ms_refdb_manifest()] for the governance record, [MsRefDb] for
-  the container, [ms_fit()] for fitting against a dictionary.
+\code{\link[=ms_refdb_manifest]{ms_refdb_manifest()}} for the governance record, \link{MsRefDb} for
+the container, \code{\link[=ms_fit]{ms_fit()}} for fitting against a dictionary.
 }

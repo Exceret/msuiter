@@ -26,7 +26,7 @@ A ggplot object.
 }
 \description{
 Top: the observed catalog column and its reconstruction
-(signatures %*% exposures) overlaid as side-by-side bars. Bottom: the
+(signatures \%*\% exposures) overlaid as side-by-side bars. Bottom: the
 per-channel residual (observed − reconstructed), red positive, blue
 negative.
 }

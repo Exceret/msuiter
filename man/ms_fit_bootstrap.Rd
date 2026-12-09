@@ -18,83 +18,81 @@ ms_fit_bootstrap(
 )
 }
 \arguments{
-\item{catalog}{An [MsCatalog] object, as returned by [ms_tally()] or
-[ms_catalog()].}
+\item{catalog}{An \link{MsCatalog} object, as returned by \code{\link[=ms_tally]{ms_tally()}} or
+\code{\link[=ms_catalog]{ms_catalog()}}.}
 
 \item{signatures}{The dictionary to fit against: a numeric matrix
-(channels x signatures) or an [MsSignature], resolved exactly as in
-[ms_fit()].}
+(channels x signatures) or an \link{MsSignature}, resolved exactly as in
+\code{\link[=ms_fit]{ms_fit()}}.}
 
 \item{method}{Single string: the fitting method reused for every
-replicate (`"nnls"` default, `"likelihood_bidirectional"` or `"lrt"`;
-see [ms_fit()]).}
+replicate (\code{"nnls"} default, \code{"likelihood_bidirectional"} or \code{"lrt"};
+see \code{\link[=ms_fit]{ms_fit()}}).}
 
 \item{n_boot}{Single positive whole number: the number of bootstrap
-replicates (default 200, the signature.tools.lib `nboot` family
+replicates (default 200, the signature.tools.lib \code{nboot} family
 anchor). sigminer's serial budget is cleared by >= 100x on the Rust
 per-call pool (CAPABILITY-MATRIX L-D).}
 
 \item{seed}{Single non-negative whole number: the master seed addressing
-the per-boot canonical PCG64 streams (boot `b` draws on
+the per-boot canonical PCG64 streams (boot \code{b} draws on
 \code{StreamId\{replicate: b, rank: 0, fold: 0\}}; per-sample resamples
 consume the boot's stream sequentially in fixed sample order). Same
 seed, same output -- bit-identically.}
 
-\item{nb_size, zero_threshold}{As in [ms_fit()].}
+\item{nb_size, zero_threshold}{As in \code{\link[=ms_fit]{ms_fit()}}.}
 
-\item{n_threads}{NULL (resolve the `msuiter.threads` option, capped by
-`_R_CHECK_LIMIT_CORES_`) or a single non-negative integer pool size;
+\item{n_threads}{NULL (resolve the \code{msuiter.threads} option, capped by
+\verb{_R_CHECK_LIMIT_CORES_}) or a single non-negative integer pool size;
 0 means the rayon default.}
 
-\item{bca}{Single logical (default `FALSE`): additionally compute the
-**BCa interval** (bias-corrected and accelerated; Hall 1988) from the
-SAME replicates -- zero extra resampling. `z0 = Phi^\{-1\}(#\{boot <
-point\}/B)` corrects median bias and the acceleration comes from the
+\item{bca}{Single logical (default \code{FALSE}): additionally compute the
+\strong{BCa interval} (bias-corrected and accelerated; Hall 1988) from the
+SAME replicates -- zero extra resampling. \verb{z0 = Phi^\\\{-1\\\}(#\\\{boot < point\\\}/B)} corrects median bias and the acceleration comes from the
 fixed-active-set analytic jackknife (one LDL^T per sample, not a
 per-mutation refit). Cells whose correction is below the MC noise of
-the bounds (`|z0| < 0.1` and `|a| < 0.05`), past the acceleration
-cap (`|a| > 0.2`), below the stability floor (`< 0.9`), or at the
+the bounds (\verb{|z0| < 0.1} and \verb{|a| < 0.05}), past the acceleration
+cap (\verb{|a| > 0.2}), below the stability floor (\verb{< 0.9}), or at the
 zeroing boundary fall back to the percentile interval with an
-explicit flag. When `TRUE`, the exposures carry `bca_lower`,
-`bca_upper`, `bca_fallback` (labelled matrices; fallback = 1) and
-`ci_method = "bca"` attributes, and the support table gains a
-`bca_fallback` column. The percentile attributes are unchanged.}
+explicit flag. When \code{TRUE}, the exposures carry \code{bca_lower},
+\code{bca_upper}, \code{bca_fallback} (labelled matrices; fallback = 1) and
+\code{ci_method = "bca"} attributes, and the support table gains a
+\code{bca_fallback} column. The percentile attributes are unchanged.}
 
-\item{return_draws}{Single logical (default `FALSE`): attach the RAW
-boot exposure cube as attribute `boot_draws` ([signature, sample,
-boot]; post-zeroing/post-rescale) for the histogram face
-[plot_boot_distribution()].}
+\item{return_draws}{Single logical (default \code{FALSE}): attach the RAW
+boot exposure cube as attribute \code{boot_draws} (\verb{signature, sample, boot}; post-zeroing/post-rescale) for the histogram face
+\code{\link[=plot_boot_distribution]{plot_boot_distribution()}}.}
 }
 \value{
-An [MsFit] object with bootstrap CI attributes.
+An \link{MsFit} object with bootstrap CI attributes.
 }
 \description{
-`ms_fit_bootstrap()` quantifies sampling uncertainty of the fitted
-exposures by **nonparametric (multinomial) bootstrap** (research/02
+\code{ms_fit_bootstrap()} quantifies sampling uncertainty of the fitted
+exposures by \strong{nonparametric (multinomial) bootstrap} (research/02
 section 2 semantics): every replicate resamples each sample's mutations
 from its empirical channel distribution, refits the selected method, and
-the exposure distribution across replicates yields the 2.5% / 97.5%
-**percentile CI** and the **support stability** (the frequency with
+the exposure distribution across replicates yields the 2.5\% / 97.5\%
+\strong{percentile CI} and the \strong{support stability} (the frequency with
 which the share-rule zeroing keeps each exposure). Parallelism runs
 between replicates only (per-call pool, contract 6); the output is a
-pure function of `(catalog, signatures, method, n_boot, seed)` and is
+pure function of \verb{(catalog, signatures, method, n_boot, seed)} and is
 bit-identical for every thread count. All violations raise
-`msuiter_error_*` conditions.
+\verb{msuiter_error_*} conditions.
 }
 \details{
-**Result.** An [MsFit] whose point exposures/tests are one ordinary
-[ms_fit()] run of the selected method, enriched with the bootstrap
-evidence: the exposures matrix carries `ci_lower`, `ci_upper`,
-`support_stability` (each a labelled signatures x samples matrix),
-`n_boot`, `seed` and `ci_level` attributes, and the `support` table
-gains the `boot_stability` column. The percentile bounds are computed
-kernel-side with type-7 linear interpolation (the R `quantile` default)
+\strong{Result.} An \link{MsFit} whose point exposures/tests are one ordinary
+\code{\link[=ms_fit]{ms_fit()}} run of the selected method, enriched with the bootstrap
+evidence: the exposures matrix carries \code{ci_lower}, \code{ci_upper},
+\code{support_stability} (each a labelled signatures x samples matrix),
+\code{n_boot}, \code{seed} and \code{ci_level} attributes, and the \code{support} table
+gains the \code{boot_stability} column. The percentile bounds are computed
+kernel-side with type-7 linear interpolation (the R \code{quantile} default)
 over the post-zeroing replicate exposures, each replicate rescaled onto
 its sample's original mutation total by the same rule as the point
-fit's `rescale = TRUE` (the divisor is the replicate's exposure column
+fit's \code{rescale = TRUE} (the divisor is the replicate's exposure column
 sum), so the CI is directly comparable to the point exposures.
 }
 \seealso{
-[ms_fit()] for the point fit, [ms_test_presence()] for the
-  hypothesis-test axis, [MsFit] for the container.
+\code{\link[=ms_fit]{ms_fit()}} for the point fit, \code{\link[=ms_test_presence]{ms_test_presence()}} for the
+hypothesis-test axis, \link{MsFit} for the container.
 }

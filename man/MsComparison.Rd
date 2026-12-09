@@ -25,9 +25,9 @@ MsComparison(
 \item{meta}{named list of reproducibility metadata.}
 }
 \description{
-An [MsComparison] stores the output of [ms_compare()]: the pairwise
-similarity `metrics`, the matched-protocol tables (`hungarian`, `islam`,
-`jiang`) and the null-distribution evaluations (`null`) that carry the
+An \link{MsComparison} stores the output of \code{\link[=ms_compare]{ms_compare()}}: the pairwise
+similarity \code{metrics}, the matched-protocol tables (\code{hungarian}, \code{islam},
+\code{jiang}) and the null-distribution evaluations (\code{null}) that carry the
 zero-calibration of the cosine. Violations raise
-`msuiter_error_comparison`.
+\code{msuiter_error_comparison}.
 }

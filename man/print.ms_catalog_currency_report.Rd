@@ -7,15 +7,15 @@
 \method{print}{ms_catalog_currency_report}(x, ...)
 }
 \arguments{
-\item{x}{A `ms_catalog_currency_report` from
-[ms_catalog_currency()].}
+\item{x}{A \code{ms_catalog_currency_report} from
+\code{\link[=ms_catalog_currency]{ms_catalog_currency()}}.}
 
 \item{...}{Further arguments (unused; compatibility with the generic).}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 }
 \description{
-Compact print of a `ms_catalog_currency_report`: the verdict/version axis,
+Compact print of a \code{ms_catalog_currency_report}: the verdict/version axis,
 the pinned-vs-latest-vs-available legs, and the per-document drift states.
 }

@@ -7,45 +7,45 @@
 ms_tally(variants, genome, mode = "SBS96", ...)
 }
 \arguments{
-\item{variants}{An [MsVariants] object, as returned by [ms_variants()].
-The canonical columns `chrom`, `start`, `ref` and `alt` feed the tally;
-an optional `sample` column attributes records to samples (columns of
+\item{variants}{An \link{MsVariants} object, as returned by \code{\link[=ms_variants]{ms_variants()}}.
+The canonical columns \code{chrom}, \code{start}, \code{ref} and \code{alt} feed the tally;
+an optional \code{sample} column attributes records to samples (columns of
 the count matrix appear in first-appearance order; when the column is
-absent, all records are attributed to the single sample id `"sample"`),
-and an optional `strand` column carries the transcription annotation
-(`T`/`U`/`B`/`N`) for the strand-aware modes.}
+absent, all records are attributed to the single sample id \code{"sample"}),
+and an optional \code{strand} column carries the transcription annotation
+(\code{T}/\code{U}/\code{B}/\code{N}) for the strand-aware modes.}
 
 \item{genome}{Path to an (uncompressed) UCSC 2bit reference genome whose
-chromosome names match the variant table exactly (no `chr` prefix
+chromosome names match the variant table exactly (no \code{chr} prefix
 normalization; unmatched chromosomes are ledgered as
-`skipped:unknown_chrom` rows, never an error).}
+\code{skipped:unknown_chrom} rows, never an error).}
 
-\item{mode}{Channel table to build: `"SBS96"` (default), `"SBS192"`,
-`"SBS384"`, `"SBS1536"` or `"DBS78"`. Any other value is an error that
+\item{mode}{Channel table to build: \code{"SBS96"} (default), \code{"SBS192"},
+\code{"SBS384"}, \code{"SBS1536"} or \code{"DBS78"}. Any other value is an error that
 lists every legal mode.}
 
-\item{...}{No passthrough arguments: anything arriving in `...` is
-rejected as an argument-spelling error (`msuiter_error_input`).}
+\item{...}{No passthrough arguments: anything arriving in \code{...} is
+rejected as an argument-spelling error (\code{msuiter_error_input}).}
 }
 \value{
-An [MsCatalog] object.
+An \link{MsCatalog} object.
 }
 \description{
-`ms_tally()` is the second link of the msuiter working grammar
-(`ms_variants() |> ms_tally() |> ...`): it counts the records of an
-[MsVariants] object against a 2bit reference genome and returns an
-[MsCatalog] holding one channel table of the requested modality.
+\code{ms_tally()} is the second link of the msuiter working grammar
+(\verb{ms_variants() |> ms_tally() |> ...}): it counts the records of an
+\link{MsVariants} object against a 2bit reference genome and returns an
+\link{MsCatalog} holding one channel table of the requested modality.
 Reference contexts, DBS-pair exclusion and the per-record skip ledger are
 owned by the Rust core; this layer only validates arguments, picks the
-table and assembles the catalog. All violations raise `msuiter_error_*`
+table and assembles the catalog. All violations raise \verb{msuiter_error_*}
 conditions.
 }
 \details{
-Strand policy (mirrors the Rust `sbs` module; there is no silent
-degradation): `"SBS192"` requires a `strand` column on the variant table
+Strand policy (mirrors the Rust \code{sbs} module; there is no silent
+degradation): \code{"SBS192"} requires a \code{strand} column on the variant table
 -- B/N-strand records have no SBS192 channel, so inventing the annotation
 would misplace real mutations and is a structured error instead;
-`"SBS384"` defaults a missing `strand` column to `"N"`; all other modes
+\code{"SBS384"} defaults a missing \code{strand} column to \code{"N"}; all other modes
 ignore strand.
 
 Adjacent doublet-base substitutions are counted in DBS78 and excluded
@@ -56,11 +56,11 @@ for every input record whatever the mode.
 
 The returned catalog's provenance merges the variants' own provenance
 (caller, matched normal, source, parse statistics, ...) with the tally
-context: `genome` (build label from the variants), `genome_path` (the 2bit
-file used), `mode`, `ledger` (one `record TAB destination` line per input
-record, in input order), `n_skipped` and `n_variants`. On a key collision
-the tally context wins: the tally-produced keys (`genome`, `genome_path`,
-`mode`, `ledger`, `n_skipped`, `n_variants`) are written after the merge
+context: \code{genome} (build label from the variants), \code{genome_path} (the 2bit
+file used), \code{mode}, \code{ledger} (one \verb{record TAB destination} line per input
+record, in input order), \code{n_skipped} and \code{n_variants}. On a key collision
+the tally context wins: the tally-produced keys (\code{genome}, \code{genome_path},
+\code{mode}, \code{ledger}, \code{n_skipped}, \code{n_variants}) are written after the merge
 and overwrite same-named keys coming from the variants' provenance.
 }
 \examples{
@@ -98,6 +98,6 @@ unlink(c(path, twobit))
 
 }
 \seealso{
-[ms_variants()] for the input container, [ms_catalog()] for the
-  low-level constructor.
+\code{\link[=ms_variants]{ms_variants()}} for the input container, \code{\link[=ms_catalog]{ms_catalog()}} for the
+low-level constructor.
 }

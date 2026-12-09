@@ -7,11 +7,11 @@
 ms_stratify_hypermutants(catalog, manual_cutoff = NULL, seed = 1L)
 }
 \arguments{
-\item{catalog}{an [MsCatalog] (totals are the catalog column sums) or a
+\item{catalog}{an \link{MsCatalog} (totals are the catalog column sums) or a
 named numeric vector of per-sample mutation totals.}
 
 \item{manual_cutoff}{single whole number: the floor applied to the
-derived cutoff. Defaults to `100 * nrow(counts)` for an [MsCatalog]
+derived cutoff. Defaults to \code{100 * nrow(counts)} for an \link{MsCatalog}
 (the upstream call-site convention; 9600 for SBS96) and to 0 for a
 totals vector.}
 
@@ -20,21 +20,21 @@ initialization stream (canonical MsRng layout; same input and seed
 give identical results).}
 }
 \value{
-An [MsStratification] object.
+An \link{MsStratification} object.
 }
 \description{
 Applies the frozen SigProfilerExtractor hypermutant rule
-(`paper/devlog-2026-09-30-GMM-stratify-memo.qmd`): a k = 2 Gaussian
+(\code{paper/devlog-2026-09-30-GMM-stratify-memo.qmd}): a k = 2 Gaussian
 mixture on the raw per-sample mutation totals (no log transform), an
 iterative majority-cluster prune until the cluster means differ by less
-than 4 standard deviations, then `cutoff = trunc(mean + 2 sd)` of the
-retained bulk, floored at `manual_cutoff` (default 100 x channels,
+than 4 standard deviations, then \verb{cutoff = trunc(mean + 2 sd)} of the
+retained bulk, floored at \code{manual_cutoff} (default 100 x channels,
 matching the upstream call site). A sample is hypermutated iff its total
 is strictly greater than the cutoff.
 }
 \details{
 msuiter's pipeline policy diverges deliberately from upstream's
-rescaling: the flagged samples are **excluded from de novo extraction**
+rescaling: the flagged samples are \strong{excluded from de novo extraction}
 and refitted afterwards (M2; ARCHITECTURE section 5). This function
 returns the decision record; the extraction pipeline consumes it.
 }

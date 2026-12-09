@@ -231,9 +231,12 @@ pub fn nmf_replicates_objectives(
 /// layout v1), same chunked scheduling, same interrupt protocol, same
 /// index-ordered gather — extended only by returning each replicate's
 /// factors instead of its final objective. The kernel face is
-/// [`nmf::fit_kl_on_stream`], untouched: each replicate's W/H is
-/// bit-identical to a sequential `fit_kl_on_stream` call on its stream
-/// (A7 thread-count invariance is inherited, pinned by tests).
+/// [`nmf::fit_kl_on_stream_terminals`] — the `TraceMode::Endpoints` face of
+/// the same certified loop, since this driver reads only `W`/`H`: the MM
+/// observer never feeds the updates, so each replicate's factors are
+/// bit-identical to a sequential `fit_kl_on_stream` call on its stream (A7
+/// thread-count invariance is inherited, pinned by tests) while the
+/// per-iteration objective GEMM is not paid.
 ///
 /// `n_threads == 0` means "rayon default" (all cores) — the R side resolves
 /// the `msuiter.threads` option and the `_R_CHECK_LIMIT_CORES_` cap and
@@ -261,7 +264,7 @@ pub fn nmf_ensemble(
         cancelled,
         check_user_interrupt,
         |r| {
-            let fit = nmf::fit_kl_on_stream(
+            let fit = nmf::fit_kl_on_stream_terminals(
                 v,
                 m,
                 n,

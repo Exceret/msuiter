@@ -7,7 +7,7 @@
 fit_engine(engine, ...)
 }
 \arguments{
-\item{engine}{an [MsEngine] spec (e.g. from [match_ms_engine()]).}
+\item{engine}{an \link{MsEngine} spec (e.g. from \code{\link[=match_ms_engine]{match_ms_engine()}}).}
 
 \item{...}{passed through to the registered engine implementation.}
 }
@@ -15,8 +15,8 @@ fit_engine(engine, ...)
 whatever the registered engine implementation returns.
 }
 \description{
-`fit_engine()` dispatches on the [MsEngine] spec to the `fit_fn` stored on
-its registry row (see [register_ms_engine()]). It is the hardhat-named
+\code{fit_engine()} dispatches on the \link{MsEngine} spec to the \code{fit_fn} stored on
+its registry row (see \code{\link[=register_ms_engine]{register_ms_engine()}}). It is the hardhat-named
 generic of the engine registry; the user-facing extraction/fitting entry
-points (`ms_extract()`/`ms_fit()`) call it at the API boundary.
+points (\code{ms_extract()}/\code{ms_fit()}) call it at the API boundary.
 }

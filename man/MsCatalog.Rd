@@ -13,20 +13,20 @@ MsCatalog(
 }
 \arguments{
 \item{counts}{numeric matrix (channels x samples) with rownames equal to
-the channel labels and colnames equal to `samples`.}
+the channel labels and colnames equal to \code{samples}.}
 
-\item{channels}{channel-registry snapshot: a named list with `name`
-(table id, e.g. `"SBS96"`) and `labels` (canonical labels). A `hash`
+\item{channels}{channel-registry snapshot: a named list with \code{name}
+(table id, e.g. \code{"SBS96"}) and \code{labels} (canonical labels). A \code{hash}
 element is computed automatically and must not be forged.}
 
 \item{samples}{character vector of sample ids.}
 
-\item{provenance}{named list; must carry `genome` (the build label).}
+\item{provenance}{named list; must carry \code{genome} (the build label).}
 }
 \description{
-An [MsCatalog] holds a channels x samples count matrix, a snapshot of the
+An \link{MsCatalog} holds a channels x samples count matrix, a snapshot of the
 channel registry (canonical labels + deterministic hash), the sample ids
 and provenance. Counts are matched to channels strictly by label: the
-rownames of `counts` must be identical, element by element, to the
+rownames of \code{counts} must be identical, element by element, to the
 registry labels.
 }

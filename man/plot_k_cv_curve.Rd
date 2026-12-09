@@ -7,8 +7,8 @@
 plot_k_cv_curve(k_evidence)
 }
 \arguments{
-\item{k_evidence}{The `k_evidence` data.frame returned by
-[ms_select_k()] (columns k / cv_test_deviance / avg_stability /
+\item{k_evidence}{The \code{k_evidence} data.frame returned by
+\code{\link[=ms_select_k]{ms_select_k()}} (columns k / cv_test_deviance / avg_stability /
 passes_veto / is_argmin / selected).}
 }
 \value{

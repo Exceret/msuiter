@@ -9,9 +9,9 @@ plot_catalog_profile(matrix, column = 1L, mode = c("share", "count"))
 \arguments{
 \item{matrix}{An m x 1 numeric matrix (or a named numeric vector) in a
 supported canonical channel order (SBS96, DBS78), or an
-[MsSignature] (uses its first signature).}
+\link{MsSignature} (uses its first signature).}
 
-\item{column}{Column name or index when `matrix` has several columns.}
+\item{column}{Column name or index when \code{matrix} has several columns.}
 
 \item{mode}{"share" (normalize the column to 1) or "count" (raw
 mutations on the y axis).}
