@@ -252,14 +252,14 @@ ms_variants_from_table <- function(table, genome, provenance) {
 }
 
 # One-line print/format: class name / dimensions / genome build.
-S7::method(format, MsVariants) <- function(x, ...) {
+S7::`method<-`(format, MsVariants, function(x, ...) {
   sprintf(
     "<MsVariants> %d variants | genome: %s",
     nrow(x@table), x@genome
   )
-}
+})
 
-S7::method(print, MsVariants) <- function(x, ...) {
+S7::`method<-`(print, MsVariants, function(x, ...) {
   cat(format(x, ...), "\n", sep = "")
   invisible(x)
-}
+})

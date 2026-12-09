@@ -1,0 +1,67 @@
+---
+title: "The repo-root docs and build scripts join the census"
+---
+
+Date: 2026-12-08. Scope: governance. Second corpus-completeness pass of
+the day (after the vignettes glob, ef301da). No new gate: the same
+instrument's corpus was closed over the last ungoverned shipped English
+surface -- the repository root.
+
+## The gap
+
+With the vignettes tree enrolled by glob (`vign` spec, ef301da) the
+census covered every `R/`, `man/`, `tools/`, `src/`, `tests/`, `inst/`,
+`data-raw/`, `.github/`, `bench/` and `vignettes/` source. The
+**repository root** still held shipped English prose outside the corpus:
+
+- `CODE_OF_CONDUCT.md` -- the Contributor Covenant, the community
+  governance document;
+- `CITATION.cff` -- the machine-readable citation, user-facing;
+- `LICENSE` -- the licence text;
+- `configure` / `cleanup` / `configure.win` / `cleanup.win` -- the build
+  contract scripts, whose header comments are read as documentation
+  (`configure` delegates to `tools/config.R` and cites
+  `vignettes/articles/architecture.qmd` and the ADR by section).
+
+`CONTRIBUTING.md`, `NEWS.md` and `README.md` were on the roster; these
+nine were not, and no spec covered the root. Same hidden-by-absence
+class again: a root file could drift in CJK and the gate would not look.
+
+## The fix
+
+- **`tools/cjk-census.R`** -- three explicit roster rows join the
+  markdown set: `CODE_OF_CONDUCT.md`, `CITATION.cff`, `LICENSE`
+  (normative; `README.md` was already there).
+- **`tools/cjk-census.R`** -- a `root` spec enrolls the build contract
+  scripts by exact name, **top-level only**:
+  `pattern = "^(configure|cleanup)([.]win)?$"`, `recursive = FALSE`.
+  The spec machinery grows an optional `recursive` field (default
+  `TRUE`, so every existing spec is unchanged) and the path builder
+  drops the `dir/` prefix when `dir == "."` -- the root spec's only
+  consumer of that branch.
+- **`tests/testthat/test-cjk-census.R`** -- the specs-enrollment firing
+  control gains `CODE_OF_CONDUCT.md` (roster) and `configure` (root
+  spec), so removing either the roster rows or the new `recursive`
+  plumbing re-opens the blind spot loudly.
+
+## Verification
+
+- `Rscript tools/cjk-census.R` ->
+  `cjk-census: 700 file(s) censused`,
+  `normative CJK outside quote/code context: 0 line(s)`,
+  `cjk-census: OK`, exit 0. (693 -> 700: +3 roster rows, +4 root
+  scripts.)
+- `configure`, `configure.win`, `cleanup`, `cleanup.win` each read
+  `normative ... OK`; the three markdown rows likewise.
+- `Rscript -e 'testthat::test_file("tests/testthat/test-cjk-census.R")'`
+  -> 28 pass, 0 fail.
+- `python3 tools/ci-selfcheck.py` -> PASS.
+- `Rscript tools/manuscript-fig5-roster.R` -> OK (21/21/21).
+
+## Outcome
+
+The census now covers the whole shipped English surface: package code,
+tests, harnesses, site docs, vignettes, and the repository root. The
+only paths outside are the manuscript spine (`paper/paper-draft.qmd`,
+gated by its own anchor discipline), the dated devlog tree, and the
+recorded `reference` evidence -- all outside by design.

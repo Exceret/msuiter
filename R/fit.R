@@ -428,7 +428,7 @@ ms_fit <- S7::new_generic(
 # Method: MsCatalog -> MsFit. Resolves the dictionary through the shared
 # preparation (U-M3a-03 extraction; semantics unchanged), gates the scalars
 # and runs the kernel through the FFI wrapper.
-S7::method(ms_fit, MsCatalog) <- function(catalog, signatures, method = "nnls",
+S7::`method<-`(ms_fit, MsCatalog, function(catalog, signatures, method = "nnls",
                                           nb_size = 8L, zero_threshold = 0.01,
                                           connected = NULL, rescale = TRUE) {
   prep <- .ms_fit_prepare_dictionary(catalog, signatures)
@@ -498,11 +498,11 @@ S7::method(ms_fit, MsCatalog) <- function(catalog, signatures, method = "nnls",
     support = support,
     tests = tests
   )
-}
+})
 
 # Fallback: anything that is not an MsCatalog gets a project error instead
 # of the raw S7 dispatch failure.
-S7::method(ms_fit, S7::class_any) <- function(catalog, signatures, method = "nnls",
+S7::`method<-`(ms_fit, S7::class_any, function(catalog, signatures, method = "nnls",
                                               nb_size = 8L, zero_threshold = 0.01,
                                               connected = NULL, rescale = TRUE) {
   msuiter_abort(
@@ -512,7 +512,7 @@ S7::method(ms_fit, S7::class_any) <- function(catalog, signatures, method = "nnl
     j = paste0("received: ", class(catalog)[1L]),
     c = "build the catalog with ms_tally() first (ms_variants() |> ms_tally() |> ms_fit())"
   )
-}
+})
 
 # ---------------------------------------------------------------------------
 # U-M3a-03: ms_fit_bootstrap() -- nonparametric (multinomial) percentile
@@ -619,7 +619,7 @@ ms_fit_bootstrap <- S7::new_generic(
 
 # Method: MsCatalog -> MsFit (bootstrap-enriched). Point fit + bootstrap CI
 # through the two FFI faces; assembly reuses the ms_fit conventions.
-S7::method(ms_fit_bootstrap, MsCatalog) <- function(catalog, signatures,
+S7::`method<-`(ms_fit_bootstrap, MsCatalog, function(catalog, signatures,
                                                     method = "nnls", n_boot = 200L,
                                                     seed = 1L, nb_size = 8L,
                                                     zero_threshold = 0.01,
@@ -744,10 +744,10 @@ S7::method(ms_fit_bootstrap, MsCatalog) <- function(catalog, signatures,
     support = support,
     tests = tests
   )
-}
+})
 
 # Fallback: dispatch error as a project condition.
-S7::method(ms_fit_bootstrap, S7::class_any) <- function(catalog, signatures,
+S7::`method<-`(ms_fit_bootstrap, S7::class_any, function(catalog, signatures,
                                                         method = "nnls", n_boot = 200L,
                                                         seed = 1L, nb_size = 8L,
                                                         zero_threshold = 0.01,
@@ -761,7 +761,7 @@ S7::method(ms_fit_bootstrap, S7::class_any) <- function(catalog, signatures,
     j = paste0("received: ", class(catalog)[1L]),
     c = "build the catalog with ms_tally() first"
   )
-}
+})
 
 # ---------------------------------------------------------------------------
 # FFI wrapper over ms_fit_rust (the kernel face of this unit). The layout
@@ -1200,7 +1200,7 @@ ms_test_presence <- S7::new_generic(
 )
 
 # Method: MsCatalog -> kernel face.
-S7::method(ms_test_presence, MsCatalog) <- function(x, signatures = NULL,
+S7::`method<-`(ms_test_presence, MsCatalog, function(x, signatures = NULL,
                                                     ..., nb_size = 8L) {
   prep <- .ms_fit_prepare_dictionary(x, signatures)
   .ms_fit_gate_nb_size(nb_size)
@@ -1213,10 +1213,10 @@ S7::method(ms_test_presence, MsCatalog) <- function(x, signatures = NULL,
     pass_bh = as.logical(res$pass_bh),
     stringsAsFactors = FALSE
   )
-}
+})
 
 # Method: MsFit -> aggregate the fit's evidence grid (k rows).
-S7::method(ms_test_presence, MsFit) <- function(x, signatures = NULL,
+S7::`method<-`(ms_test_presence, MsFit, function(x, signatures = NULL,
                                                 ..., nb_size = 8L) {
   if (!is.null(signatures)) {
     msuiter_abort(
@@ -1259,10 +1259,10 @@ S7::method(ms_test_presence, MsFit) <- function(x, signatures = NULL,
     pass_bh = p_bh <= .MS_PRESENCE_BH_ALPHA,
     stringsAsFactors = FALSE
   )
-}
+})
 
 # Fallback: dispatch error as a project condition.
-S7::method(ms_test_presence, S7::class_any) <- function(x, signatures = NULL,
+S7::`method<-`(ms_test_presence, S7::class_any, function(x, signatures = NULL,
                                                         ..., nb_size = 8L) {
   msuiter_abort(
     "input",
@@ -1271,7 +1271,7 @@ S7::method(ms_test_presence, S7::class_any) <- function(x, signatures = NULL,
     j = paste0("received: ", class(x)[1L]),
     c = "fit with ms_fit() first, or pass an MsCatalog together with a dictionary"
   )
-}
+})
 
 # ---------------------------------------------------------------------------
 # FFI wrapper over ms_test_presence_rust (U-M3a-03). Same layout contract as

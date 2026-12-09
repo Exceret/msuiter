@@ -165,7 +165,7 @@ ms_extract <- S7::new_generic(
 # Method: MsCatalog -> MsSignature. Two paths: method = NULL runs the D16
 # consensus-CV pipeline (U-M2-03); an explicit spec resolves through the
 # registry into the single seeded fit (M1s, unchanged).
-S7::method(ms_extract, MsCatalog) <- function(catalog, k, method = NULL, ...) {
+S7::`method<-`(ms_extract, MsCatalog, function(catalog, k, method = NULL, ...) {
   .ms_extract_abort_dots(list(...))
 
   counts <- catalog@counts
@@ -252,11 +252,11 @@ S7::method(ms_extract, MsCatalog) <- function(catalog, k, method = NULL, ...) {
       1L
     })
   )
-}
+})
 
 # Fallback: anything that is not an MsCatalog gets a project error instead
 # of the raw S7 dispatch failure.
-S7::method(ms_extract, S7::class_any) <- function(catalog, k, method = NULL, ...) {
+S7::`method<-`(ms_extract, S7::class_any, function(catalog, k, method = NULL, ...) {
   msuiter_abort(
     "input",
     "catalog must be an MsCatalog object",
@@ -264,7 +264,7 @@ S7::method(ms_extract, S7::class_any) <- function(catalog, k, method = NULL, ...
     j = paste0("received: ", class(catalog)[1L]),
     c = "build the catalog with ms_tally() first (ms_variants() |> ms_tally() |> ms_extract())"
   )
-}
+})
 
 # ---------------------------------------------------------------------------
 # FFI wrapper over ms_extract_rust (the kernel face of this unit). The

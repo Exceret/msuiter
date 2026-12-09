@@ -1,0 +1,131 @@
+---
+title: "The output-channel gate: turning CONTRIBUTING §8 from a law into an instrument"
+---
+
+Date: 2026-12-08. Scope: CI instrumentation + governance. No ROADMAP
+unit: this closes the enforcement gap that
+`paper/devlog-2026-12-03-pr149-audit-output-channel.qmd` opened. When
+PR #149 moved every `print`/report surface from `cat()` to `message()`,
+§8 was documentation only — nothing in CI read a surface's body and
+asked which channel it wrote to. This devlog records the instrument that
+now does, and the one vacuity bug found while building it.
+
+## The law, and why the doc was not enough
+
+§8 fixes the channel *by role, not by function*: user-facing surfaces
+(an S3/S7 `print`/`show`/`format` method, or a named report face) write
+to **stdout** via `cat()`/`print()`; diagnostic side-channels write to
+**stderr** via `message()`. `capture.output()`, `expect_output()`,
+`knitr` and the CRAN convention all bind to stdout, so a surface on
+stderr is a contract change, not a tidy-up. The PR-149 devlog wrote the
+law down; it did not stop the next sweep.
+
+## The instrument: `tools/ci/check-output-channel.R`
+
+A single predicate, exactly the PR-149 defect and nothing else: a
+surface is a **violation** iff its body reaches a stderr emitter
+(`message`/`warning`/`packageStartupMessage`) **and does not** reach
+stdout (`cat`/`print`/`writeLines`/`str`/`show`). Three consequences the
+predicate is built to keep:
+
+- a **delegating** surface (`print.MsQcBurden`'s body is one helper call)
+  is *not* flagged — its channel is the helper's, and the helper is in
+  the domain;
+- a surface that writes to stdout **and** emits a diagnostic is *not*
+  flagged — §8 permits diagnostic side-notes on stderr;
+- a **stderr-only** surface *is* flagged — the regression.
+
+It is **AST-exact, never a text grep**: each `R/` source is `parse()`d
+with `keep.source = TRUE` and the parse tree is walked, so a string
+literal or a comment mentioning `message()` is never a hit. This is the
+same discipline the other CI gates use and the reason the gate cannot be
+fooled by prose.
+
+### The domain: two self-maintaining forms
+
+The surface domain is the union of
+
+- **Form A** — a `print`/`show`/`format` dot-method definition bound to
+  a `function(...)`, plus the hand-named `.REPORT_SURFACES`
+  (`ms_sitrep`, `.ms_qc_print_surface` — report faces §8 names but which
+  are not print methods); and
+- **Form B** — `S7::`method<-`(print|show|format, Cls, function(...))`,
+  whose parsed call head is a `::` call, **not** a bare name.
+
+Matching Form B is not academic. The nine S7 `print` surfaces are
+exactly the ones the S7 print-shadow defect blacked out
+(`paper/devlog-2026-12-08-s7-print-shadow-dispatch-source-law.qmd`), so a
+gate that missed their registration form would be blind to the very
+surfaces that were already dark once. The real-tree domain is **31
+surfaces** — 10 plain-S3 `print`, 5 report-name, 9 S7 `print`, 10 S7
+`format` — and every one reaches stdout on the clean head.
+
+### The vacuity bug, and the refusal that catches it
+
+The first draft matched Form A only. It scanned the real tree and
+reported **clean** — while silently seeing 6 of the surfaces, none of
+the 9 S7 registrations. A scanner that cannot fire on the form it is
+blind to will always report clean; that is the definition of a vacuous
+instrument. Two changes close it:
+
+- the Form B branch above, so the S7 registrations are in the domain;
+  and
+- a **vacuity guard** on the domain size. `.scan()` returns
+  `list(hits, domain)`; if `domain == 0L` the gate writes
+  "the matchers found no print/show/format surface ... refusing to
+  report clean" to stderr and **exits 2**. A blind matcher must redden,
+  not pass. This is the house rule made mechanical: a check without a
+  firing positive control is refused.
+
+### The firing control
+
+`--selftest` drives a synthetic tree through both directions in-process:
+the red tree plants an stderr-only S3 `print` method (Form A), an
+stderr-only **S7 registration** (Form B — the fixture that fails the day
+Form B detection regresses), and an stderr-only report surface; the
+clean tree plants a stdout `print`, a delegator, a stdout-plus-diagnostic
+surface, and a comment/string mentioning `message()`. The self-test
+asserts `length(red) == 3L`, that each of the three named fixtures fired,
+and `domain == 7L`. Independently, a srcref-exact positive control
+(`/tmp/falsify.R`) copies the real `R/` tree, flips every `cat(` in a
+chosen surface's own parse-srcref line range to `message(`, and runs the
+gate against the mutated tree: the S7 `print.MsCatalog`, the plain-S3
+`print.ms_catalog_currency_report`, and the `ms_sitrep` report face all
+fire, exit status 1. The real-tree green is therefore non-vacuous for
+every matcher form.
+
+## The wiring
+
+Two CI-hygiene edits make the gate un-removable:
+
+- `.github/workflows/ci.yml` — `Rscript tools/ci/check-output-channel.R
+  --selftest` joins the "CI tool self-tests" step in `guard-prep`, and a
+  fail-closed `- name: output-channel gate (section 8, fail-closed)` step
+  runs `Rscript tools/ci/check-output-channel.R` over `R/` after the
+  docs-sync guard. The step name and the inline comment name §8 and cite
+  PR #149, so the intent travels with the run.
+- `tools/ci-selfcheck.py` — `tools/ci/check-output-channel.R` is added to
+  the file-existence list, the "firing controls gate" check's tool tuple
+  now names it, and a new check asserts both the plain and `--selftest`
+  invocations are present as exact stripped lines in `guard-prep`.
+  `python3 tools/ci-selfcheck.py` → `ci-selfcheck: PASS (all CI wiring
+  assertions hold)`, with the two new `PASS` lines listed.
+
+## Verification
+
+- `Rscript tools/ci/check-output-channel.R --selftest` →
+  `OUTCHAN SELF-TEST OK (red fires; stdout/delegator/mixed/comment clean)`.
+- `Rscript tools/ci/check-output-channel.R` on the clean tree →
+  `output-channel: clean (31 surfaces; every print/show/format surface
+  reaches stdout)`, exit 0.
+- The srcref-exact positive control above: 3/3 planted defects fire,
+  exit 1.
+- `python3 tools/ci-selfcheck.py` → PASS.
+
+## Outcome
+
+§8 is now enforced, not merely written. The gate is fail-closed over
+`R/`, self-testing, and registered in the CI-wiring roster so it cannot
+vanish silently. The one defect found while building it — Form A-only
+matching reporting clean over a 6-of-31 domain — is the same class of
+vacuity the gate now refuses on principle.

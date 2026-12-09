@@ -1,0 +1,71 @@
+---
+title: "Closing the census blind spot: review-06 joins the English-only corpus"
+---
+
+Date: 2026-12-08. Scope: governance + docs. No ROADMAP unit: this closes
+an enrollment gap in an existing instrument, exactly the
+"hidden-by-absence" defect class `[[governance-scan-integrity]]` names.
+No new gate was written; an existing gate's corpus was made honest.
+
+## The gap
+
+`tools/cjk-census.R` is the English-only census (docs audit 2026-10-13,
+F-01): a "normative" file may carry CJK codepoints only inside blockquote
+(`>`) or fenced-code (```/~~~) contexts -- frozen ruling/evidence text --
+and any CJK line outside those regions is drift, exit 1.
+
+Its `.corpus` roster is partly hand-curated. The `paper/` rows were
+enrolled by hand: `research-00..09` and `review-00..05`, sixteen files.
+**`review-06-full-stack-architecture-audit.qmd` was never added.** The
+`paper/` tree has no glob spec in `.expand_corpus_globs` (unlike `R/`,
+`tools/`, `src/rust/`, `tests/`, `.github/`, `bench/`), so nothing
+pulled it in either. The seventh review -- the source of the consolidated
+T-1..T-10 task ledger -- sat outside the census while its six siblings
+sat inside it.
+
+It carried exactly one CJK line: line 6, the corner-bracket quotation of
+the user order the document is commissioned under. The line was **not**
+inside any blockquote or fence -- so had the file simply been added
+as-is, the census would have reddened on it.
+
+## The fix
+
+Two small, non-destructive edits, plus the enrollment:
+
+- **`paper/review-06-full-stack-architecture-audit.qmd`** -- the quoted
+  user order is lifted into a standalone blockquote paragraph and the
+  lead-in sentence ends with a colon. The quotation's bytes are
+  untouched: every CJK codepoint and every digit-run token survives
+  verbatim; only a `> ` prefix and two blank lines are added. The
+  translation law treats a blockquote as the sanctioned home for frozen
+  original-language ruling text, which is exactly what this quotation is.
+- **`tools/cjk-census.R`** -- `review-06-full-stack-architecture-audit.qmd`
+  joins the roster as `normative`, beside `review-05`. Corpus 673 -> 674
+  files.
+- **`tests/testthat/test-cjk-census.R`** -- the specs-enrollment firing
+  control's representative-path list gains the review-06 path, so the
+  enrollment is pinned: a future roster edit that drops it re-opens the
+  blind spot loudly rather than silently.
+
+## Verification
+
+- `Rscript tools/cjk-census.R --quiet` ->
+  `cjk-census: 674 file(s) censused`,
+  `normative CJK outside quote/code context: 0 line(s)`,
+  `cjk-census: OK`, exit 0.
+- The review-06 row:
+  `paper/review-06-full-stack-architecture-audit.qmd  normative  ...  OK (all 1 CJK line(s) quote/fence-preserved)`.
+- `Rscript -e 'testthat::test_file("tests/testthat/test-cjk-census.R")'`
+  -> 24 pass, 0 fail (the enrollment control fires; the tamper half still
+  goes dark; the full census is green).
+- `python3 tools/ci-selfcheck.py` -> PASS.
+- `Rscript tools/manuscript-fig5-roster.R` -> OK (21/21/21; unaffected).
+
+## Outcome
+
+The census corpus is now complete over the `paper/` review and research
+corpus: all seven reviews and all ten dossiers are governed. The one
+remaining `paper/` surface outside the roster -- the manuscript spine and
+the devlog corpus -- is deliberately excluded (the devlog tree is a dated
+historical record, not a normative doc), and that exclusion is by design,
+not by an omission of the kind this devlog closes.

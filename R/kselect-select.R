@@ -359,7 +359,7 @@ ms_select_k <- S7::new_generic(
   sort(unique(as.integer(k_grid)))
 }
 
-S7::method(ms_select_k, MsCatalog) <- function(catalog, k_grid, replicates = 8L,
+S7::`method<-`(ms_select_k, MsCatalog, function(catalog, k_grid, replicates = 8L,
                                                max_iter = 200L, seed = 1L,
                                                k_folds = 10L, n_seeds = 10L,
                                                cv = TRUE, threads = NULL, ...) {
@@ -429,11 +429,11 @@ S7::method(ms_select_k, MsCatalog) <- function(catalog, k_grid, replicates = 8L,
   ev <- .ms_k_arbitrate(ev, cv = cv, explicit = TRUE)
 
   list(k = ev$k[ev$selected][1L], k_evidence = ev)
-}
+})
 
 # Fallback: anything that is not an MsCatalog gets a project error instead
 # of the raw S7 dispatch failure.
-S7::method(ms_select_k, S7::class_any) <- function(catalog, k_grid,
+S7::`method<-`(ms_select_k, S7::class_any, function(catalog, k_grid,
                                                    replicates = 8L, max_iter = 200L,
                                                    seed = 1L, k_folds = 10L,
                                                    n_seeds = 10L, cv = TRUE,
@@ -445,4 +445,4 @@ S7::method(ms_select_k, S7::class_any) <- function(catalog, k_grid,
     j = paste0("received: ", class(catalog)[1L]),
     c = "build the catalog with ms_tally() first"
   )
-}
+})

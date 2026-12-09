@@ -215,7 +215,6 @@
     dim = nrow(P),
     thresholds = as.numeric(taus)
   ))
-  k_est <- ncol(P)
   rows <- vector("list", length(raw$threshold))
   classes <- vector("list", length(raw$threshold))
   offset <- 0L
@@ -691,7 +690,7 @@ ms_compare <- S7::new_generic(
 # deliberately avoided (S7 0.2.x registers it as an S3 class that does not
 # fire on raw matrices); the assembly layer's structured input gates are
 # the type contract.
-S7::method(ms_compare, S7::class_any) <- function(
+S7::`method<-`(ms_compare, S7::class_any, function(
     estimated, reference, metric = "cosine",
     protocol = c("hungarian", "islam", "jiang"),
     thresholds = seq(0.80, 0.90, by = 0.01),
@@ -706,4 +705,4 @@ S7::method(ms_compare, S7::class_any) <- function(
                        exposures_est, exposures_ref, catalogs,
                        signatures_est, burden, null_n, null_quantiles, seed,
                        null_n_draws)
-}
+})

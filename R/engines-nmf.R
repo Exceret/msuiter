@@ -151,14 +151,14 @@ ms_nmf <- function(engine = "kl", max_iter = 500L, seed = 1L) {
 # One-line print/format refinement over the MsEngine fallback: show the
 # frozen hyper-parameters (print() is inherited from MsEngine and renders
 # whatever format() returns).
-S7::method(format, MsNmf) <- function(x, ...) {
+S7::`method<-`(format, MsNmf, function(x, ...) {
   det <- if (isTRUE(x@deterministic)) "deterministic" else "stochastic"
   sprintf(
     "<MsNmf> %s [%s] | mode: %s | %s | max_iter: %s, seed: %s",
     x@name, x@variant, x@mode, det,
     format(x@max_iter), format(x@seed)
   )
-}
+})
 
 # Engine implementation behind the registry row (called as
 # fit_fn(engine, catalog = , k = ) through fit_engine() at the API

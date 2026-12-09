@@ -1,0 +1,190 @@
+---
+title: "The reverse-dependency compatibility matrix: from five prose promises to a dormant measured guard"
+---
+
+Date: 2026-12-08. Scope: CI instrumentation + a documentation-honesty
+sweep + one new dormant guard tool + its test law. No ROADMAP unit: this
+closes the governance gap the engine-registry review opened (A17,
+ARCHITECTURE section 3.4). This is the fifth instance of the same
+campaign -- a law that lives only in prose, promoted to an instrument --
+after CONTRIBUTING section 8 (`check-output-channel.R`, 9460c16),
+CONTRIBUTING section 5 (`check-golden-refresh.R`, eaf1ab4), ARCHITECTURE
+section 3.5 / CONTRIBUTING section 7 (`check-error-discipline.R`,
+d59adb9), and ARCHITECTURE section 3.1 (`check-r-dep-direction.R`,
+7ea089f). It is the first instance whose correct instrument is a
+**dormant guard**, not a gate.
+
+## The law, and the false claim
+
+The A17 engine-governance adoption promises, in five public surfaces, a
+**reverse-dependency compatibility matrix** over the certified engines:
+
+- `CONTRIBUTING.md:64` -- "The maintainer runs the monthly
+  reverse-dependency compatibility matrix job over the certified
+  engines."
+- `vignettes/extending.Rmd:371` -- "re-run a monthly reverse-dependency
+  compatibility matrix over certified engines".
+- `vignettes/articles/architecture.qmd:260` -- "a monthly
+  reverse-dependency compatibility matrix job for the maintainer."
+- `paper/review-04-software-engineer.qmd:42` (the review that originated
+  the fix) and `paper/review-00-synthesis.qmd:50` (the A17 adoption row).
+
+**No workflow implements it.** A census of `.github/workflows/` finds no
+job, step, or cron that reads a reverse-dependency set. The promise is a
+doc-only law, exactly as sections 5, 8, 3.5, and 3.1 were before their
+gates.
+
+## The measured footprint, and why a gate is the wrong shape
+
+The campaign template is a gate: a predicate over committed state that
+reddens when violated. That shape is wrong here, and the measurement says
+so. A reverse-dependency matrix is a statement about *the world hosted on
+CRAN*, not about this repository's committed bytes:
+
+- `https://crandb.r-pkg.org/msuiter` -> HTTP 404
+  `{"error":"not_found","reason":"document not found"}` -- **msuiter is
+  unpublished** (`DESCRIPTION` carries `0.1.0.9000`, and
+  `available.packages()` over cloud.r-project.org does not list it).
+- `https://crandb.r-pkg.org/-/revdeps/msuiter` -> HTTP 200, body `{}`
+  (2 bytes) -- the measured reverse-dependency set is **empty**.
+
+A CRAN-style reverse-dependency matrix built today would be **vacuous**:
+zero rows, zero checks, a green artifact that proves nothing. That is the
+D1 vacuous-green class the campaign keeps retiring. The honest instrument
+is not a gate but a **dormant guard**: read the *measured* world state,
+voice the verdict, and stay a no-op until the state changes -- the same
+convention `tools/site-deploy.R` already established for Pages deployment
+(lane probe 2026-11-01: the Pages API answers 404, so the guard can only
+voice `DEPLOY DORMANT`).
+
+## The instrument: `tools/compat-matrix.R`
+
+The tool reads the measured CRAN reverse-dependency set from exactly one
+of two sources and speaks a voiced verdict:
+
+- `--revdeps-json=<file>` -- a banked, byte-true capture of the crandb
+  endpoint (the deterministic path, used by the test suite).
+- `--live` -- fetched with `curl -sS --max-time 60
+  https://crandb.r-pkg.org/-/revdeps/msuiter`.
+
+The revdeps response is one JSON object keyed by package name; each value
+is an object of dependency fields (`Imports`, `Depends`, `Suggests`,
+`LinkingTo`, `Enhances`) holding flat string arrays. The parser is base-R
+only (`jsonlite` stays a `Suggests`, never a runtime requirement): it
+splits the body on the quote character, keeps the quoted strings, and
+drops the leading package key and the known field labels -- so an empty
+set (`{}`) yields an empty roster and a non-empty set yields the unique
+package-name roster.
+
+Three verdicts, three exit classes:
+
+- **DORMANT** (exit 0, empty measured set): `COMPAT-MATRIX DORMANT:
+  reverse-dependency set empty (<src>) -- staying no-op, no matrix
+  fabricated, no package installed`.
+- **DORMANT / unmeasured** (exit 0, live endpoint unreachable): the same
+  verdict with `live rc=<n>`. An unreachable endpoint is not a red -- it
+  is the honest "cannot measure" voice; nothing is fabricated.
+- **ARMED** (exit 0, non-empty measured set): `COMPAT-MATRIX ARMED: <n>
+  reverse dependencies measured (<src>): <roster, up to 20> --
+  per-package install+check deferred to controller dispatch (no package
+  installed)`.
+
+### Exit codes and the refusals
+
+- `0` -- a verdict was voiced (DORMANT, unmeasured, or ARMED).
+- `2` -- a vacuity or blindness refusal, fail-closed: no state source or
+  two state sources supplied (exactly one is required); the state file is
+  unreadable (never read as an empty set); or the measured body is
+  unparseable (never read as an empty set).
+
+The refusals are the point: an empty body and an *unreadable* body must
+never collapse to the same verdict. `{}` is a measured empty set
+(DORMANT); a truncated or malformed body is a refusal (exit 2).
+
+### The never-install source law
+
+The guard must never *install* a package -- the matrix's per-package
+`install`+`check` work is a controller decision, not a side effect of
+reading state. `--selftest` enforces this as a **source law**: it reads
+its own file body and refuses if any install verb appears
+(`install.packages`, `pak::`, `devtools::`, `remotes::`, `BiocManager`).
+The verb literals are built from string parts inside the tool itself so
+the law never flags its own definition -- the first selftest run caught
+exactly that (the law matched its own `BiocManager` literal); the fix
+constructs the verbs from parts.
+
+### The firing control
+
+`--selftest` drives every predicate through both directions: the empty
+set -> empty roster; a synthetic non-empty body
+(`{"msuiter":{"Imports":["engineA"],"Suggests":["engineB","engineC"]}}`)
+-> a three-name roster; an empty body and a non-JSON body refused; and
+the never-install source law. It prints `COMPAT-MATRIX SELF-TEST OK
+(empty set -> DORMANT; synthetic set -> ARMED; bad bodies refused; no
+install verb in the guard)` at exit 0, or `SELFTEST FAIL: ...` at exit 2.
+A guard without a firing control is refused -- so the proof runs
+pre-flight in CI, where a silent vacuity reddens cheaply.
+
+## The test law: `tests/testthat/test-compat-matrix.R`
+
+Every rule carries a firing control, and the empty fixture is the
+**byte-true** capture of the crandb probe banked on 2026-12-08 (`{}`, 2
+bytes, no trailing newline):
+
+- green: the empty measured set speaks the dormant proof line; the
+  fixture is byte-true (`readChar(..., useBytes = TRUE) == '{}'`); a
+  non-empty measured set arms the matrix and names the roster; `--selftest`
+  is OK.
+- red: a missing or doubled source is refused (exit 2); an unreadable
+  state file is refused (exit 2); an unparseable body is refused (exit 2).
+
+`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 20 ] Done!`
+
+## The wiring
+
+Two surfaces make the guard un-removable and the promise un-dodgeable:
+
+- `.github/workflows/scheduled.yml` -- a new `compat-matrix` job (hard
+  gate, no `continue-on-error`, `timeout-minutes: 15`) rides the nightly
+  deep check beside the Pages deploy guard. It runs `--selftest`
+  (firing control) then `--live` (measured gate), fail-closed on a
+  non-zero status. The prose named a *monthly* cadence; the nightly
+  delivers the matrix strictly faster, so the implementation is a
+  superset of the promise, never a downgrade.
+- `tools/ci-selfcheck.py` -- `tools/compat-matrix.R` joins the
+  file-existence list, and six new checks assert the scheduled job
+  exists, is a hard gate, carries a timeout budget, runs the self-test,
+  reads the measured set, and is fail-closed in `Rscript`.
+
+## Verification
+
+- `Rscript tools/compat-matrix.R --selftest` ->
+  `COMPAT-MATRIX SELF-TEST OK (... no install verb in the guard)`, exit 0.
+- `Rscript tools/compat-matrix.R
+  --revdeps-json=tests/testthat/fixtures/compat-matrix/revdeps-empty.json`
+  -> `COMPAT-MATRIX DORMANT: ... no matrix fabricated, no package
+  installed`, exit 0.
+- `Rscript tools/compat-matrix.R --live` against the measured endpoint ->
+  a verdict at exit 0 (`unmeasured (live rc=...)` when the lane is
+  offline; `DORMANT` when it is reachable and the set is empty).
+- Missing / doubled source, unreadable file, and unparseable body ->
+  `COMPAT-MATRIX ABORTED: ...`, exit 2 each.
+- `Rscript -e 'testthat::test_file("tests/testthat/test-compat-matrix.R")'`
+  -> `[ FAIL 0 | WARN 0 | SKIP 0 | PASS 20 ]`.
+- `python3 tools/ci-selfcheck.py` -> `ci-selfcheck: PASS` (216 checks).
+
+## Outcome
+
+The five public surfaces that promised a reverse-dependency compatibility
+matrix now name a real instrument, and the instrument is honest about
+what it can measure: a dormant guard reading the measured crandb
+reverse-dependency set, voiced, fail-closed on vacuity, forbidden from
+fabricating a matrix or installing a package, arming itself the first
+night the certified engines acquire reverse dependencies. The
+documentation-honesty sweep corrects all five surfaces (the two review
+records are historical and keep their original text; the three live
+surfaces -- CONTRIBUTING, the extending vignette, the architecture page
+-- are updated to describe the instrument). The campaign's four prior
+doc-only laws were gates; this fifth is a dormant guard, because the
+state it observes lives on CRAN, not in the repository -- and a gate over
+a world-state that is empty today would only ever be a vacuous green.

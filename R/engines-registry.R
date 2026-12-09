@@ -464,7 +464,7 @@ msuiter_registry_reset <- function() {
 #' @export
 fit_engine <- S7::new_generic("fit_engine", "engine")
 
-S7::method(fit_engine, MsEngine) <- function(engine, ...) {
+S7::`method<-`(fit_engine, MsEngine, function(engine, ...) {
   entry <- .ms_registry[[engine@name]]
   if (is.null(entry)) {
     msuiter_abort(
@@ -489,7 +489,7 @@ S7::method(fit_engine, MsEngine) <- function(engine, ...) {
     )
   }
   entry$fit_fn(engine, ...)
-}
+})
 
 #' Report the packages required by an engine
 #'
@@ -506,10 +506,10 @@ required_pkgs <- S7::new_generic(
   "required_pkgs", "engine", function(engine) S7::S7_dispatch()
 )
 
-S7::method(required_pkgs, MsEngine) <- function(engine) {
+S7::`method<-`(required_pkgs, MsEngine, function(engine) {
   entry <- .ms_registry[[engine@name]]
   if (is.null(entry)) {
     return(engine@packages)
   }
   entry$packages
-}
+})

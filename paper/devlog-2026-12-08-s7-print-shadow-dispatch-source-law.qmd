@@ -1,0 +1,128 @@
+---
+title: "The S7 `print` shadow — ten print surfaces dark in the installed package, and the source law that keeps them lit"
+---
+
+Date: 2026-12-08. Scope: an R-side dispatch defect in the S7 class
+layer (`R/classes-*.R`, `R/engines-nmf.R`, `R/stratify.R`), its
+mechanism, the two independent fixes in flight, and the source-level
+guard that now prevents the regression. No Rust, no numbers move.
+
+## 1. The defect
+
+`S7::method(g, Cls) <- fn` is not a plain assignment. It desugars through
+R's replacement-function rule:
+
+```r
+g <- `method<-`(g, Cls, fn)
+```
+
+so each such top-level definition in the package source assigns the first
+argument — the generic itself — back into the **evaluating environment**.
+For `print` this leaves the msuiter namespace with a *local binding named
+`print`* (bound to `base::print`), and identically for `format`.
+
+R's namespace loader, `base::registerS3methods`, then classifies every
+roxygen-emitted `S3method()` line by whether the generic's name is a
+binding in the namespace:
+
+```r
+l2 <- localGeneric <- Info[, 1] %in% names(env)
+# localGeneric -> the namespace's OWN .__S3MethodsTable__.
+```
+
+Because `print` is now a local name, the loader files
+`print.MsHrdReport`, `print.MsTreatmentReport` and the whole
+`print.MsQc*` / `print.ms_*` family into **`namespace:msuiter`'s own S3
+table** instead of **base's**. But `UseMethod("print")` searches the
+*original generic's* environment — base — so from outside the namespace
+those methods were never found and `print()` fell back to
+`print.default`: a raw list dump instead of the class face.
+
+`format` was dark the same way (nine S7 `format` registrations).
+
+## 2. Two independent fixes, one root
+
+Two remedies were prepared, by different people, against the same root:
+
+- **Source fix (this branch).** Register via the direct-call form, which
+  does not rebind:
+
+  ```r
+  S7::`method<-`(print, MsQcBurden, function(x, ...) {...})
+  ```
+
+  Applied at 19 sites across 10 files; the namespace never acquires a
+  local `print`/`format`, so nothing is ever misfiled.
+  `ef53194` (print/format) + `fb6dc9d` (own generics).
+
+- **Runtime fix (PR 174).** Leave the source form as-is and have
+  `.onLoad` re-home every misfiled plain-S3 method onto its generic's
+  home table — data-driven and idempotent, but a *post-hoc* correction of
+  state that the source should not have produced.
+
+## 3. Adjudication (two clean installs)
+
+The two mechanisms are independent; neither depends on the other. Verified
+directly, not by reasoning.
+
+| install | base's .__S3MethodsTable__. owns msuiter `print.*`? | ns has local `print`/`format`? |
+|---------|:---:|:---:|
+| pre-fix `9efd012` | **NO** (all FALSE) | **YES** |
+| this branch | **YES** (`MsTreatmentReport`, `MsHrdReport`, `MsQcBurden`) | **NO** |
+
+Both probes were run from a fresh caller session (`Rscript`, no package
+attached), against `R CMD INSTALL`ed copies in throwaway libraries — the
+exact vantage from which the defect was user-visible. The source fix
+closes the defect on its own; PR 174's shim is a second path to the same
+invariant, not a complement to this one.
+
+## 4. The guard (the durable part)
+
+`tests/testthat/test-dispatch-guard.R` (188 lines) is now the source law.
+Its domain is the union of three self-maintaining censuses:
+
+- `s3` — generics with a NAMESPACE `S3method()` line (roxygen emits these);
+- `own` — `g <- S7::new_generic(...)` bindings in R/ (the package's own);
+- `foreign` — every generic named in an S7 registration that is not own
+  (this is what catches `format`, which carries no `S3method()` line today
+  but would darken the moment one were added).
+
+Runtime witness (this tick):
+
+```
+DG CENSUS:  files=57 s3=2 own=13 foreign=2 domain=16 violations=0
+DG CONTROL: probes=3 caught=3 sanctioned-clean=3
+DG RUNTIME: shadowed=0 plain-registered=12 missing-from-home=0
+```
+
+The control block fabricates one replacement-form line from each census
+source and asserts the predicate catches it and passes the sanctioned
+direct-call form — so a green run is demonstrably not vacuous. The runtime
+block loads the namespace and asserts no foreign generic is a
+namespace-local binding and every plain-S3 method is present in base's
+table. Corrected this tick: the runtime block's comment claimed
+"R/zzz.R re-homes them" — true of PR 174's branch, false here, where
+`R/zzz.R` holds only `S7::methods_register()`. The assertion is unchanged
+and mechanism-neutral; only the stale provenance was fixed (`a4ae2ed`).
+
+## 5. Carry-forward
+
+- **Land choice (user-owned).** Both fixes are CI-green. The source fix is
+  the root remedy and is self-sufficient; PR 174's shim becomes redundant
+  once it lands. Choosing one — or landing the source fix and closing 174
+  as superseded — is the user's call.
+- 19 pre-existing test failures across five files
+  (`test-scenario-hrd`, `test-hrd-report`, `test-treatment-report`,
+  `test-ms-qc-sentries`, `test-calibrate-real`) are what PR 174's branch
+  reported fixing. All five are **green on the source-fix branch** under
+  `pkgload::load_all` — `test-scenario-hrd` 28/0, `test-hrd-report` 67/0,
+  `test-treatment-report` 87/0, `test-ms-qc-sentries` 114/0,
+  `test-calibrate-real` 133/0 — confirming the source fix subsumes that
+  repair by removing the cause. Pre-fix control: the same file under
+  `pkgload::load_all` on `9efd012` is **132 pass / 1 fail** — the exact
+  `print(res)` red the 2026-12-03 devlog
+  (`paper/devlog-2026-12-03-pr149-audit-output-channel.qmd` §Verification)
+  recorded as a "pkgload/S3-dispatch harness artifact" and left standing.
+  It was not a harness artifact: it was this defect, with `print`'s
+  methods unreachable from a non-namespace caller. The source fix clears
+  it in both the installed and the `pkgload` harness.

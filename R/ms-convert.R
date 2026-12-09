@@ -146,7 +146,7 @@ ms_convert <- S7::new_generic(
 }
 
 # Method: matrices.
-S7::method(ms_convert, S7::class_any) <- function(signatures,
+S7::`method<-`(ms_convert, S7::class_any, function(signatures,
                                                   from = "human-genome",
                                                   to = "human-exome") {
   if (S7::S7_inherits(signatures, MsSignature)) {
@@ -157,7 +157,7 @@ S7::method(ms_convert, S7::class_any) <- function(signatures,
     return(out)
   }
   .ms_convert_dispatch_matrix(signatures, from, to)
-}
+})
 
 .ms_convert_dispatch_matrix <- function(sig, from, to) {
   if (!is.numeric(sig) || !is.matrix(sig)) {

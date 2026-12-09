@@ -230,7 +230,7 @@ ms_segments <- S7::new_generic(
 
 # Method: read one segmentation file. Dispatch by `caller`, map columns,
 # validate, attach provenance.
-S7::method(ms_segments, S7::class_character) <- function(
+S7::`method<-`(ms_segments, S7::class_character, function(
     x, caller = "auto", chrom_col = NULL, ...) {
   msuiter_segments_abort_dots(list(...))
   if (length(x) != 1L || is.na(x) || !nzchar(x)) {
@@ -272,11 +272,11 @@ S7::method(ms_segments, S7::class_character) <- function(
   )
   attr(table, "parse_stats") <- NULL
   table
-}
+})
 
 # Method: canonical data.frame, validated direct construction. File-only
 # column-mapping arguments are rejected instead of silently ignored.
-S7::method(ms_segments, S7::class_data.frame) <- function(
+S7::`method<-`(ms_segments, S7::class_data.frame, function(
     x, caller = "auto", chrom_col = NULL, ...) {
   msuiter_segments_abort_dots(list(...))
   if (!is.null(chrom_col)) {
@@ -307,11 +307,11 @@ S7::method(ms_segments, S7::class_data.frame) <- function(
   )
   attr(table, "parse_stats") <- NULL
   table
-}
+})
 
 # Fallback: anything that is neither a path nor a table gets a project
 # error instead of the raw S7 dispatch failure.
-S7::method(ms_segments, S7::class_any) <- function(
+S7::`method<-`(ms_segments, S7::class_any, function(
     x, caller = "auto", chrom_col = NULL, ...) {
   msuiter_segments_abort_dots(list(...))
   msuiter_abort(
@@ -324,7 +324,7 @@ S7::method(ms_segments, S7::class_any) <- function(
       "chrom/start/end/minor/major"
     )
   )
-}
+})
 
 # ---------------------------------------------------------------------------
 # Format resolution and table reading (TSV only, like upstream

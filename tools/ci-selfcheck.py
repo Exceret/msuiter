@@ -301,6 +301,11 @@ def main():
               REPO / "tools/ci/run-covr-extras.R",
               REPO / "tools/ci/check-dep-declaration.R",
               REPO / "tools/ci/attest-r-version.R",
+              REPO / "tools/ci/check-output-channel.R",
+              REPO / "tools/ci/check-golden-refresh.R",
+              REPO / "tools/ci/check-error-discipline.R",
+              REPO / "tools/ci/check-r-dep-direction.R",
+              REPO / "tools/compat-matrix.R",
               REPO / "src/rust/audit.toml",
               REPO / "tools/ci/shard-manifest.tsv",
               REPO / "tools/ci/shard-weights.tsv",
@@ -857,7 +862,22 @@ def main():
     check("guard-prep runs the warning-zero tool self-tests (firing controls gate)",
           all(f"{t} --selftest" in gp_text
               for t in ("run-covr-extras.R", "check-dep-declaration.R",
-                        "attest-r-version.R")))
+                        "attest-r-version.R", "check-output-channel.R",
+                        "check-golden-refresh.R", "check-error-discipline.R",
+                        "check-r-dep-direction.R")))
+    gp_lines = [ln.strip() for ln in gp_text.splitlines()]
+    check("output-channel gate (CONTRIBUTING section 8) runs fail-closed over R/",
+          "Rscript tools/ci/check-output-channel.R" in gp_lines
+          and "Rscript tools/ci/check-output-channel.R --selftest" in gp_lines)
+    check("golden-refresh gate (CONTRIBUTING section 5) runs fail-closed over the PR range",
+          "Rscript tools/ci/check-golden-refresh.R" in gp_lines
+          and "Rscript tools/ci/check-golden-refresh.R --selftest" in gp_lines)
+    check("error-discipline gate (ARCHITECTURE 3.5 / CONTRIBUTING 7) runs fail-closed over R/",
+          "Rscript tools/ci/check-error-discipline.R" in gp_lines
+          and "Rscript tools/ci/check-error-discipline.R --selftest" in gp_lines)
+    check("R dependency-direction gate (ARCHITECTURE 3.1) runs fail-closed over R/",
+          "Rscript tools/ci/check-r-dep-direction.R" in gp_lines
+          and "Rscript tools/ci/check-r-dep-direction.R --selftest" in gp_lines)
     check("coverage extras leg rides the committed attested runner",
           "run-covr-extras.R" in cov_job_text)
     check("dep-declaration census runs fail-closed in the guards lane",
@@ -994,6 +1014,31 @@ def main():
           "reference/index.html" in st and "articles/extending.html" in st)
     check("scheduled: site job uploads the rendered site artifact",
           any("upload-artifact@" in u for u in uses_list(site)))
+
+    # ---- scheduled reverse-dependency compatibility matrix (A17) ----------
+    # ARCHITECTURE 3.4 / A17: five public surfaces promise a reverse-dependency
+    # compatibility matrix over the certified engines; before this the promise
+    # had no workflow at all (a doc-only law). The honoured instrument is a
+    # dormant guard reading the MEASURED crandb reverse-dependency set.
+    # Lane probe 2026-12-08: msuiter is unpublished (crandb /msuiter -> 404)
+    # and /-/revdeps/msuiter -> {} (empty), so it can only voice DORMANT
+    # today and arms the first night the roster is non-empty.
+    cm = sched["jobs"].get("compat-matrix", {})
+    check("scheduled: compat-matrix job exists (A17 promised instrument)",
+          bool(cm))
+    check("scheduled: compat-matrix job is a hard gate (no continue-on-error)",
+          bool(cm) and cm.get("continue-on-error") is not True)
+    check("scheduled: compat-matrix job carries a timeout-minutes budget",
+          isinstance(cm.get("timeout-minutes"), (int, float))
+          and 0 < cm.get("timeout-minutes") <= 30,
+          f"got {cm.get('timeout-minutes')}")
+    cmt = job_script(sched, "compat-matrix")
+    check("scheduled: compat-matrix runs the guard self-test (firing control)",
+          "tools/compat-matrix.R --selftest" in cmt)
+    check("scheduled: compat-matrix reads the MEASURED reverse-dependency set",
+          "tools/compat-matrix.R" in cmt and "--live" in cmt)
+    check("scheduled: compat-matrix gate is fail-closed in Rscript",
+          "attr(res" in cmt and "stop(" in cmt)
 
     # ---- R.home must be CALLED, in every workflow ---------------------------
     # Measured defect (2026-11-07): the site job's two `shell: Rscript {0}`

@@ -367,9 +367,13 @@ to reproduce for your implementation.
 ## 8. Session notes
 
 * `certified = "certified"` is reserved for the maintainer review (A17);
-  self-certifying as `"certified"` is a contract violation. The maintainers
-  re-run a monthly reverse-dependency compatibility matrix over certified
-  engines; `"self-reported"` engines are revisited on maintainer request.
+  self-certifying as `"certified"` is a contract violation. The reverse
+  dependency compatibility matrix over certified engines is an instrument, not
+  prose: `tools/compat-matrix.R` reads the measured CRAN reverse-dependency set
+  and rides the nightly deep check (the `compat-matrix` job). msuiter is not on
+  CRAN yet, so the guard is **dormant** -- it installs nothing and fabricates no
+  matrix until certified engines acquire reverse dependencies.
+  `"self-reported"` engines are revisited on maintainer request.
 * There is no deregistration API: to clear the registry (tests, exploration),
   restart the session. Package-internal test helpers use
   `msuiter:::msuiter_registry_reset()`.

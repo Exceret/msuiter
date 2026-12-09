@@ -109,16 +109,16 @@ msuiter_validate_engine <- function(self) {
 }
 
 # One-line print/format: class name / identity / mode / determinism.
-S7::method(format, MsEngine) <- function(x, ...) {
+S7::`method<-`(format, MsEngine, function(x, ...) {
   shown <- if (nzchar(x@label)) x@label else x@name
   det <- if (isTRUE(x@deterministic)) "deterministic" else "stochastic"
   sprintf(
     "<MsEngine> %s (%s) | mode: %s | %s",
     shown, x@name, x@mode, det
   )
-}
+})
 
-S7::method(print, MsEngine) <- function(x, ...) {
+S7::`method<-`(print, MsEngine, function(x, ...) {
   cat(format(x, ...), "\n", sep = "")
   invisible(x)
-}
+})
