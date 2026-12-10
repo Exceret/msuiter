@@ -48,6 +48,12 @@
 #                 (formal closure of the ADR 0002 section 5 residual
 #                 "three-platform build proofs"; macos arm64 already proven
 #                 locally in ADR 0002 §4).
+#   style       : the formatter/linter gate (issue #172): `air format .
+#                 --check` plus `jarl check` over the tree, against the
+#                 committed air.toml / jarl.toml. A HARD gate (no
+#                 continue-on-error); no R or rust toolchain needed -- both
+#                 tools are self-contained binaries shipped by their own
+#                 setup actions.
 #   coverage    : moved to the nightly gate (scheduled.yml) with issue #76
 #                 -- the covr leg is measurement, not a per-push veto, and
 #                 its gating census and merge law travelled with it verbatim.
@@ -156,12 +162,16 @@ jobs:
       # (push-run 39864490318 adjudication). Every scanner ships controls that
       # must fire; a scanner without a firing control is refused -- so the
       # proof runs pre-flight here, where a silent vacuity reddens cheaply.
-      - name: CI tool self-tests (covr extras, dep-declaration, R-version attest)
+      - name: CI tool self-tests (covr extras, dep-declaration, R-version attest, output-channel, golden-refresh, error-discipline)
         shell: bash
         run: |
           Rscript tools/ci/run-covr-extras.R --selftest
           Rscript tools/ci/check-dep-declaration.R --selftest
           Rscript tools/ci/attest-r-version.R --selftest
+          Rscript tools/ci/check-output-channel.R --selftest
+          Rscript tools/ci/check-golden-refresh.R --selftest
+          Rscript tools/ci/check-error-discipline.R --selftest
+          Rscript tools/ci/check-r-dep-direction.R --selftest
       - name: Attest the R version banner (fail-closed)
         shell: bash
         run: Rscript tools/ci/attest-r-version.R --label=release
@@ -188,6 +198,50 @@ jobs:
 
       - name: docs-sync guard (API surface drift)
         run: Rscript tools/docs-sync.R
+
+      # CONTRIBUTING section 8 (output-channel discipline) was documentation
+      # only until this gate; PR #149 proved the cost of a cat()->message()
+      # sweep over the print/report surfaces. Fail-closed over R/: a surface
+      # whose body reaches stderr and not stdout is the defect. The self-test
+      # above already proved the matchers fire on a planted defect.
+      - name: output-channel gate (section 8, fail-closed)
+        run: Rscript tools/ci/check-output-channel.R
+
+      # CONTRIBUTING section 5 (the golden-refresh iron law) was documentation
+      # only until this gate: a golden-fixture update must state the upstream
+      # reason in the corresponding devlog, or it is refused outright. Three
+      # commits moved a golden with no devlog companion (8b8f3de, 91d038c,
+      # 3395d3c) -- the measured incident. Fail-closed over the PR change range
+      # (origin/main...HEAD, resolved from the merge-base): a golden-roster path
+      # changed with no devlog anywhere in the range is the defect. The self-test
+      # above already proved the matchers fire, and the roster has a liveness
+      # refusal (a blind entry reddens, never passes). fetch-depth: 0 above lets
+      # the gate read the range.
+      - name: golden-refresh gate (section 5, fail-closed)
+        run: Rscript tools/ci/check-golden-refresh.R
+
+      # ARCHITECTURE 3.5 / CONTRIBUTING 7 (the error-discipline law) advertised
+      # "the lint bans the raw stop()" but no lint or gate existed, and the
+      # abort-contract census is blind to stop(). This gate is that instrument:
+      # AST-exact over R/, a raw stop() is a violation unless it is the
+      # re-signal idiom stop(<condition>) or sits in the explicit, liveness-
+      # guarded P2 kernel exemption roster. The self-test above already proved
+      # the matchers fire (bare/multi-arg/paste stops) and that a stale
+      # exemption reddens.
+      - name: error-discipline gate (section 3.5/7, fail-closed)
+        run: Rscript tools/ci/check-error-discipline.R
+
+      # ARCHITECTURE 3.1 (the R-side dependency-direction law) advertised "the
+      # static architecture tests" as the enforcement, but no test read R/
+      # section structure: R/<section>/ may call only its own section plus
+      # classes/ + ffi/ + extendr/ and the explicit whitelist. This gate is
+      # that instrument: AST-exact over R/ (section membership = file-name
+      # prefix), every remaining cross-section edge carried as an explicit
+      # whitelist triple with a liveness refusal (a vanished edge reddens as
+      # stale). The self-test above already proved the matchers fire and that a
+      # stale row reddens.
+      - name: R dependency-direction gate (section 3.1, fail-closed)
+        run: Rscript tools/ci/check-r-dep-direction.R
 
       # CAPABILITY-MATRIX.md legend law: checkmark = delivered. The CLI face
       # of the gate runs here over the source tree (tarball checks have no
@@ -231,6 +285,33 @@ jobs:
           rows=$(awk '!/^#/ && NF { printf "%s{\"os\":\"%s\",\"r\":\"%s\"}", sep, $1, $2; sep="," }' \
             tools/ci/fanout-configs.tsv)
           echo "matrix={\"config\":[${rows}]}" >> "$GITHUB_OUTPUT"
+
+  # Style gate (issue #172): the repository default formatter is air and the
+  # linter is Jarl -- their configs live at the repo root (air.toml, jarl.toml)
+  # and are enforced here. This is a HARD gate: a formatting or lint violation
+  # reddens the job, with no continue-on-error, so a "simplification" that drops
+  # the check cannot pass green. Both tools are self-contained Rust binaries
+  # shipped by their own setup actions, so the job installs neither an R nor a
+  # rust toolchain and stays cheap (well under a minute). The byte-frozen trees
+  # and the CS-witness files are excluded in air.toml/jarl.toml, not here.
+  style:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # posit-dev/setup-air is INSTALL-ONLY, so the verdict is its own visible
+      # step: `air format . --check` exits non-zero if any tracked R file would
+      # be reformatted. The whole tree is scanned (no paths argument), which the
+      # air.toml `exclude` list narrows to the byte-frozen exceptions.
+      - uses: posit-dev/setup-air@482cb5912394878ab5a63b75db0f9d19cc6df5ba # v1.0.3
+      - name: Formatting check (air, fail-closed)
+        run: air format . --check
+
+      # etiennebacher/setup-jarl runs `jarl check --output-format github` itself
+      # and FAILS the step on any un-allow-listed diagnostic; jarl.toml carries
+      # the documented allow-list and the byte-frozen excludes.
+      - uses: etiennebacher/setup-jarl@eabf7e572f2991d165059007531b9bbe2987e39c # v0.1.1
 
   # The attestation gate. It exists so a shard that vanished -- or ran
   # nothing -- cannot hide behind a green matrix: every manifest shard must

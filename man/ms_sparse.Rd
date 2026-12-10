@@ -15,8 +15,8 @@ ms_sparse(
 )
 }
 \arguments{
-\item{variant}{`"l1"` (KL + L1 penalties on both factors; default) or
-`"volume"` (KL + log-det volume regularizer on W).}
+\item{variant}{\code{"l1"} (KL + L1 penalties on both factors; default) or
+\code{"volume"} (KL + log-det volume regularizer on W).}
 
 \item{lambda}{signatures penalty (volume strength / H-row L1).}
 
@@ -31,8 +31,8 @@ ms_sparse(
 \item{seed}{initializer seed (in-house PCG64 stream).}
 }
 \value{
-an [MsSparse] spec object.
+an \link{MsSparse} spec object.
 }
 \description{
-Build an [MsSparse] spec for [ms_extract(method =)].
+Build an \link{MsSparse} spec for \link{ms_extract(method =)}.
 }

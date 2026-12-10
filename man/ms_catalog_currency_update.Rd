@@ -15,21 +15,21 @@ ms_catalog_currency_update(
 \item{source}{NULL (the official-site fetch) or a single existing path:
 a downloads-page capture file or a split document directory.}
 
-\item{cache}{the cache directory (default as in [ms_catalog_currency()]).}
+\item{cache}{the cache directory (default as in \code{\link[=ms_catalog_currency]{ms_catalog_currency()}}).}
 
 \item{registry}{NULL (the committed sidecar, whose canonical URLs and
 structure the candidate is derived against) or a sidecar path.}
 
-\item{offline}{TRUE refuses every network leg; with `source = NULL`
-that is a structured refusal pointing at `source`.}
+\item{offline}{TRUE refuses every network leg; with \code{source = NULL}
+that is a structured refusal pointing at \code{source}.}
 }
 \value{
-Invisibly, the [ms_catalog_currency()] report for the freshly
-  derived cache, extended with `$update` (the written file paths and
-  the candidate sidecar path).
+Invisibly, the \code{\link[=ms_catalog_currency]{ms_catalog_currency()}} report for the freshly
+derived cache, extended with \verb{$update} (the written file paths and
+the candidate sidecar path).
 }
 \description{
-The updater leg of the P5 instrument. It fetches (or, with `source`,
+The updater leg of the P5 instrument. It fetches (or, with \code{source},
 injects) the two governed official documents -- the release reference
 and the availability structure of the COSMIC signatures downloads page
 -- extracts their JSON payloads canonically, writes the verbatim bytes
@@ -39,17 +39,17 @@ byte-idempotent: same sources, same bytes (no timestamps, no
 randomness), mirroring the refdb builder's discipline. A candidate
 sidecar is written next to the record for human review -- the
 committed sidecar is only ever re-pinned deliberately via
-`data-raw/build_catalog_registry.R`, never by this call.
+\code{data-raw/build_catalog_registry.R}, never by this call.
 }
 \details{
-**Injected-source mode (offline by construction).** `source` is a
+\strong{Injected-source mode (offline by construction).} \code{source} is a
 downloads-page file or a split directory holding
-`reference_data.json`/`availability_data.json`; with a `source` given,
-no network leg is ever attempted. `offline = TRUE` additionally
+\code{reference_data.json}/\code{availability_data.json}; with a \code{source} given,
+no network leg is ever attempted. \code{offline = TRUE} additionally
 refuses the default official-site fetch. D3 law: only digests, URLs,
 version labels and shape counts are recorded; COSMIC numeric content
 is never read, kept or committed anywhere in this flow.
 }
 \seealso{
-[ms_catalog_currency()] for the verdict semantics.
+\code{\link[=ms_catalog_currency]{ms_catalog_currency()}} for the verdict semantics.
 }

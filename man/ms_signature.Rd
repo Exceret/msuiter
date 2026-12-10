@@ -19,11 +19,11 @@ ms_signature(
 channel labels, colnames = signature labels.}
 
 \item{exposures}{numeric matrix (signatures x samples) with rownames
-identical to `colnames(signatures)` and colnames = sample labels.}
+identical to \code{colnames(signatures)} and colnames = sample labels.}
 
 \item{catalog_summary}{snapshot summary as built by
-[msuiter_catalog_summary()]: list with fields `n_channels`, `n_samples`,
-`channel_name`, `channel_hash`, `build`.}
+\code{\link[=msuiter_catalog_summary]{msuiter_catalog_summary()}}: list with fields \code{n_channels}, \code{n_samples},
+\code{channel_name}, \code{channel_hash}, \code{build}.}
 
 \item{engine}{single non-empty string naming the engine used.}
 
@@ -31,15 +31,15 @@ identical to `colnames(signatures)` and colnames = sample labels.}
 
 \item{stability}{named list of stability evidence (default empty).}
 
-\item{k_evidence}{data.frame of K-selection evidence with a `k` column
+\item{k_evidence}{data.frame of K-selection evidence with a \code{k} column
 when non-empty (default empty).}
 }
 \value{
-An [MsSignature] object.
+An \link{MsSignature} object.
 }
 \description{
-Builds and validates an [MsSignature]. Derive `catalog_summary` with
-[msuiter_catalog_summary()] from the [MsCatalog] the signatures were
+Builds and validates an \link{MsSignature}. Derive \code{catalog_summary} with
+\code{\link[=msuiter_catalog_summary]{msuiter_catalog_summary()}} from the \link{MsCatalog} the signatures were
 extracted from.
 }
 \examples{

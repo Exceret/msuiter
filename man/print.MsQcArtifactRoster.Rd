@@ -7,12 +7,12 @@
 \method{print}{MsQcArtifactRoster}(x, ...)
 }
 \arguments{
-\item{x}{An `MsQcArtifactRoster` as returned by [ms_qc_artifact_roster()].}
+\item{x}{An \code{MsQcArtifactRoster} as returned by \code{\link[=ms_qc_artifact_roster]{ms_qc_artifact_roster()}}.}
 
 \item{...}{Further arguments (unused; compatibility with the generic).}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 }
 \description{
 Print an artifact roster

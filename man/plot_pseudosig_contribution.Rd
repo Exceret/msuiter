@@ -17,7 +17,7 @@ A ggplot object.
 \description{
 Ranked bars of the per-sample artifact share from ms_qc_roster_share():
 ordered by descending share, colored by the stored artifact_flag, with
-the contributing signature names labelled (capped at `top`, the
+the contributing signature names labelled (capped at \code{top}, the
 remainder marked "+N"). Samples whose share is certified-NA (zero
 exposure) carry no bar; their "na" flag entry stays in the legend.
 }

@@ -7,12 +7,12 @@
 ms_engines()
 }
 \value{
-a data.frame with columns `name`, `mode`, `engine_version`,
-  `contract_version` and `certified`, sorted by `name`.
+a data.frame with columns \code{name}, \code{mode}, \code{engine_version},
+\code{contract_version} and \code{certified}, sorted by \code{name}.
 }
 \description{
-`ms_engines()` returns a summary data.frame of the current registry
-contents: one row per registered engine with its `mode` and the governance
+\code{ms_engines()} returns a summary data.frame of the current registry
+contents: one row per registered engine with its \code{mode} and the governance
 fields. The package ships an empty registry; rows appear as engines are
-registered (including third-party registrations from `.onLoad()`).
+registered (including third-party registrations from \code{.onLoad()}).
 }

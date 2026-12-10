@@ -18,14 +18,14 @@ MsNmf(
 }
 \arguments{
 \item{name}{single lower-case snake_case engine name; the MsNmf class
-fixes it to `"nmf"` (the registry key).}
+fixes it to \code{"nmf"} (the registry key).}
 
-\item{mode}{spec mode; the MsNmf class fixes it to `"extract"`.}
+\item{mode}{spec mode; the MsNmf class fixes it to \code{"extract"}.}
 
 \item{params}{named list of hyper-parameters (empty: the NMF
-hyper-parameters live in the dedicated `variant`/`max_iter`/`seed`
+hyper-parameters live in the dedicated \code{variant}/\code{max_iter}/\code{seed}
 properties below, mirroring the atomic property defaults of
-[MsEngine]).}
+\link{MsEngine}).}
 
 \item{deterministic}{always TRUE: the kernel is seeded and
 thread-invariant (A7).}
@@ -35,21 +35,21 @@ kernel needs none.}
 
 \item{label}{human-readable engine label.}
 
-\item{variant}{single string, one of `"kl"` (generalized KL divergence,
+\item{variant}{single string, one of \code{"kl"} (generalized KL divergence,
 the D6 default: the multiplicative updates are the Poisson MLE of the
-multinomial catalog model) or `"eu"` (squared Frobenius).}
+multinomial catalog model) or \code{"eu"} (squared Frobenius).}
 
 \item{max_iter}{single positive whole number of multiplicative-update
 iterations (no early stopping: a run is a pure function of its inputs).}
 
-\item{seed}{single whole number in `[0, 2^31 - 1]` seeding the in-house
+\item{seed}{single whole number in \verb{[0, 2^31 - 1]} seeding the in-house
 PCG64 stream of the initializer.}
 }
 \description{
-[MsNmf] is the concrete [MsEngine] spec for non-negative matrix
-factorization extraction (U-M1s-12). Build one with [ms_nmf()]; the
+\link{MsNmf} is the concrete \link{MsEngine} spec for non-negative matrix
+factorization extraction (U-M1s-12). Build one with \code{\link[=ms_nmf]{ms_nmf()}}; the
 hyper-parameters are frozen on the spec object and the object is the
-first-class `method` citizen of [ms_extract()]. The Rust kernel runs one
+first-class \code{method} citizen of \code{\link[=ms_extract]{ms_extract()}}. The Rust kernel runs one
 seeded fit (canonical zero stream): results are deterministic and
-thread-invariant. Violations raise `msuiter_error_engine`.
+thread-invariant. Violations raise \code{msuiter_error_engine}.
 }

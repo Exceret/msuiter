@@ -28,7 +28,9 @@ jobs:
     # declare it or deploy-pages refuses (and the URL never resolves).
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      # the retry below carries the URL when attempt 1 is the one that trips
+      # the transient artifact-metadata miss.
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     permissions:
       contents: read
       pages: write
@@ -74,6 +76,28 @@ jobs:
       # The publisher. Without this step the artifact is merely stored and
       # https://wanglabcsu.github.io/msuiter/ stays 404 -- the defect this
       # workflow carried from its first commit until 2026-11-06.
+      #
+      # This step is ADVISORY on its own: the Pages artifact-metadata lookup
+      # intermittently returns nothing the moment after an upload that just
+      # reported success ("Found 0 artifact(s)" / "Is githubstatus.com
+      # reporting issues..." -- runs 47793580930 and 48219565500 on main,
+      # with the identical YAML green in between). outcome, not conclusion,
+      # records that failure, so the retry below can see it.
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      # The artifact metadata is eventually consistent, so give the API a
+      # moment before asking again.
+      - name: Back off before the Pages deploy retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      # The retry carries the gate: it is NOT continue-on-error, so a deploy
+      # that fails twice still reddens the job -- the retry rescues a
+      # transient API miss, it never masks a real defect.
+      - name: Deploy to GitHub Pages (retry after a transient artifact-metadata miss)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -22,69 +22,69 @@ ms_variants(
 )
 }
 \arguments{
-\item{x}{A character string naming one variant file (`.vcf`, `.tsv` or
-`.maf`, optionally `.gz`; `.bcf` is rejected with an actionable
-message), or a data.frame in canonical form (columns `chrom`,
-`start`, `end`, `ref`, `alt`, plus optional `vaf` and `filter`).}
+\item{x}{A character string naming one variant file (\code{.vcf}, \code{.tsv} or
+\code{.maf}, optionally \code{.gz}; \code{.bcf} is rejected with an actionable
+message), or a data.frame in canonical form (columns \code{chrom},
+\code{start}, \code{end}, \code{ref}, \code{alt}, plus optional \code{vaf} and \code{filter}).}
 
-\item{genome}{Genome build label, e.g. `"GRCh38"`.}
+\item{genome}{Genome build label, e.g. \code{"GRCh38"}.}
 
 \item{caller}{Variant caller label; required somaticness provenance.}
 
-\item{matched_normal}{Matched normal sample id, or `"none"` for
+\item{matched_normal}{Matched normal sample id, or \code{"none"} for
 tumor-only calls; required somaticness provenance.}
 
-\item{vaf_floor}{Optional single numeric in `[0, 1]`; somaticness VAF
+\item{vaf_floor}{Optional single numeric in \verb{[0, 1]}; somaticness VAF
 floor recorded in provenance.}
 
-\item{format}{Force the input format: `"vcf"`, `"tsv"` or `"maf"`.
-Defaults to the file extension. `format = "bcf"` is an error.}
+\item{format}{Force the input format: \code{"vcf"}, \code{"tsv"} or \code{"maf"}.
+Defaults to the file extension. \code{format = "bcf"} is an error.}
 
 \item{chrom_col, pos_col, end_col, ref_col, alt_col}{Input column names for
 the canonical columns (file input only). Defaults per format: TSV
-`chrom/pos/ref/alt` plus an optional `end` column (when absent, `end`
-is derived as `pos + nchar(ref) - 1`); MAF standard names
-`Chromosome/Start_Position/Reference_Allele/Tumor_Seq_Allele2` with
-optional `End_Position`. Applies to TSV and MAF.}
+\code{chrom/pos/ref/alt} plus an optional \code{end} column (when absent, \code{end}
+is derived as \code{pos + nchar(ref) - 1}); MAF standard names
+\code{Chromosome/Start_Position/Reference_Allele/Tumor_Seq_Allele2} with
+optional \code{End_Position}. Applies to TSV and MAF.}
 
 \item{filter_col}{Optional name of a FILTER-like column passed through
-untouched into the canonical `filter` column (file input only).}
+untouched into the canonical \code{filter} column (file input only).}
 
 \item{vaf_col}{Optional name of a numeric VAF-like column passed
-through into the canonical `vaf` column (file input only).}
+through into the canonical \code{vaf} column (file input only).}
 
-\item{...}{No passthrough arguments: anything arriving in `...` is
-rejected as an argument-spelling error (`msuiter_error_input`).}
+\item{...}{No passthrough arguments: anything arriving in \code{...} is
+rejected as an argument-spelling error (\code{msuiter_error_input}).}
 }
 \value{
-An [MsVariants] object.
+An \link{MsVariants} object.
 }
 \description{
-`ms_variants()` is the first link of the msuiter working grammar
-(`ms_variants() |> ms_tally() |> ...`). It is an S7 generic: given a
+\code{ms_variants()} is the first link of the msuiter working grammar
+(\verb{ms_variants() |> ms_tally() |> ...}). It is an S7 generic: given a
 file path it reads and validates VCF, TSV or MAF input (optionally
-gzip-compressed) at load time and returns an [MsVariants]; given a
+gzip-compressed) at load time and returns an \link{MsVariants}; given a
 canonical data.frame it validates and constructs directly. All
-violations raise `msuiter_error_*` conditions.
+violations raise \verb{msuiter_error_*} conditions.
 }
 \details{
 VCF parsing is minimally sufficient for filtered somatic caller output:
-the `##fileformat` line is kept as provenance, the `#CHROM` header names
-the columns, fixed columns `CHROM/POS/REF/ALT` are required and
-`FILTER` is passed through (`. ` kept verbatim). Multi-allelic ALT
-fields expand to one record per allele; symbolic (`<NON_REF>`),
-breakend, missing (`.`) and spanning (`*`) alleles are skipped into the
+the \verb{##fileformat} line is kept as provenance, the \verb{#CHROM} header names
+the columns, fixed columns \code{CHROM/POS/REF/ALT} are required and
+\code{FILTER} is passed through (\code{. } kept verbatim). Multi-allelic ALT
+fields expand to one record per allele; symbolic (\verb{<NON_REF>}),
+breakend, missing (\code{.}) and spanning (\code{*}) alleles are skipped into the
 provenance skip ledger. Sample genotype columns are not parsed in this
-unit. MAF rows whose `Variant_Classification` is not SBS-eligible are
+unit. MAF rows whose \code{Variant_Classification} is not SBS-eligible are
 counted into the skip ledger, not routed -- routing arrives with the
 catalog layer. The excluded set aligns with the SPMG default MAF filter:
-frame-shift/in-frame indels, structural variation, `Silent` and
-`Splice_Site`.
+frame-shift/in-frame indels, structural variation, \code{Silent} and
+\code{Splice_Site}.
 
-The returned `provenance` carries the somaticness signal fields plus
-`source` (path), `format`, the `##fileformat` note (VCF) and `parse`
-statistics (`n_lines`, `n_records`, `n_multiallelic_sites`,
-`n_skipped`, `skip_reasons`, `skip_classifications`).
+The returned \code{provenance} carries the somaticness signal fields plus
+\code{source} (path), \code{format}, the \verb{##fileformat} note (VCF) and \code{parse}
+statistics (\code{n_lines}, \code{n_records}, \code{n_multiallelic_sites},
+\code{n_skipped}, \code{skip_reasons}, \code{skip_classifications}).
 }
 \examples{
 lines <- c(

@@ -25,9 +25,9 @@ ms_comparison(
 \item{meta}{named list of reproducibility metadata.}
 }
 \value{
-An [MsComparison] object.
+An \link{MsComparison} object.
 }
 \description{
-Builds and validates an [MsComparison]. The usual constructor is
-[ms_compare()].
+Builds and validates an \link{MsComparison}. The usual constructor is
+\code{\link[=ms_compare]{ms_compare()}}.
 }

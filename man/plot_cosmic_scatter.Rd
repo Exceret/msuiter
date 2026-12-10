@@ -29,7 +29,7 @@ cosine is annotated automatically.}
 
 \item{null_family}{"uniform" (unrelated uniform-Dirichlet signatures,
 default) or "shape_conditional" (reconstruction noise conditioned
-on the reference profile at `burden`).}
+on the reference profile at \code{burden}).}
 
 \item{burden}{Mutation burden for the shape-conditional null
 (default 1000).}

@@ -23,10 +23,10 @@ ms_compare(
 }
 \arguments{
 \item{estimated}{m x k_est numeric matrix of signatures (columns sum to
-1 after normalization; zero columns never match), or an [MsSignature].}
+1 after normalization; zero columns never match), or an \link{MsSignature}.}
 
 \item{reference}{m x k_ref numeric matrix with the same channel count,
-or an [MsSignature].}
+or an \link{MsSignature}.}
 
 \item{metric}{character vector among "cosine", "correlation", "jsd",
 "hellinger".}
@@ -59,13 +59,13 @@ identical seeds are bitwise-reproducible).}
 
 \item{null_n_draws}{Draws per pairwise empirical null p (>= 200;
 default 2000) -- the add-one tail estimate reported in the
-`p_null`/`q_bh` metric matrices.}
+\code{p_null}/\code{q_bh} metric matrices.}
 }
 \value{
-An [MsComparison].
+An \link{MsComparison}.
 }
 \description{
-`ms_compare()` scores an estimated dictionary against a reference one:
+\code{ms_compare()} scores an estimated dictionary against a reference one:
 the pairwise similarity metrics on share-normalized columns, the three
 matching protocols (Hungarian one-to-one primary, Islam greedy, Jiang
 activity) and the null-distribution evaluations that calibrate the
@@ -90,5 +90,5 @@ round(cmp@metrics$cosine, 3)
 
 }
 \seealso{
-[MsComparison], [ms_match_solutions_rust] for the raw sweep.
+\link{MsComparison}, \link{ms_match_solutions_rust} for the raw sweep.
 }

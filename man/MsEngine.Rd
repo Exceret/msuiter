@@ -16,7 +16,7 @@ MsEngine(
 \arguments{
 \item{name}{single lower-case snake_case engine name (the registry key).}
 
-\item{mode}{one of `"extract"` (signature discovery) or `"fit"`
+\item{mode}{one of \code{"extract"} (signature discovery) or \code{"fit"}
 (reference-based fitting).}
 
 \item{params}{named list of hyper-parameters.}
@@ -26,14 +26,14 @@ MsEngine(
 \item{packages}{character vector of required R packages (may be empty).}
 
 \item{label}{optional human-readable engine label; printing falls back to
-`name` when empty.}
+\code{name} when empty.}
 }
 \description{
-[MsEngine] is the abstract base class for engine specs. It cannot be
+\link{MsEngine} is the abstract base class for engine specs. It cannot be
 instantiated directly; engines create concrete subclasses via
-`S7::new_class(parent = MsEngine)`. The spec fields are `name`, `mode`
-(`"extract"` or `"fit"`), `params` (named list), `deterministic`,
-`packages` (required R packages) and `label` (optional human-readable
-name; printing falls back to `name`). Violations raise
-`msuiter_error_engine`.
+\code{S7::new_class(parent = MsEngine)}. The spec fields are \code{name}, \code{mode}
+(\code{"extract"} or \code{"fit"}), \code{params} (named list), \code{deterministic},
+\code{packages} (required R packages) and \code{label} (optional human-readable
+name; printing falls back to \code{name}). Violations raise
+\code{msuiter_error_engine}.
 }

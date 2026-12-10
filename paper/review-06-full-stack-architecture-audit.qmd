@@ -2,8 +2,10 @@
 title: "Review 06 — full-stack architecture audit: science, engineering, performance, accuracy, layer by layer"
 ---
 
-Date: 2026-11-28 (~01:00 local). Commissioned by the user order
-「全面以科学、专业、性能、准确逐层检查整个项目架构的每一层……形成任务汇总和清单」.
+Date: 2026-11-28 (~01:00 local). Commissioned by the user order:
+
+> 「全面以科学、专业、性能、准确逐层检查整个项目架构的每一层……形成任务汇总和清单」.
+
 Method: a read-only audit over the committed tree (main@c2264be), the
 campaign/CI ledgers, and this session's measured evidence. Every claim
 cites a witness, a run ID, or a committed file — nothing is asserted from
@@ -85,7 +87,9 @@ roster rows (the manuscript-fig5 lesson). Task: none open.
 
 ## 4. The test/law system (`tests/testthat`, `bench/scenarios`)
 
-State. 116 test files; the CS-1..21 witness series with byte-frozen
+State. 123 test files (`test-*.R` across `tests/`: 121 under
+`tests/testthat` plus the 2 heavy legs; 116 at the audit, +7 since
+-- reconciled 2026-12-09); the CS-1..21 witness series with byte-frozen
 clause/class/label ledgers; 22 scenario drivers each ending in its own
 verdict line; the 580-expectation touched-law battery green this
 session; CS-21 landed with 10 units / 275 expectations / byte-stable

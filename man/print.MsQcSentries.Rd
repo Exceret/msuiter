@@ -7,12 +7,12 @@
 \method{print}{MsQcSentries}(x, ...)
 }
 \arguments{
-\item{x}{An `MsQcSentries` as returned by [ms_qc_sentries()].}
+\item{x}{An \code{MsQcSentries} as returned by \code{\link[=ms_qc_sentries]{ms_qc_sentries()}}.}
 
 \item{...}{Further arguments (unused; compatibility with the generic).}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 }
 \description{
 Print a gt/ct sentries table

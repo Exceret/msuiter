@@ -12,12 +12,12 @@ ms_benchmark(results, settings = list())
 \item{settings}{named list of benchmark settings.}
 }
 \value{
-An [MsBenchmark] object.
+An \link{MsBenchmark} object.
 }
 \description{
-Builds and validates an [MsBenchmark]. Create specs with
-[ms_benchmark_grid()], execute with [ms_run_benchmark()], store via
-`ms_benchmark()` -- the trio stays three separate functions by the
+Builds and validates an \link{MsBenchmark}. Create specs with
+\code{\link[=ms_benchmark_grid]{ms_benchmark_grid()}}, execute with \code{\link[=ms_run_benchmark]{ms_run_benchmark()}}, store via
+\code{ms_benchmark()} -- the trio stays three separate functions by the
 U-M7-04 ergonomics ruling (no generic merge).
 }
 \examples{

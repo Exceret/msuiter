@@ -7,12 +7,12 @@
 plot_embedding(embedding)
 }
 \arguments{
-\item{embedding}{The data.frame returned by [ms_embed()].}
+\item{embedding}{The data.frame returned by \code{\link[=ms_embed]{ms_embed()}}.}
 }
 \value{
 A ggplot object.
 }
 \description{
-ggplot scatter of an [ms_embed()] table; colours by cluster when
+ggplot scatter of an \code{\link[=ms_embed]{ms_embed()}} table; colours by cluster when
 present.
 }

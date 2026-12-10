@@ -15,28 +15,28 @@ ms_fit(
 )
 }
 \arguments{
-\item{catalog}{An [MsCatalog] object, as returned by [ms_tally()] or
-[ms_catalog()].}
+\item{catalog}{An \link{MsCatalog} object, as returned by \code{\link[=ms_tally]{ms_tally()}} or
+\code{\link[=ms_catalog]{ms_catalog()}}.}
 
 \item{signatures}{The dictionary to fit against: a numeric matrix
 (channels x signatures; rows match the catalog channel labels by label
-when rownames exist, positionally otherwise), or an [MsSignature]
-whose `signatures` matrix is used.}
+when rownames exist, positionally otherwise), or an \link{MsSignature}
+whose \code{signatures} matrix is used.}
 
-\item{method}{Single string: `"nnls"`, `"likelihood_bidirectional"` or
-`"lrt"` (the `c(...)` form of the default documents the legal choices;
-the default is `"nnls"` for this unit -- the MSU-Fit default
+\item{method}{Single string: \code{"nnls"}, \code{"likelihood_bidirectional"} or
+\code{"lrt"} (the \code{c(...)} form of the default documents the legal choices;
+the default is \code{"nnls"} for this unit -- the MSU-Fit default
 orchestration is a later unit).}
 
 \item{nb_size}{Single positive number: the negative-binomial size of
-every likelihood-based column (mSigAct `nbinom.size`; larger = closer
+every likelihood-based column (mSigAct \code{nbinom.size}; larger = closer
 to Poisson). Default 8, the mSigAct SBS96 anchor (DBS78/ID83 anchors:
 50 / 100).}
 
 \item{zero_threshold}{Single number in \eqn{[0, 1]}: the compositional
 share below which an exposure is zeroed (decision rule, sigfit
 CI-zeroing family anchor 0.01). Zeroed exposures are set to exactly 0
-and reported `active = FALSE`; standard errors exist only on the
+and reported \code{active = FALSE}; standard errors exist only on the
 interior support ("boundary parameters get tests, not intervals").}
 
 \item{connected}{NULL (default; no rejoin) or a vector of distinct
@@ -44,67 +44,67 @@ interior support ("boundary parameters get tests, not intervals").}
 connected-signature group -- the clock-like background signatures
 (e.g. the SBS1/SBS5 pair) of the MSU-Fit "the connected-group configuration"
 (ARCHITECTURE section 5). The rejoined signatures are FIXED at their
-initial full-NNLS solution after the method refit (`FixAndRefit`) and
+initial full-NNLS solution after the method refit (\code{FixAndRefit}) and
 the remaining signatures are re-optimized against the residual.
-**Divergence (D13)**: this is a documented approximation of the
+\strong{Divergence (D13)}: this is a documented approximation of the
 upstream MuSiCal connected semantics (research/02 section 1, line 23),
 which rejoins the connected signatures into the final NNLS support and
 re-solves ALL signatures jointly; here the connected block never
-adjusts to the sparse refit. The upstream-exact `JointRefit` strategy
+adjusts to the sparse refit. The upstream-exact \code{JointRefit} strategy
 is declared future work and is never silently substituted.}
 
-\item{rescale}{Single logical (default `TRUE`): the TMB rescale --
+\item{rescale}{Single logical (default \code{TRUE}): the TMB rescale --
 multiply each sample's exposures back onto its original mutation total
 (the MuSiCal rescale semantics, research/02 section 1 line 27), so the
 kept exposures carry the sample's own mutation mass on the original
 count scale. The rescale only multiplies: zeroed entries stay zero and
 the per-sample shares (hence the zeroing decision) are invariant.
-Presence evidence (`tests`) is computed before the post-steps and is
+Presence evidence (\code{tests}) is computed before the post-steps and is
 unaffected by either argument.}
 }
 \value{
-An [MsFit] object.
+An \link{MsFit} object.
 }
 \description{
-`ms_fit()` fits per-sample exposures of an [MsCatalog] against a given
-signature dictionary and returns an [MsFit] -- the mirror image of
-[ms_extract()], which discovers signatures. The method is a single
-string: `"nnls"` (default; the Lawson-Hanson baseline), or one of the two
-likelihood methods: `"likelihood_bidirectional"` (MuSiCal epsilon
-stepping) and `"lrt"` (negative-binomial MLE + entry-wise presence LRT,
-mSigAct flavour). All violations raise `msuiter_error_*` conditions.
+\code{ms_fit()} fits per-sample exposures of an \link{MsCatalog} against a given
+signature dictionary and returns an \link{MsFit} -- the mirror image of
+\code{\link[=ms_extract]{ms_extract()}}, which discovers signatures. The method is a single
+string: \code{"nnls"} (default; the Lawson-Hanson baseline), or one of the two
+likelihood methods: \code{"likelihood_bidirectional"} (MuSiCal epsilon
+stepping) and \code{"lrt"} (negative-binomial MLE + entry-wise presence LRT,
+mSigAct flavour). All violations raise \verb{msuiter_error_*} conditions.
 }
 \details{
-**Method semantics** (research/02 section 1; D11 anchors). `"nnls"`
-solves, per sample, `argmin ||S t - v_j||_2, t >= 0` through the
-precomputed Gram pair. `"likelihood_bidirectional"` starts from the full
+\strong{Method semantics} (research/02 section 1; D11 anchors). \code{"nnls"}
+solves, per sample, \verb{argmin ||S t - v_j||_2, t >= 0} through the
+precomputed Gram pair. \code{"likelihood_bidirectional"} starts from the full
 NNLS solution and alternates backward/forward steps on the per-mutation
 multinomial log-likelihood: a signature leaves when the least costly
-removal costs less than `eps` (0.001, the pinned MuSiCal LTH default)
+removal costs less than \code{eps} (0.001, the pinned MuSiCal LTH default)
 and enters when the best gain exceeds it, until both steps decline.
-`"lrt"` maximizes the negative-binomial likelihood over the exposures
+\code{"lrt"} maximizes the negative-binomial likelihood over the exposures
 (warm-started from NNLS; the objective is concave, the internal
 safeguarded-Newton ascent is deterministic and thread-invariant) and
 reports, for every signature, the entry-wise presence LRT of the full
-model against the model refit without it: `D = 2(ll_with - ll_without)`,
+model against the model refit without it: \code{D = 2(ll_with - ll_without)},
 raw p-value = the Self-Liang boundary half-tail. Presence evidence is
 method-independent: the LRT columns are always computed at the
-NB-MLE exposures, so `tests` compares fairly across methods. No
-BH correction is applied here (that is `ms_test_presence()`,
+NB-MLE exposures, so \code{tests} compares fairly across methods. No
+BH correction is applied here (that is \code{ms_test_presence()},
 U-M3a-03).
 
-**Hyper-parameters frozen for this unit** (recorded per the Delta
-discipline): bidirectional `eps = 0.001` (upstream LTH default) and the
-round/iteration cap `max_iter = 1000` (upstream anti-cycling cap).
+\strong{Hyper-parameters frozen for this unit} (recorded per the Delta
+discipline): bidirectional \code{eps = 0.001} (upstream LTH default) and the
+round/iteration cap \code{max_iter = 1000} (upstream anti-cycling cap).
 
-**Result.** The [MsFit] carries: `exposures` (signatures x samples,
-labelled; zeroed entries exactly 0); `support`, one tidy row per
+\strong{Result.} The \link{MsFit} carries: \code{exposures} (signatures x samples,
+labelled; zeroed entries exactly 0); \code{support}, one tidy row per
 (signature, sample) with the exposure, its compositional share and the
-zeroing decision; `tests`, one tidy row per (signature, sample) with the
+zeroing decision; \code{tests}, one tidy row per (signature, sample) with the
 presence LRT statistic, raw p-value and interior-support Fisher standard
-error (NA at the boundary); an adhoc `reference_summary` snapshot
+error (NA at the boundary); an adhoc \code{reference_summary} snapshot
 derived from the signature labels hash (sha256, FIPS 180-4); and
-`engine` = the method string.
+\code{engine} = the method string.
 }
 \examples{
 # Refit exposures of the simulated catalog against the true signatures.
@@ -121,6 +121,6 @@ head(fit@support)
 
 }
 \seealso{
-[ms_extract()] for discovery, [ms_catalog()] / [ms_tally()] for
-  the upstream counts, [MsFit] for the result container.
+\code{\link[=ms_extract]{ms_extract()}} for discovery, \code{\link[=ms_catalog]{ms_catalog()}} / \code{\link[=ms_tally]{ms_tally()}} for
+the upstream counts, \link{MsFit} for the result container.
 }

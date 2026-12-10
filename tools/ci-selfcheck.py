@@ -301,6 +301,11 @@ def main():
               REPO / "tools/ci/run-covr-extras.R",
               REPO / "tools/ci/check-dep-declaration.R",
               REPO / "tools/ci/attest-r-version.R",
+              REPO / "tools/ci/check-output-channel.R",
+              REPO / "tools/ci/check-golden-refresh.R",
+              REPO / "tools/ci/check-error-discipline.R",
+              REPO / "tools/ci/check-r-dep-direction.R",
+              REPO / "tools/compat-matrix.R",
               REPO / "src/rust/audit.toml",
               REPO / "tools/ci/shard-manifest.tsv",
               REPO / "tools/ci/shard-weights.tsv",
@@ -615,10 +620,11 @@ def main():
     # ---- check-run census ([ci-checkrun-level-green] convention) ------------
     # Run-level green can hide a dead arm, so the expected PR-gate check-run
     # count is pinned: 3 fan-out arms (the TSV is the source; issue #76
-    # slimming) + guard-prep + guards-shards + guards + rust + msrv x2 = 9
-    # (issue #76 moved the coverage leg to the nightly gate; the nightly job
-    # census below counts it there). A family vanishing from ci.yml reddens
-    # here before CI could ever miss it.
+    # slimming) + guard-prep + guards-shards + guards + rust + msrv x2 +
+    # style = 10 (issue #76 moved the coverage leg to the nightly gate; the
+    # nightly job census below counts it there; issue #172 added the single
+    # style arm). A family vanishing from ci.yml reddens here before CI could
+    # ever miss it.
     def arms(jobname):
         if jobname == "R-CMD-check-fanout":
             return len(fan_pairs)
@@ -629,13 +635,50 @@ def main():
                 n *= len(axis)
         return n
     census = {j: arms(j) for j in ci["jobs"]}
-    check("PR-gate check-run census = 9 arms",
-          sum(census.values()) == 9, str(census))
+    check("PR-gate check-run census = 10 arms",
+          sum(census.values()) == 10, str(census))
     check("check-run census firing control: an amputated family drops the count",
-          sum(c for j, c in census.items() if j != "rust") == 8)
+          sum(c for j, c in census.items() if j != "rust") == 9)
     check("check-run census C3 control: the coverage leg rides the nightly "
           "file, not this one (a re-smuggled covr veto would double-count)",
           "coverage" not in ci["jobs"] and "coverage" in sched["jobs"])
+
+    # ---- style gate (issue #172: air + Jarl) -------------------------------
+    # The formatter/linter gate is a HARD gate: an air or Jarl violation must
+    # redden the job, so no continue-on-error may ride it. Both tools are
+    # self-contained binaries shipped by their own setup actions, so the job
+    # installs neither an R nor a rust toolchain (the setup_jobs loop below
+    # would otherwise demand a rust toolchain of it). A "simplification" that
+    # drops either the check or its pin reddens here.
+    st = ci["jobs"].get("style", {})
+    check("style job exists -- the air/Jarl gate (issue #172)",
+          bool(st), "no style job in ci.yml")
+    check("style job is a hard gate (no continue-on-error)",
+          st.get("continue-on-error") is not True)
+    check("style job is offline-cheap (carries a timeout-minutes budget)",
+          isinstance(st.get("timeout-minutes"), (int, float))
+          and 0 < st.get("timeout-minutes") <= 30,
+          f"got {st.get('timeout-minutes')}")
+    st_uses = uses_list(st)
+    check("style job configures air via posit-dev/setup-air",
+          any(u.startswith("posit-dev/setup-air@") for u in st_uses))
+    check("style job configures Jarl via etiennebacher/setup-jarl",
+          any(u.startswith("etiennebacher/setup-jarl@") for u in st_uses))
+    st_text = job_script(ci, "style")
+    check("style job runs the air formatting verdict there (air format . --check)",
+          "air format . --check" in st_text)
+    check("style job needs no R toolchain (the binaries ship themselves)",
+          not any("r-lib/actions/setup-r@" in u for u in st_uses))
+    # Firing controls (house law): the needles above must redden on gutted
+    # subjects, never pass by absence of what they scan.
+    st_gutted = "\n".join(r for r in st_text.splitlines()
+                          if "air format . --check" not in r)
+    check("style-gate firing control: gutted run body reddens the air verdict",
+          "air format . --check" in st_text
+          and "air format . --check" not in st_gutted)
+    check("style-gate firing control: a setup-r-using copy trips the no-R law",
+          any("r-lib/actions/setup-r@" in u for u in
+              st_uses + ["r-lib/actions/setup-r@f9a7 # v2"]))
 
     # every job that runs R must also set up SOME rust toolchain before
     # src/rust builds (extendr 0.9 needs R_HOME; the compiler needs a
@@ -857,7 +900,22 @@ def main():
     check("guard-prep runs the warning-zero tool self-tests (firing controls gate)",
           all(f"{t} --selftest" in gp_text
               for t in ("run-covr-extras.R", "check-dep-declaration.R",
-                        "attest-r-version.R")))
+                        "attest-r-version.R", "check-output-channel.R",
+                        "check-golden-refresh.R", "check-error-discipline.R",
+                        "check-r-dep-direction.R")))
+    gp_lines = [ln.strip() for ln in gp_text.splitlines()]
+    check("output-channel gate (CONTRIBUTING section 8) runs fail-closed over R/",
+          "Rscript tools/ci/check-output-channel.R" in gp_lines
+          and "Rscript tools/ci/check-output-channel.R --selftest" in gp_lines)
+    check("golden-refresh gate (CONTRIBUTING section 5) runs fail-closed over the PR range",
+          "Rscript tools/ci/check-golden-refresh.R" in gp_lines
+          and "Rscript tools/ci/check-golden-refresh.R --selftest" in gp_lines)
+    check("error-discipline gate (ARCHITECTURE 3.5 / CONTRIBUTING 7) runs fail-closed over R/",
+          "Rscript tools/ci/check-error-discipline.R" in gp_lines
+          and "Rscript tools/ci/check-error-discipline.R --selftest" in gp_lines)
+    check("R dependency-direction gate (ARCHITECTURE 3.1) runs fail-closed over R/",
+          "Rscript tools/ci/check-r-dep-direction.R" in gp_lines
+          and "Rscript tools/ci/check-r-dep-direction.R --selftest" in gp_lines)
     check("coverage extras leg rides the committed attested runner",
           "run-covr-extras.R" in cov_job_text)
     check("dep-declaration census runs fail-closed in the guards lane",
@@ -878,6 +936,14 @@ def main():
     check("r-lib actions @v2",
           all(action_pins.has_major(u, c, 2) for u, c in pairs
               if u.startswith("r-lib/actions/")))
+    # The style-gate pins (issue #172): SHA-pinned with their audit notes, so
+    # an anonymised bump (a bare SHA with no `# vN`) reddens the generic law
+    # above while a swap of the tool family reddens these.
+    check("air/Jarl setup actions pinned to audited SHAs",
+          action_pins.has_major("posit-dev/setup-air@482cb5912394878ab5a63b75db0f9d19cc6df5ba",
+                                "v1.0.3", 1)
+          and action_pins.has_major("etiennebacher/setup-jarl@eabf7e572f2991d165059007531b9bbe2987e39c",
+                                    "v0.1.1", 0))
 
     # ---- scheduled.yml -----------------------------------------------------
     # yaml 1.1 parses the bare key `on` as boolean True
@@ -994,6 +1060,31 @@ def main():
           "reference/index.html" in st and "articles/extending.html" in st)
     check("scheduled: site job uploads the rendered site artifact",
           any("upload-artifact@" in u for u in uses_list(site)))
+
+    # ---- scheduled reverse-dependency compatibility matrix (A17) ----------
+    # ARCHITECTURE 3.4 / A17: five public surfaces promise a reverse-dependency
+    # compatibility matrix over the certified engines; before this the promise
+    # had no workflow at all (a doc-only law). The honoured instrument is a
+    # dormant guard reading the MEASURED crandb reverse-dependency set.
+    # Lane probe 2026-12-08: msuiter is unpublished (crandb /msuiter -> 404)
+    # and /-/revdeps/msuiter -> {} (empty), so it can only voice DORMANT
+    # today and arms the first night the roster is non-empty.
+    cm = sched["jobs"].get("compat-matrix", {})
+    check("scheduled: compat-matrix job exists (A17 promised instrument)",
+          bool(cm))
+    check("scheduled: compat-matrix job is a hard gate (no continue-on-error)",
+          bool(cm) and cm.get("continue-on-error") is not True)
+    check("scheduled: compat-matrix job carries a timeout-minutes budget",
+          isinstance(cm.get("timeout-minutes"), (int, float))
+          and 0 < cm.get("timeout-minutes") <= 30,
+          f"got {cm.get('timeout-minutes')}")
+    cmt = job_script(sched, "compat-matrix")
+    check("scheduled: compat-matrix runs the guard self-test (firing control)",
+          "tools/compat-matrix.R --selftest" in cmt)
+    check("scheduled: compat-matrix reads the MEASURED reverse-dependency set",
+          "tools/compat-matrix.R" in cmt and "--live" in cmt)
+    check("scheduled: compat-matrix gate is fail-closed in Rscript",
+          "attr(res" in cmt and "stop(" in cmt)
 
     # ---- R.home must be CALLED, in every workflow ---------------------------
     # Measured defect (2026-11-07): the site job's two `shell: Rscript {0}`
@@ -1116,6 +1207,71 @@ def main():
           not pages_dotfile_ok(4, False) and not pages_dotfile_ok(5, None)
           and pages_dotfile_ok(3, False) and pages_dotfile_ok(4, True)
           and pages_dotfile_ok(5, "true"))
+
+    # ---- the transient-deploy retry law (2026-12-09) -----------------------
+    # deploy-pages failed on main twice with "Found 0 artifact(s)" and "Is
+    # githubstatus.com reporting issues..." the second after an upload that
+    # had just reported success (47793580930, 48219565500), with byte-identical
+    # YAML green in between: the artifact metadata is eventually consistent.
+    # The cure is a retry, and the retry must GATE: attempt 1 is advisory
+    # (continue-on-error, so its failure is recorded in `outcome`, not fatal),
+    # the retry is not -- a real defect reddens the job on attempt 2. Pinned
+    # so a "simplification" back to a single fatal step (the flaky red) or to
+    # an unbounded advisory step (a masked defect) is a guards failure.
+    def deploy_steps(doc):
+        return [s for j in (doc.get("jobs") or {}).values()
+                for s in j.get("steps", [])
+                if isinstance(s, dict)
+                and str(s.get("uses", "")).startswith("actions/deploy-pages@")]
+
+    dps = deploy_steps(pk)
+    check("pkgdown.yaml: the Pages deploy is retried once against the transient "
+          "`Found 0 artifact(s)` artifact-metadata miss",
+          len(dps) == 2, f"got {len(dps)} deploy-pages steps")
+    check("pkgdown.yaml: deploy attempt 1 is advisory (continue-on-error) and "
+          "attempt 2 is the gate",
+          len(dps) == 2
+          and dps[0].get("continue-on-error") is True
+          and dps[1].get("continue-on-error") is not True
+          and isinstance(dps[0].get("id"), str) and dps[0]["id"]
+          and isinstance(dps[1].get("id"), str) and dps[1]["id"]
+          and dps[0]["id"] != dps[1]["id"])
+    check("pkgdown.yaml: the retry is conditioned on attempt 1's outcome "
+          "(and backs off first -- the metadata is eventually consistent)",
+          len(dps) == 2
+          and f"steps.{dps[0].get('id')}.outcome == 'failure'"
+          in str(dps[1].get("if", ""))
+          and any(isinstance(s, dict)
+                  and "sleep" in str(s.get("run", ""))
+                  and f"steps.{dps[0].get('id')}.outcome == 'failure'"
+                  in str(s.get("if", ""))
+                  for j in (pk.get("jobs") or {}).values()
+                  for s in j.get("steps", [])))
+    check("pkgdown.yaml: the environment URL falls back to the retry's page_url "
+          "(the deploy that succeeded is the one that must speak)",
+          "steps.deployment_retry.outputs.page_url" in pktxt)
+    def deploy_retry_law_ok(doc):
+        """True iff the doc carries the advisory-then-gating retry pair."""
+        s = deploy_steps(doc)
+        return (len(s) == 2
+                and s[0].get("continue-on-error") is True
+                and s[1].get("continue-on-error") is not True
+                and isinstance(s[0].get("id"), str) and s[0]["id"]
+                and isinstance(s[1].get("id"), str) and s[1]["id"]
+                and s[0]["id"] != s[1]["id"]
+                and f"steps.{s[0]['id']}.outcome == 'failure'" in str(s[1].get("if", "")))
+
+    check("deploy-retry law firing control: the single-fatal and the "
+          "both-advisory shapes are refused, the retry pair is accepted",
+          not deploy_retry_law_ok({"jobs": {"j": {"steps": [
+              {"uses": "actions/deploy-pages@x", "id": "deployment"}]}}})
+          and not deploy_retry_law_ok({"jobs": {"j": {"steps": [
+              {"uses": "actions/deploy-pages@x", "id": "deployment",
+               "continue-on-error": True},
+              {"uses": "actions/deploy-pages@x", "id": "deployment_retry",
+               "continue-on-error": True,
+               "if": "steps.deployment.outcome == 'failure'"}]}}})
+          and deploy_retry_law_ok(pk))
 
     # ---- the CRAN-shape monolith the PR gate retired (round 2) --------------
     # Sealed by test-ci-shard-map.R: the full-test-phase monolith must keep

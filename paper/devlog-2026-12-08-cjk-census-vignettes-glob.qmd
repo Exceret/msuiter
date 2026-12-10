@@ -1,0 +1,74 @@
+---
+title: "The vignettes tree joins the census by glob, not by roster"
+---
+
+Date: 2026-12-08. Scope: governance + docs. No ROADMAP unit: this closes
+a second "hidden-by-absence" enrollment gap in the same instrument the
+review-06 enrollment (b8a5ede) closed one in. No new gate; the existing
+gate's corpus was made to cover a whole tree instead of six files.
+
+## The gap
+
+`tools/cjk-census.R` enrolls its normative corpus two ways: a
+hand-curated `.corpus` roster, and `.expand_corpus_globs`, which pulls a
+tree in by class (`R/`, `man/`, `tools/`, `src/rust/`, `tests/`,
+`inst/`, `data-raw/`, `.github/`, `bench/`). A shipped English source
+must not be able to hide from the gate by being absent from the roster
+(`[[governance-scan-integrity]]`).
+
+The `vignettes/` tree was enrolled **by roster only** -- and the roster
+named six of the eleven shipped articles: `roadmap`, `architecture`,
+`capability-matrix`, `implementation-plan`, `performance`,
+`ffi-surface`, plus the two ADRs. **`msu-map.qmd`,
+`mutation-signatures.qmd` and `reproduction-proof.qmd` were never
+added**, and `vignettes/` had no glob spec, so nothing pulled them in
+either. These render on the public pkgdown site (`_pkgdown.yml` lists
+all three under `more:`); they are exactly the site-facing normative
+prose the translation law governs. The twenty-two top-level `*.Rmd`
+vignettes (the whole Get-started / Core-workflows set) were likewise
+outside the corpus.
+
+All three ungoverned articles and every top-level `.Rmd` scan clean
+today (0 CJK lines), so no drift had accumulated -- the defect was
+latent, not live. That is the point: the gate could not have caught a
+drift in any of those twenty-five files.
+
+## The fix
+
+- **`tools/cjk-census.R`** -- a `vign` spec joins
+  `.expand_corpus_globs`: `dir = "vignettes"`,
+  `pattern = "[.](qmd|Rmd)$"`. The whole tree -- eleven articles and
+  twenty-two top-level `.Rmd` vignettes -- is now normative by class.
+- **`tools/cjk-census.R`** -- the eight explicit `vignettes/articles/...`
+  roster rows are **retired**: the glob subsumes them, and a hand list
+  that duplicates a glob is the very structure that lags the tree. The
+  enrollment comment now names the vignettes tree and why it joins by
+  glob.
+- **`tests/testthat/test-cjk-census.R`** -- the specs-enrollment firing
+  control's representative-path list gains
+  `vignettes/articles/msu-map.qmd` (a file only the glob admits, never
+  on the roster) and `vignettes/get-started.Rmd` (a top-level `.Rmd`),
+  so dropping the `vign` spec re-opens the blind spot loudly.
+
+## Verification
+
+- `Rscript tools/cjk-census.R` ->
+  `cjk-census: 693 file(s) censused`,
+  `normative CJK outside quote/code context: 0 line(s)`,
+  `cjk-census: OK`, exit 0. (674 -> 693 files: +25 vignettes, -8
+  retired roster rows that the glob re-admits.)
+- All eleven `vignettes/articles/*.qmd` and all twenty-two
+  `vignettes/*.Rmd` rows read `normative ... OK`; the three
+  previously-ungoverned articles are present.
+- `Rscript -e 'testthat::test_file("tests/testthat/test-cjk-census.R")'`
+  -> 26 pass, 0 fail.
+- `python3 tools/ci-selfcheck.py` -> PASS.
+- `Rscript tools/manuscript-fig5-roster.R` -> OK (21/21/21; unaffected).
+
+## Outcome
+
+The census now covers the tree, not a list: every shipped vignette --
+article or top-level `.Rmd` -- is governed by class. The `paper/` corpus
+(research + reviews + the review-06 row added the same day) and the
+`vignettes/` corpus are both complete; the manuscript spine and the
+dated devlog tree remain outside by design.

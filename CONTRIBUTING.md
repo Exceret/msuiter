@@ -34,12 +34,24 @@ The R side (the repository root):
 
 ```sh
 Rscript -e 'devtools::test()'          # the full testthat edition-3 suite (incl. the ffi-surface drift guard)
+air format . --check                   # the formatter verdict (default formatter: air; config air.toml)
+jarl check .                           # the linter verdict (default linter: Jarl; config jarl.toml)
 R CMD build .                          # the artifact *.tar.gz
 R CMD check <tar.gz> --no-manual       # no degradation: the 0 error / 0 warning baseline
 Rscript tools/docs-sync.R              # the ARCH/ROADMAP ms_* API ↔ CAPABILITY-MATRIX L-H table sync
 Rscript tools/test-heavy.R             # the tier-T2 heavy battery: the two check-layout-sim
                                      # provisioning simulations (~41 min together), one command
 ```
+
+The formatter/linter law (issue #172): the repository default formatter is
+**air** (`air.toml`) and the default linter is **Jarl** (`jarl.toml`); a
+contributor formats with `air format .` and lints with `jarl check .`
+before committing. The CI `style` job enforces both as a **hard gate**
+(`air format . --check` plus `jarl check`, no `continue-on-error`), so a
+PR that leaves the tree unformatted or carries a lint finding reddens. Jarl
+findings are fixed, never silenced inline: a deliberate idiom goes on the
+documented allow-list in `jarl.toml`, and a byte-frozen tree goes on the
+`exclude` list in both configs (its bytes are pinned by digest elsewhere).
 
 The shard manifest carries a tier column (issue #76): tier T0 is the
 PR-gate battery every push runs, T1 the scheduled deep battery (xval,
@@ -61,7 +73,7 @@ A third-party package registers its engine by calling `msuiter::register_ms_engi
 2. **The certified three-state semantics and the trust boundary**: `"certified"` = passed the msuiter maintainer compatibility review (A17); `"self-reported"` = self-reported by the engine's author; `"unknown"` = undeclared. A non-certified engine raises a once-per-session warning at `match_ms_engine()` resolution (class `msuiter_warning_uncertified_engine`). The documentation must state the trust boundary: **registered engine code executes with your privileges**.
 3. **The fit_engine / required_pkgs semantics**: `fit_engine()` dispatches to the registered `fit_fn`; `required_pkgs()` reports the R package dependencies before the engine runs (for `ms_sitrep()` / the installation hints).
 4. **The contract-test requirements**: the registration validation (the field types / the name syntax / the derivation relations / the duplicate keys) is covered by the msuiter-side `tests/testthat/test-engines-registry.R` contract suite; a third-party package must ship its own: a registration round-trip test (visible via `ms_engines()` after `.onLoad()`, resolvable via `match_ms_engine()`), the behaviour tests of its own engine, and the idempotence test of the non-certified warning.
-5. **The documentation obligations**: the third-party documentation declares `engine_version` / `contract_version` / `certified` and the trust boundary; the msuiter-side `vignettes/extending.Rmd` + the companion harness (the M2 deliverable) are the canonical reading for extension authors. The maintainer runs the monthly reverse-dependency compatibility matrix job over the certified engines.
+5. **The documentation obligations**: the third-party documentation declares `engine_version` / `contract_version` / `certified` and the trust boundary; the msuiter-side `vignettes/extending.Rmd` + the companion harness (the M2 deliverable) are the canonical reading for extension authors. The reverse-dependency compatibility matrix over the certified engines is an instrument, not prose: `tools/compat-matrix.R` reads the measured CRAN reverse-dependency set (`--live`) and rides the nightly deep check (`scheduled.yml`, job `compat-matrix`). It is a **dormant guard** -- msuiter is not on CRAN yet (crandb `/msuiter` answers 404 and `/-/revdeps/msuiter` answers `{}`, probe 2026-12-08), so it voices `COMPAT-MATRIX DORMANT` and installs nothing until the roster is non-empty; it arms itself the first night the certified engines acquire reverse dependencies.
 6. **The D9 red line**: the external tools (SigProfiler*, MuSiCal, mmsig…) never enter the `ms_*` API -- they serve only as bench comparators (the bench/adapters containers) and must not be wrapped into the user interface through the registry table.
 
 ## 4. The extendr-api upgrade checklist (the deny.toml [advisories] comment hook)

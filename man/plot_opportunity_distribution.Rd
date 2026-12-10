@@ -11,10 +11,10 @@ plot_opportunity_distribution(
 }
 \arguments{
 \item{opps}{Optional named numeric vector of 96 opportunities; NULL
-resolves the bundled table via `from`.}
+resolves the bundled table via \code{from}.}
 
 \item{from}{"human-genome" (default) or "human-exome"; ignored when
-`opps` is supplied.}
+\code{opps} is supplied.}
 }
 \value{
 A ggplot object.
@@ -23,6 +23,6 @@ A ggplot object.
 The 96-channel opportunity vector (genome or exome effective base
 counts) as bars on the log10 scale, colored by the substitution class
 parsed from the channel label, with one tick every 12 channels.
-Explicit `opps` vectors must carry the SBS96 labels in canonical
+Explicit \code{opps} vectors must carry the SBS96 labels in canonical
 order -- the viz never reorders silently.
 }

@@ -1,0 +1,133 @@
+---
+title: "The golden-refresh gate: turning CONTRIBUTING section 5 from a law into an instrument"
+---
+
+Date: 2026-12-08. Scope: CI instrumentation + governance. No ROADMAP
+unit: this closes the enforcement gap the section-5 audit opened. Section
+5 ("the fixture / golden refresh protocol (the team's iron law)")
+declares that *any* golden-fixture update must state its upstream reason
+in the corresponding devlog, and that "a golden change without a reason
+is refused outright." Nothing in CI read a change range and asked that
+question. This devlog records the instrument that now does, the three
+commits that measure the gap, and the two design choices the gate makes
+deliberately.
+
+## The law, and the measured incident
+
+Section 5 fixes the class by role: the bit-for-bit semantic goldens, the
+numerical-protocol goldens, the RNG golden, the channel reference files.
+The instrument's roster is that enumeration made literal:
+
+- `R/sysdata.rda` -- the channel/registry semantic golden;
+- `inst/catalog-currency/catalog_registry.rds` -- the catalog-currency
+  golden;
+- `inst/reference/refdb/refdb_manifest.rds` -- the refdb manifest
+  numerical golden;
+- `tools/channel-reference/` -- the SBS96/SBS384/SBS1536 + DBS78
+  reference bits (the provenance `README.md` beside them is
+  documentation, not a golden, and is excluded);
+- `tests/testthat/fixtures/` -- the kernel-geometry / tally / deploy
+  fixtures; and
+- `src/rust/engine/src/rng.rs` -- the SplitMix64/PCG64 golden KAT, which
+  lives in-source, not on disk (a gate that only scanned files would be
+  blind to section 5's "the RNG golden").
+
+The gap is not hypothetical. Auditing every commit that touched the
+roster against the same-commit devlog clause names three with no devlog
+companion of any vintage: `8b8f3de` and `91d038c` (the 2026-11-05
+kernel-geometry F1 re-bank) and `3395d3c` (the 2026-11-02 site-deploy
+pages). Three is to section 5 what PR #149 is to section 8; it is why a
+law that lives only in prose is not a law.
+
+## The instrument: `tools/ci/check-golden-refresh.R`
+
+A single predicate, matching the law's own wording and nothing more: a
+change range that touches at least one golden-roster path and touches
+NO devlog ("the corresponding devlog") is a **violation**, and every
+golden path in that range is reported. It does not try to match a
+golden's topic to a devlog's topic -- that would be fragile, and the law
+names only the *presence* of the reason, not a semantic correspondence.
+
+Two design choices are deliberate:
+
+- **The unit is the change range, not the commit.** A devlog may
+  legitimately land in a sibling commit of the same PR (the `paper/`
+  corpus itself arrived in a separate commit, `e9d3e5a`). The range
+  defaults to the PR range `base...HEAD`, resolved from the merge-base
+  so a branch that merged `main` is not misread, and a devlog anywhere
+  in the range is the stated reason.
+- **All three devlog conventions are accepted**: `paper/devlog-*.qmd`
+  (live since 2026-11-26, PR #135), `vignettes/articles/devlog-*.qmd`
+  (the corpus's earlier home), and `docs/devlog/*.md` (the oldest home,
+  until 2026-11-05). Over-accepting an old convention cannot create a
+  false PASS on a live PR (whose only live convention is `paper/`); it
+  only prevents a false RED on a backport or a rebased maintenance
+  branch.
+
+It is **path-exact, never a text grep**: golden membership is decided by
+the exact roster (file entries whole, directory entries by prefix), and
+the roster is guarded by a **liveness refusal** -- if any roster entry
+matches no tracked file, the golden the roster names is gone
+(renamed/moved), the matcher is blind, and the gate refuses to report
+clean, **exit 2**. This is the same refusal principle the output-channel
+gate's zero-domain guard makes mechanical.
+
+
+### The firing control
+
+`--selftest` drives the pure predicate `.judge()` through both directions
+in-process. The red cases plant an unreasoned golden under each roster
+form -- a single `R/sysdata.rda` move; and a fixture + a channel
+reference + the in-source `rng.rs` together -- and assert the verdict is
+`unreasoned` with the exact hit count. The clean cases assert a golden
+*is* seen yet clears, under each accepted devlog convention (`paper/`,
+`docs/`, `vignettes/`), plus a no-golden range and the README-exclusion
+(which must not fire) against the reference bits beside it (which must).
+The roster size is asserted non-empty, so a collapsed roster cannot pass
+vacuously.
+
+The gate's real green is independently non-vacuous: run over
+`8b8f3de~1..8b8f3de` it reddens with all 82 fixture paths and exit 1;
+run over `3619f7d~1..3619f7d` (a golden commit with a devlog) it reports
+`clean (3 golden path(s) changed ..., each with a devlog reason)`, exit
+0; run with an unresolvable `--base` it refuses with exit 2.
+
+## The wiring
+
+Two CI-hygiene edits make the gate un-removable:
+
+- `.github/workflows/ci.yml` -- `Rscript tools/ci/check-golden-refresh.R
+  --selftest` joins the "CI tool self-tests" step in `guard-prep`, and a
+  fail-closed `- name: golden-refresh gate (section 5, fail-closed)` step
+  runs `Rscript tools/ci/check-golden-refresh.R` beside the section-8
+  gate step. The step's comment names section 5 and the three incident
+  commits, so the intent travels with the run. The job's `fetch-depth: 0`
+  is what lets the gate read the change range.
+- `tools/ci-selfcheck.py` -- `tools/ci/check-golden-refresh.R` is added
+  to the file-existence list, the "firing controls gate" check's tool
+  tuple now names it, and a new check asserts both the plain and
+  `--selftest` invocations are present as exact stripped lines in
+  `guard-prep`. `python3 tools/ci-selfcheck.py` -> `ci-selfcheck: PASS`,
+  with the two new `PASS` lines listed.
+
+## Verification
+
+- `Rscript tools/ci/check-golden-refresh.R --selftest` ->
+  `GOLDREFRESH SELF-TEST OK (RED fires on all three golden forms; paper/
+  docs/vignettes devlogs and the README exclusion clean)`.
+- `Rscript tools/ci/check-golden-refresh.R` on the clean branch ->
+  `golden-refresh: clean (no golden/fixture change in <merge-base>..HEAD)`,
+  exit 0.
+- `Rscript tools/ci/check-golden-refresh.R --range=8b8f3de~1..8b8f3de` ->
+  82 golden paths, exit 1 (the measured incident fires without a devlog).
+- `Rscript tools/ci/check-golden-refresh.R --range=3619f7d~1..3619f7d` ->
+  clean, exit 0 (a golden change with its devlog reason clears).
+- `python3 tools/ci-selfcheck.py` -> PASS.
+
+## Outcome
+
+Section 5 is now enforced, not merely written. The gate is fail-closed
+over the PR change range, self-testing, roster-liveness-guarded, and
+registered in the CI-wiring roster so it cannot vanish silently. It
+accepts every devlog convention the campaign has used, so it reddens on
+a real unreasoned golden and only on that.

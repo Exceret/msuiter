@@ -12,7 +12,7 @@ plot_exposure_riverplot(
 }
 \arguments{
 \item{exposures}{k x n exposure matrix (rownames = signature labels),
-or an [MsSignature] (uses its exposures).}
+or an \link{MsSignature} (uses its exposures).}
 
 \item{mode}{"share" (default) or "count".}
 

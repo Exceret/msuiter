@@ -195,7 +195,15 @@ The lone remaining red that also reproduces on `main` --
 `test-calibrate-real.R:81` -- is a `pkgload`/S3-dispatch harness artifact
 (the `print.ms_calibration_sanity` method is not dispatched under
 `test_file()`, so `print()` dumps the list); it is not a salvage
-regression.
+regression. **[Correction, 2026-12-08: it was not a harness artifact. It
+was the S7 `print` shadow -- replacement-form S7 registration rebinds
+`print` into the namespace, so base's loader misfiles every plain-S3
+`print.*` and `UseMethod()` reaches none of them from a non-namespace
+caller. The `pkgload` harness merely made it visible; a fresh installed
+copy was dark the same way. Fixed at source by `ef53194`; a pre-fix
+control on `9efd012` reproduces 132/1 under the same harness, and the
+fix clears it. See
+`paper/devlog-2026-12-08-s7-print-shadow-dispatch-source-law.qmd`.]**
 
 The contributor's contributed code is fully incorporated (the SHA-256
 Rust kernel, the digest routing, the literal fixes); only the defective

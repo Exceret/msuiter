@@ -48,7 +48,14 @@
 # provenance columns; adjudication section 1 -- seg_median_ratio/tumor_purity/
 # cellularity do NOT feed either score and are neither required nor validated).
 .HRD_REQUIRED_COLS <- c(
-  "sample", "chromosome", "start", "end", "state", "minor_cn", "caller", "assay"
+  "sample",
+  "chromosome",
+  "start",
+  "end",
+  "state",
+  "minor_cn",
+  "caller",
+  "assay"
 )
 
 # Composite classifier cut-offs (adjudication section 4). hrd_score is 1L iff
@@ -61,11 +68,21 @@
 # These cut-offs therefore derive from the study protocol of the
 # pLOH+aneuploidy HRD classifier (Cortes-Castro et al., Cancer Research
 # 2020, per the adjudication memo), not from a SigMiner default.
-# TODO(paper): pin the exact bibliographic record (DOI/volume/pages) and the
-# printed methods values before the manuscript cites them; the general web
-# search environment proved unreliable for this citation at audit time, so
-# the pin is carried as the adjudication memo's authoritative value and is
-# exercised only through the already-fidelity-tested sub-scores.
+# PIN ATTEMPTED (2026-11-28, working Crossref/PubMed/Europe PMC access):
+# HONEST NEGATIVE -- the attributed record could not be pinned because it
+# does not exist in any major bibliographic database. Crossref author query
+# "Cortes-Castro" returns no Cancer Research 2020 HRD paper (no HRD paper at
+# all); PubMed `Cortes-Castro[Author] AND 2020[dp]` has no record; Europe
+# PMC returns only an unrelated cancer-psychology author and no HRD work.
+# The scores' true anchor is the reference implementation's own citation --
+# Steele et al., "Signatures of copy number alterations in human cancer",
+# Nature 606:984-991 (2022), the `@references` carried by the upstream
+# R/get_pLOH_score.R. Correcting the attribution is a user-owned ruling, not
+# a silent edit: the constants below and the attribution claim above are
+# left byte-for-byte intact pending it, and the manuscript must not cite
+# "Cortes-Castro et al., Cancer Research 2020" until so ruled. Full evidence
+# and the correction proposal: paper/devlog-2026-11-28-t10-submission-citations.qmd
+# section 3.
 .HRD_PLOH_CUTOFF <- 0.4
 .HRD_ANEU_CUTOFF <- 4L
 
@@ -79,8 +96,14 @@
 # invented here -- see R/hrd-report.R geometry resolution).
 hrd_ploh_score <- function(segments, chr_size) {
   seg <- segments[segments$chromosome %in% .HRD_AUTOSOMES, , drop = FALSE]
-  seg <- seg[!(is.na(seg$start) | is.na(seg$end) |
-               is.na(seg$state) | is.na(seg$minor_cn)), , drop = FALSE]
+  seg <- seg[
+    !(is.na(seg$start) |
+      is.na(seg$end) |
+      is.na(seg$state) |
+      is.na(seg$minor_cn)),
+    ,
+    drop = FALSE
+  ]
   seg$minor_cn <- pmin(seg$state - seg$minor_cn, seg$minor_cn)
   loh <- seg[seg$state >= 1L & seg$minor_cn == 0L, , drop = FALSE]
   sum(loh$end - loh$start + 1L) / chr_size
@@ -114,17 +137,28 @@ hrd_aneuploidy <- function(segments, arms, ploidy, rm_black_arms = FALSE) {
 
   for (idx in seq_len(n)) {
     s <- samples[[idx]]
-    segs <- segments[segments$sample == s &
-                       segments$chromosome %in% .HRD_AUTOSOMES, , drop = FALSE]
-    segs <- segs[!(is.na(segs$start) | is.na(segs$end) | is.na(segs$state)), ,
-                 drop = FALSE]
+    segs <- segments[
+      segments$sample == s &
+        segments$chromosome %in% .HRD_AUTOSOMES,
+      ,
+      drop = FALSE
+    ]
+    segs <- segs[
+      !(is.na(segs$start) | is.na(segs$end) | is.na(segs$state)),
+      ,
+      drop = FALSE
+    ]
     cnt <- 0L
     win <- 0L
     for (chrom in .HRD_AUTOSOMES) {
       cs <- segs[segs$chromosome == chrom, , drop = FALSE]
-      if (nrow(cs) == 0L) next
+      if (nrow(cs) == 0L) {
+        next
+      }
       ca <- arms[arms$chrom == chrom, , drop = FALSE]
-      if (nrow(ca) == 0L) next
+      if (nrow(ca) == 0L) {
+        next
+      }
       p_start <- min(ca$arm_start[ca$location == "p"])
       q_end <- max(ca$arm_end[ca$location == "q"])
       is_whole <- any(cs$start <= p_start & cs$end >= q_end)
@@ -133,21 +167,37 @@ hrd_aneuploidy <- function(segments, arms, ploidy, rm_black_arms = FALSE) {
       for (i in seq_len(nrow(cs))) {
         for (j in seq_len(nrow(ca))) {
           loc <- ca$location[[j]]
-          if (rm_black_arms && as.integer(sub("chr", "", chrom)) %in%
-              .HRD_BLACKLIST_PARMS && loc == "p") next
+          if (
+            rm_black_arms &&
+              as.integer(sub("chr", "", chrom)) %in%
+                .HRD_BLACKLIST_PARMS &&
+              loc == "p"
+          ) {
+            next
+          }
           ov <- min(cs$end[[i]], ca$arm_end[[j]]) -
-            max(cs$start[[i]], ca$arm_start[[j]]) + 1L
-          if (ov <= 0L) next
-          fr <- if (is_whole) 0.5 else
+            max(cs$start[[i]], ca$arm_start[[j]]) +
+            1L
+          if (ov <= 0L) {
+            next
+          }
+          fr <- if (is_whole) {
+            0.5
+          } else {
             ov / (ca$arm_end[[j]] - ca$arm_start[[j]] + 1L)
+          }
           total <- total + cs$state[[i]] * fr
           covered <- c(covered, loc)
         }
       }
-      if (length(covered) == 0L) next
+      if (length(covered) == 0L) {
+        next
+      }
       win <- win + length(covered)
       flg <- as.integer(round(total - ploidy[[1L]]))
-      if (flg != 0L) cnt <- cnt + 1L
+      if (flg != 0L) {
+        cnt <- cnt + 1L
+      }
       det_sample <- c(det_sample, s)
       det_chrom <- c(det_chrom, chrom)
       det_covered <- c(det_covered, length(covered))
@@ -159,8 +209,12 @@ hrd_aneuploidy <- function(segments, arms, ploidy, rm_black_arms = FALSE) {
   }
 
   detail <- data.frame(
-    sample = det_sample, chrom = det_chrom, arms_covered = det_covered,
-    fraction = det_fraction, flag = det_flag, stringsAsFactors = FALSE
+    sample = det_sample,
+    chrom = det_chrom,
+    arms_covered = det_covered,
+    fraction = det_fraction,
+    flag = det_flag,
+    stringsAsFactors = FALSE
   )
   list(count = unname(count), windows = unname(windows), detail = detail)
 }

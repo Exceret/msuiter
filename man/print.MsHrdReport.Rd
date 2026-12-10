@@ -7,14 +7,14 @@
 \method{print}{MsHrdReport}(x, ...)
 }
 \arguments{
-\item{x}{An `MsHrdReport` as returned by [ms_hrd_report()].}
+\item{x}{An \code{MsHrdReport} as returned by \code{\link[=ms_hrd_report]{ms_hrd_report()}}.}
 
 \item{...}{Further arguments (unused; compatibility with the generic).}
 }
 \value{
-`x`, invisibly.
+\code{x}, invisibly.
 }
 \description{
-Compact print of an `MsHrdReport`: the genome/caller/assay provenance line,
+Compact print of an \code{MsHrdReport}: the genome/caller/assay provenance line,
 the sample count and the per-sample score table.
 }

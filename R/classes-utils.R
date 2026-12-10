@@ -19,15 +19,31 @@
 # literal `context` string (rlang reserves `c` for child conditions) and
 # the integer i/j offender coordinates that the `msuiter_error_rust`
 # protocol mirrors. It never replaces the mandatory i/j/c bullets.
-msuiter_abort <- function(topic, message, i, j, c, call = rlang::caller_call(),
-                          data = NULL) {
+msuiter_abort <- function(
+  topic,
+  message,
+  i,
+  j,
+  c,
+  call = rlang::caller_call(),
+  data = NULL
+) {
   stopifnot(
-    is.character(topic), length(topic) == 1L, nzchar(topic),
-    is.character(message), length(message) == 1L, nzchar(message)
+    is.character(topic),
+    length(topic) == 1L,
+    nzchar(topic),
+    is.character(message),
+    length(message) == 1L,
+    nzchar(message)
   )
   parts <- list(topic = topic, i = i, j = j, c = c)
   for (nm in c("i", "j", "c")) {
-    if (!is.character(parts[[nm]]) || length(parts[[nm]]) != 1L || is.na(parts[[nm]]) || !nzchar(parts[[nm]])) {
+    if (
+      !is.character(parts[[nm]]) ||
+        length(parts[[nm]]) != 1L ||
+        is.na(parts[[nm]]) ||
+        !nzchar(parts[[nm]])
+    ) {
       # Programmer error, never a user-facing path; still respects the
       # no-bare-stop() discipline.
       rlang::abort(
@@ -37,8 +53,12 @@ msuiter_abort <- function(topic, message, i, j, c, call = rlang::caller_call(),
     }
   }
   if (!is.null(data)) {
-    if (!is.list(data) || length(data) == 0L || !is.character(names(data)) ||
-        !all(nzchar(names(data)))) {
+    if (
+      !is.list(data) ||
+        length(data) == 0L ||
+        !is.character(names(data)) ||
+        !all(nzchar(names(data)))
+    ) {
       rlang::abort(
         "msuiter_abort: 'data' must be NULL or a non-empty named list",
         class = "msuiter_error_internal"
@@ -86,7 +106,12 @@ msuiter_hash_labels <- function(labels) {
       "input",
       "channel labels to hash must be a character vector without NA",
       i = "the label digest is only defined for plain label vectors",
-      j = paste0("received: ", class(labels)[1L], " with anyNA = ", anyNA(labels)),
+      j = paste0(
+        "received: ",
+        class(labels)[1L],
+        " with anyNA = ",
+        anyNA(labels)
+      ),
       c = "pass the canonical channel labels (character, NA free)"
     )
   }
@@ -138,7 +163,10 @@ msuiter_refdb_summary <- function(refdb) {
       c = "build the reference database with ms_refdb() first"
     )
   }
-  signature_labels <- unique(unlist(lapply(refdb@matrices, colnames), use.names = FALSE))
+  signature_labels <- unique(unlist(
+    lapply(refdb@matrices, colnames),
+    use.names = FALSE
+  ))
   list(
     version = refdb@metadata$version,
     class = refdb@metadata$class,
@@ -149,3 +177,17 @@ msuiter_refdb_summary <- function(refdb) {
   )
 }
 
+# Sequential left-to-right float64 accumulation, matching Python's builtin
+# sum() over a numpy array (and the Rust kernels' f64 reduction): R's
+# sum()/mean() may accumulate in extended precision, which would change
+# low-order bits. Lives in the `classes` section -- the single-source-of-truth
+# section every other section may call without a whitelist entry
+# (ARCHITECTURE 3.1) -- because two callers in different sections (io and
+# stratify) share it; defining it in either would create a cross-section edge.
+msuiter_seq_sum <- function(y) {
+  acc <- 0L
+  for (v in y) {
+    acc <- acc + v
+  }
+  acc
+}
