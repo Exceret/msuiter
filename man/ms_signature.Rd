@@ -22,7 +22,7 @@ channel labels, colnames = signature labels.}
 identical to \code{colnames(signatures)} and colnames = sample labels.}
 
 \item{catalog_summary}{snapshot summary as built by
-\code{\link[=msuiter_catalog_summary]{msuiter_catalog_summary()}}: list with fields \code{n_channels}, \code{n_samples},
+\code{msuiter_catalog_summary()}: list with fields \code{n_channels}, \code{n_samples},
 \code{channel_name}, \code{channel_hash}, \code{build}.}
 
 \item{engine}{single non-empty string naming the engine used.}
@@ -39,7 +39,7 @@ An \link{MsSignature} object.
 }
 \description{
 Builds and validates an \link{MsSignature}. Derive \code{catalog_summary} with
-\code{\link[=msuiter_catalog_summary]{msuiter_catalog_summary()}} from the \link{MsCatalog} the signatures were
+\code{msuiter_catalog_summary()} from the \link{MsCatalog} the signatures were
 extracted from.
 }
 \examples{

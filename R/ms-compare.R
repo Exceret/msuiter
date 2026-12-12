@@ -541,7 +541,7 @@
 #'   null_n = 200, null_n_draws = 500, seed = 1L)
 #' round(cmp@metrics$cosine, 3)
 #'
-#' @seealso [MsComparison], [ms_match_solutions_rust] for the raw sweep.
+#' @seealso [MsComparison], \code{ms_match_solutions_rust()} for the raw sweep.
 #' @export
 ms_compare <- S7::new_generic(
   "ms_compare",

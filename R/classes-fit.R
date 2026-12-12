@@ -14,7 +14,7 @@
 #' @param exposures numeric matrix (signatures x samples) with full labels.
 #' @param engine single non-empty string naming the fitting engine.
 #' @param reference_summary snapshot summary as built by
-#'   [msuiter_refdb_summary()]: list with fields `version`, `class`, `build`,
+#'   \code{msuiter_refdb_summary()}: list with fields `version`, `class`, `build`,
 #'   `schema_version`, `sha256`, `n_signatures`.
 #' @param support data.frame of support statistics (default empty).
 #' @param tests data.frame of test statistics (default empty).

@@ -21,11 +21,11 @@ in msuiter is by label, never by position.
 }
 \details{
 Required columns of \code{table}: \code{chrom}, \code{start}, \code{end}, \code{ref}, \code{alt}.
-Optional columns: \code{vaf} (numeric in \link{0, 1}) and \code{filter} (character,
+Optional columns: \code{vaf} (numeric in \eqn{[0, 1]}) and \code{filter} (character,
 FILTER confidence passthrough). Coordinates are 1-based and closed
 (\code{start >= 1}, \code{end >= start}); alleles are uppercase \code{A/C/G/T/N}.
 
 Required \code{provenance} fields: \code{caller} (non-empty character) and
 \code{matched_normal} (single character, \code{"none"} for tumor-only calls).
-Optional field: \code{vaf_floor} (numeric in \link{0, 1}).
+Optional field: \code{vaf_floor} (numeric in \eqn{[0, 1]}).
 }

@@ -15,13 +15,13 @@
 #'
 #' @details
 #' Required columns of `table`: `chrom`, `start`, `end`, `ref`, `alt`.
-#' Optional columns: `vaf` (numeric in [0, 1]) and `filter` (character,
+#' Optional columns: `vaf` (numeric in \eqn{[0, 1]}) and `filter` (character,
 #' FILTER confidence passthrough). Coordinates are 1-based and closed
 #' (`start >= 1`, `end >= start`); alleles are uppercase `A/C/G/T/N`.
 #'
 #' Required `provenance` fields: `caller` (non-empty character) and
 #' `matched_normal` (single character, `"none"` for tumor-only calls).
-#' Optional field: `vaf_floor` (numeric in [0, 1]).
+#' Optional field: `vaf_floor` (numeric in \eqn{[0, 1]}).
 #'
 #' @param table data.frame with the canonical variant columns.
 #' @param genome single non-empty string naming the genome build.

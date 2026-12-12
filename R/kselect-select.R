@@ -325,8 +325,8 @@
 #'   (multi-initialization only, no bootstrap).
 #' @param max_iter single positive whole number: KL-NMF iterations per
 #'   ensemble fit and ECM rounds per CV unit.
-#' @param seed single whole number in [0, 2^31 - 1] seeding every stream.
-#' @param k_folds single whole number in [2, nrow(counts)]: SUITOR folds.
+#' @param seed single whole number in \eqn{[0, 2^31 - 1]} seeding every stream.
+#' @param k_folds single whole number in \code{[2, nrow(counts)]}: SUITOR folds.
 #' @param n_seeds single positive whole number: SUITOR seeds per (rank,
 #'   fold) -- the documented v0.2 budget divergence from the upstream 30.
 #' @param cv single logical: run layer 1? `cv = FALSE` fills the CV

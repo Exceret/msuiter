@@ -68,7 +68,7 @@ A list of class \code{ms_calibration_sanity} with elements:
 \code{within} -- \code{deviation} is |S(N) - synthetic(N)| (NA without a
 synthetic curve) and \code{within} the per-level acceptance: the
 +/-\code{tolerance} band around the synthetic value OR the floor band
-\link{0.90, 1.00}, whichever wider, floor alone without a synthetic curve);
+\eqn{[0.90, 1.00]}, whichever wider, floor alone without a synthetic curve);
 \code{synthetic_used}; \code{n_inversions}, \code{inverted_at},
 \code{systematic_inversion}; \code{tolerance}; \code{floor_band}; \code{share_floor};
 \code{dilution_sizes}; \code{n_dilutions}; \code{n_boot}; \code{bca}; \code{seed}; \code{nb_size};
@@ -105,7 +105,7 @@ pools over kept entries x dilution replicates.
 
 \strong{Acceptance.} \code{pass = all(within) && !systematic_inversion}, where
 \code{within} is per level: |S(N) - synthetic(N)| <= \code{tolerance}, OR S(N)
-inside the wider floor band \link{0.90, 1.00} (the memo's "the wider one" union);
+inside the wider floor band \eqn{[0.90, 1.00]} (the memo's "the wider one" union);
 without a synthetic curve, the floor band alone. A level-to-level drop
 steeper than \code{tolerance} is an inversion; the inversion is systematic
 when a strict majority of steps invert.

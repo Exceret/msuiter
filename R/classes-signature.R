@@ -20,7 +20,7 @@
 #' @param exposures numeric matrix (signatures x samples) with rownames
 #'   identical to `colnames(signatures)` and colnames = sample labels.
 #' @param catalog_summary snapshot summary as built by
-#'   [msuiter_catalog_summary()]: list with fields `n_channels`, `n_samples`,
+#'   \code{msuiter_catalog_summary()}: list with fields `n_channels`, `n_samples`,
 #'   `channel_name`, `channel_hash`, `build`.
 #' @param engine single non-empty string naming the engine used.
 #' @param seed single finite number: the seed behind the result.
@@ -300,7 +300,7 @@ msuiter_check_catalog_summary <- function(summary1, self, sigs, exp1) {
 #' Construct an MsSignature object
 #'
 #' Builds and validates an [MsSignature]. Derive `catalog_summary` with
-#' [msuiter_catalog_summary()] from the [MsCatalog] the signatures were
+#' \code{msuiter_catalog_summary()} from the [MsCatalog] the signatures were
 #' extracted from.
 #'
 #' @inheritParams MsSignature

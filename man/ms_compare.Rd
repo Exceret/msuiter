@@ -90,5 +90,5 @@ round(cmp@metrics$cosine, 3)
 
 }
 \seealso{
-\link{MsComparison}, \link{ms_match_solutions_rust} for the raw sweep.
+\link{MsComparison}, \code{ms_match_solutions_rust()} for the raw sweep.
 }

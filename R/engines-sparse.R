@@ -143,7 +143,7 @@ msuiter_validate_sparse <- function(self) {
 
 #' ms_sparse(): penalized sparse NMF engine factory
 #'
-#' Build an [MsSparse] spec for [ms_extract(method =)].
+#' Build an [MsSparse] spec for [ms_extract()] with method `"sparse"`.
 #'
 #' @param variant `"l1"` (KL + L1 penalties on both factors; default) or
 #'   `"volume"` (KL + log-det volume regularizer on W).

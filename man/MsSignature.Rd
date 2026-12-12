@@ -31,7 +31,7 @@ when non-empty (default empty).}
 \item{seed}{single finite number: the seed behind the result.}
 
 \item{catalog_summary}{snapshot summary as built by
-\code{\link[=msuiter_catalog_summary]{msuiter_catalog_summary()}}: list with fields \code{n_channels}, \code{n_samples},
+\code{msuiter_catalog_summary()}: list with fields \code{n_channels}, \code{n_samples},
 \code{channel_name}, \code{channel_hash}, \code{build}.}
 }
 \description{
