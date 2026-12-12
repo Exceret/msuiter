@@ -66,6 +66,12 @@ A new development cycle since v0.1.0.
 The first release: the minimal usable core of the Rust compute kernel + the R/S7 interface (the ROADMAP v0.1 gate = M0 + M1s; the M1c/M2/M3a/M4 calibration and similarity layers were pulled forward into this tree and ship with the release). The sections below are the development-period batch records (promoted from the 0.0.0.9000 development line).
 
 
+## M1c · the ID83 channels + hypermutator stratification
+
+* **the ID83 (indel) channel space (U-M1c-01)**: the 83 indel channels replicate the SigProfiler `cosmic_v3.2_ID_GRCh37` semantics bit-for-bit, anchored on the upstream reference (the classification function of the master `edccbea` tree ≡ the v1.3.6 `4923d61` release; ID83 = the first 83 rows of the `Func:1054–1145` classification, the MMG `iloc[:83]` at `3738`). The `Ins:M` channels (83–93) and the complex/non-matching rows (94/95) are deliberately **not** written into the ID83 matrix (the upstream layout is replicated exactly). Graded by the 38 golden records + the audit's two P0 fixes + the independent oracle cross-check (the design memo paper/devlog-2026-09-30-ID83-design-memo.qmd records the cross-cutting SBS-bias-index bug the audit caught and the SPMG-inherent DBS-in-SBS96 double count). No de-novo-indel fitting face ships at v0.1.
+* **`ms_stratify_hypermutants()` (U-M1c-02, R/stratify.R)**: the hypermutator classifier anchored on SigProfilerExtractor master `cc6bf5ef` (tag v1.5.0) -- the cutoff is `trunc(mean + 2*sd)` of the majority-cluster-pruned per-sample totals (the upstream GaussianMixture `n_components = 2`), floored at 100× the channel count, and a sample is flagged when its total exceeds the cutoff. The R face is a pure-R bit-exact twin of the upstream PCG64 protocol (no FFI transitional state; the same seed ⇒ the same verdict). A **declared divergence**: msuiter excludes the flagged samples from de-novo extraction rather than upstream's recalibrate-the-cutoff-and-keep-everyone -- the source read overturned the popular narrative, the audit PASSed, and the divergence is the recorded one (the devlog paper/devlog-2026-09-30-M1c-02-03-04.qmd).
+
+
 ## M0 Engineering foundations
 
 * The rextendr scaffolding + the `src/rust/` Cargo workspace (the root-package + members shape): the frozen dependency budget -- `extendr-api` (default-features = false, the ndarray feature only), `ndarray`, `rayon`, `memmap2`, `twobit 0.2.2` (ADR 0001); **no rand** -- the randomness is the self-developed PCG64 + SplitMix64.

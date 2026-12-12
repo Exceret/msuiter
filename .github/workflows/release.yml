@@ -163,11 +163,35 @@ jobs:
           path: dist
           merge-multiple: true
 
-      # Release notes: take the top section of NEWS.md (this version's section),
-      # with a title line prepended.
+      # Release notes: take the NEWS.md section whose heading names THIS
+      # release version ("# msuiter <version>", e.g. "# msuiter 0.1.0" or
+      # "# msuiter 0.1.0 (2026-10-05)"). Taking merely the top "# msuiter"
+      # section is wrong: after the post-tag trunk bump the file leads with the
+      # newer development heading ("# msuiter 0.1.0.9000 (development
+      # version)"), which is exactly how the v0.1.0 Release body was
+      # mis-generated. Fails loudly if no heading matches the tag version.
       - name: Extract release notes from NEWS.md
+        env:
+          VERSION: ${{ github.ref_name }}
         run: |
-          awk '/^# msuiter/{n++} n==1{print} n==2{exit}' NEWS.md > release-notes.md
+          set -euo pipefail
+          ver="${VERSION#v}"
+          awk -v ver="${ver}" '
+            /^# msuiter/ {
+              if (found) exit
+              rest = substr($0, 11)
+              if (match(rest, /^[0-9.]+/)) {
+                tok = substr(rest, 1, RLENGTH)
+                if (tok == ver) { found = 1; print }
+              }
+              next
+            }
+            found { print }
+          ' NEWS.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "::error::NEWS.md has no \"# msuiter ${ver}\" section"
+            exit 1
+          fi
           head -5 release-notes.md
 
       - name: Create GitHub Release
