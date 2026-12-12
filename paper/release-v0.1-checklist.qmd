@@ -17,7 +17,7 @@ title: "v0.1 release-engineering preparation checklist (the non-blocking prepara
 |---|---|---|
 | M0 the engineering foundations | ✅ 10/10 | check 0 error / 0 warning / 1 NOTE; the S7 validations, the RNG golden and the vendor numbers into the ADRs all pass (`vignettes/articles/2026-09-28-M0-*.md`) |
 | M1s the engine and the catalog | ⏸ **13/14** | the sole open item: **the catalog/NMF speed caliber**. Measured (`paper/devlog-2026-09-30-M1s-13-bench.qmd`): the SBS96 10⁶ catalog 2.6× SPMG (3.73s, <5s ✓), the NMF KL 2.3× R NMF brunet (a C core), the NNLS 1.8× scipy -- inconsistent with the 50×/100×/10× hardwired in the ROADMAP. The PI re-review's root cause: the multipliers were written against an unmeasured baseline (brunet is a C kernel; SPMG on clean input is numpy-vectorised); against the real genome + the full-pipeline caliber 50× may hold (the dense arm SPMG 46s). **Re-calibrating the budget caliber touches ROADMAP wording, awaiting the author's adjudication**; after the ruling the gate = (an optional parallel-tally optimisation) + the sigminer/MP toy cross-validation close-out. The correctness anchors pass: the 10⁶ mutations agree cell by cell with SPMG; all fixtures green. |
-| M1c the catalog completeness + ID83 | ✅ **4/4 (delivered early)** | the former v0.2 scope delivered early (the ID83 golden + the GMM stratifier). **Whether to fold it into v0.1 = an author decision item**: folding it in requires NEWS.md / README / the Release notes to gain the ID83 and `ms_stratify_hypermutants` entries, and its uncommitted work unit (see §8 P3-1) must first land |
+| M1c the catalog completeness + ID83 | ✅ **4/4 (delivered early)** | the former v0.2 scope delivered early (the ID83 golden + the GMM stratifier). **Whether to fold it into v0.1 = an author decision item**: folding it in requires NEWS.md / README / the Release notes to gain the ID83 and `ms_stratify_hypermutants` entries, and its uncommitted work unit (see §8 P3-1) must first land **[2026-12-13: RESOLVED — folded in. README.md already carried both the ID83 (83 channels, SPMG-parity semantics) and the hypermutant-stratification lines; NEWS.md's v0.1.0 section gained the dedicated M1c subsection (the ID83 channel space per U-M1c-01 + ms_stratify_hypermutants per U-M1c-02) in this change; the uncommitted work unit (P3-1) was confirmed already landed (all files tracked, ms_stratify_hypermutants exported). One residual out-of-repo defect: the deployed v0.1.0 GitHub Release body was mis-generated from the wrong NEWS section by release.yml's notes-extraction awk (structural, see the PR note); republishing that release is an outward-facing step surfaced to the author, not done here.]** |
 
 ## 2. The version decision
 
@@ -61,12 +61,12 @@ The mechanism: r-universe builds from the GitHub repository automatically -- aft
 - The README finish before the tag: the installation section (the source-install path = `remotes::install_github("...")` with the rustc≥1.71 hint + the r-universe path), the badges, and the examples synchronized with the NEWS.
 - The NEWS finish before the tag: the release date, the (if folded-in) M1c entries; a known-issues section optional.
 - The CI/`release.yml`: before enabling, move the draft into `.github/workflows/release.yml` and verify the actions versions and the dependabot coverage.
-- The G-gate reminder: G1 (the co-maintainer) hangs before M1s in the ROADMAP -- before the v0.1 release is the last costless enrollment window (an author decision item).
+- The G-gate reminder: G1 (the co-maintainer) hangs before M1s in the ROADMAP -- before the v0.1 release is the last costless enrollment window (an author decision item). **[2026-12-13: sections 6 closing items executed -- the v0.1.0 tag exists on main, the README install section and the NEWS M1c entries are live, and release.yml is live with SHA-pinned actions; only the G-gate remains an open author item.]**
 
 ## 7. The author decision items summed (every adjudication blocking the release)
 
 1. **The M1s speed-caliber re-calibration** (the sole 13/14 gap; the ruling written back into the ROADMAP + the ADR/bench memo);
-2. **whether M1c folds into v0.1** (affecting the NEWS/README/Release notes and the tag content);
+2. **whether M1c folds into v0.1** (affecting the NEWS/README/Release notes and the tag content); **[2026-12-13: adjudicated — folded in. NEWS.md's v0.1.0 section now carries the M1c subsection (ID83 + `ms_stratify_hypermutants`); README already carried both. The deployed v0.1.0 GH Release body was nonetheless mis-generated (release.yml took the top `# msuiter` section = the post-tag dev block) — see §1 M1c and §8 P3-4.]**
 3. the vendor baseline update (P1-2, a mechanical action, done along the way after the caliber ruling).
 
 ## 8. The outstanding known items (the P-level list)
@@ -74,14 +74,15 @@ The mechanism: r-universe builds from the GitHub repository automatically -- aft
 | The level | The item | The owner |
 |---|---|---|
 | **P1-1** | **the M1s speed caliber awaiting adjudication** -- the v0.1 release gate itself (§1, §7.1) | the author |
-| **P1-2** | **`tools/vendor.sh --check` red: the ADR 0002 baseline expired**. Measured uncompressed 17,238,305 B vs the baseline 12,526,058 (+37.6%); the tar.xz 1,863,340 vs 1,407,588; the Cargo.lock now 33 entries (the baseline 24 crates). The baseline's last increment row stops at 2026-09-28 U-M0-09 (rayon); the Cargo.lock's later evolution (the lock's last landing point the U-M1s-09 commit) did not gain the increment rows per the ADR 0002 "increment record" discipline. Not introduced by this batch (the lock agrees with HEAD). **Must before the release**: re-run the vendor three calibers → append the ADR 0002 increment rows → update the vendor.sh constants → `--check` turns green; or trigger the dependency-re-shrinking decision (ARCH §11) | the release batch |
+| **P1-2** | **`tools/vendor.sh --check` red: the ADR 0002 baseline expired**. Measured uncompressed 17,238,305 B vs the baseline 12,526,058 (+37.6%); the tar.xz 1,863,340 vs 1,407,588; the Cargo.lock now 33 entries (the baseline 24 crates). The baseline's last increment row stops at 2026-09-28 U-M0-09 (rayon); the Cargo.lock's later evolution (the lock's last landing point the U-M1s-09 commit) did not gain the increment rows per the ADR 0002 "increment record" discipline. Not introduced by this batch (the lock agrees with HEAD). **Must before the release**: re-run the vendor three calibers → append the ADR 0002 increment rows → update the vendor.sh constants → `--check` turns green; or trigger the dependency-re-shrinking decision (ARCH §11). **[2026-12-12: RESOLVED.** the three calibers were re-measured under the declared MSRV 1.71 and the ADR 0002 increment rows appended; `tools/vendor.sh` now bakes `BASELINE_UNCOMPRESSED=18610848`, `BASELINE_TAR=20142080`, `BASELINE_XZ=1871956` (39 vendored crates, the `sha2` 0.10.9 tree — ADR 0002 §2 the 2026-12-02 row), and `RUSTUP_TOOLCHAIN=1.71.0 sh tools/vendor.sh --check` reports no drift; the CI `guard-prep` arm is green.**]** | the release batch |
 | P2-1 | the LICENSE NOTE (the `Apache License (>= 2.0) + file LICENSE` restrictions NOTE under `--as-cran`) -- classified as a CRAN-submission-time handling item; v0.1 going via r-universe/GH Release is unaffected | M8 (`paper/devlog-2026-09-29-M0-07-08.qmd`) |
 | P2-2 | checkbashisms: an environmental WARNING from the --as-cran depending on a runner's optional tool; the `check-r-package` error_on=error ruling sidesteps it | the M8 rhub/win-builder pre-submission (the same devlog) |
 | P2-3 | the `CODECOV_TOKEN` secret unset, the coverage upload silently skipped; the Rust coverage unwired; the R≥85% gate deferred | a one-time action on the repository settings page (the same devlog) |
 | P2-4 | the check-context skip guards: the repository drift-guard tests skip in the `R CMD check` context (sysdata/source-tree access); the CI guards job's repo-mode testthat carries them (wired, the `ci.yml` guards) | status quo kept, the U-M0-07 handover list solidified (`paper/devlog-2026-09-28-M0-05.qmd`) |
-| P3-1 | the parallel GMM-stratify work unit uncommitted (R/stratify.R, src/rust/src/stratify.rs etc.) -- a build from the tree carries the working state; **must land before the tag** | the parallel unit + the release batch |
+| P3-1 | the parallel GMM-stratify work unit uncommitted (R/stratify.R, src/rust/src/stratify.rs etc.) -- a build from the tree carries the working state; **must land before the tag**. **[2026-12-12: RESOLVED.** `R/stratify.R` and `src/rust/src/stratify.rs` are both tracked (`git ls-files` confirms), the SC-5 / M1c hypermutator-stratify work landed (CS-5 in the witness campaign, NEWS.md; `ms_stratify_hypermutants` exported, NAMESPACE), and the working tree is clean — no uncommitted working state remains.**]** | the parallel unit + the release batch |
 | P3-2 | the install-time Rust toolchain unpinned: `tools/msrv.R` only gates MSRV≥1.71; the local drill actually resolved to rustc 1.92.0 (≠ the shell default 1.97.1) with no `rust-toolchain.toml`. Affects the binary reproducibility / the r-universe build consistency; optionally pin it or accept the MSRV-gate semantics | later (may enter M8) |
 | P3-3 | the SBS192/384 bench on the real genome + transcript annotation (the PR #256 semantics fork) and the parallel-tally optimisation | the M1c/M7 lists (`paper/devlog-2026-09-30-ID83-design-memo.qmd`) |
+| P3-4 | **the v0.1.0 GitHub Release body was mis-generated**: `release.yml`'s notes-extraction `awk '/^# msuiter/{n++} n==1{print} n==2{exit}'` always takes the TOP `# msuiter` section, and the tag's own NEWS.md led with the post-tag development heading (`# msuiter 0.1.0.9000（开发版）`), so the deployed body is the two-line dev note, not the v0.1.0 section. Structural, not a one-off. **[2026-12-13: workflow FIXED** — the awk now selects the section whose heading version token equals the tag version (`${GITHUB_REF_NAME#v}`) and fails loudly if none matches; verified locally that it yields the `# msuiter 0.1.0 (2026-10-05)` section. The already-published v0.1.0 Release body itself is still wrong; editing a published Release is an outward-facing action left to the author.**]** | the release batch + the author |
 
 <!-- ====================================================================== -->
 <!-- The Chinese original, byte-preserved (incl. the dated [2026-10-13:] errata notes). -->
@@ -104,7 +105,7 @@ The mechanism: r-universe builds from the GitHub repository automatically -- aft
 |---|---|---|
 | M0 工程地基 | ✅ 10/10 | check 0 error / 0 warning / 1 NOTE；S7 校验、RNG golden、vendor 数字入 ADR 均过（`vignettes/articles/2026-09-28-M0-*.md`） |
 | M1s 引擎与目录 | ⏸ **13/14** | 唯一待决：**目录/NMF 速度口径**。实测（`paper/devlog-2026-09-30-M1s-13-bench.qmd`）：SBS96 10⁶ 目录 2.6× SPMG（3.73s，<5s ✓）、NMF KL 2.3× R NMF brunet（C 核）、NNLS 1.8× scipy——与 ROADMAP 写死的 50×/100×/10× 不符。PI 复核根因：倍数写于未实测基线（brunet 是 C 内核、SPMG 干净输入是 numpy 向量化）；对真实基因组 + 全管线口径 50× 或成立（dense 臂 SPMG 46s）。**预算口径重校准触及 ROADMAP 措辞，待作者裁决**；裁决后门 = （可选并行 tally 优化）+ sigminer/MP 玩具交叉验证收口。正确性锚已过：10⁶ 变异 SPMG 逐格一致；夹具全绿。[2026-10-13: closed -- PI 方案A ruling 2026-10-05; vignettes/articles/roadmap.qmd:51 now records "M1s 14/14 ✅ 关闭"（50×/100×/10× rhetoric moved to the naive-implementation baseline）] |
-| M1c 目录完备 + ID83 | ✅ **4/4（提前完成）** | 原 v0.2 范围提前交付（ID83 golden + GMM 分层器）。**是否并入 v0.1 = 作者决策项**：并入则 NEWS.md / README / Release notes 需补 ID83 与 `ms_stratify_hypermutants` 条目，且其未提交工作单元（见 §8 P3-1）须先落定 |
+| M1c 目录完备 + ID83 | ✅ **4/4（提前完成）** | 原 v0.2 范围提前交付（ID83 golden + GMM 分层器）。**是否并入 v0.1 = 作者决策项**：并入则 NEWS.md / README / Release notes 需补 ID83 与 `ms_stratify_hypermutants` 条目，且其未提交工作单元（见 §8 P3-1）须先落定 [2026-12-13: 已解决。README.md 早已含 ID83（83 通道，SPMG 语义对齐）与超突变分层两行；本次变更在 NEWS.md 的 v0.1.0 段落新增专门 M1c 子节（U-M1c-01 的 ID83 通道空间 + U-M1c-02 的 ms_stratify_hypermutants）；未提交工作单元（P3-1）经核实已落定（文件全部纳管，ms_stratify_hypermutants 已导出）。一项仓库外遗留缺陷：已发布 v0.1.0 GitHub Release 的正文由 release.yml 的 notes 抽取 awk 从错误的 NEWS 段生成（结构性，详见 PR 说明）；重新发布该 Release 属对外动作，交作者决策，此处不做] |
 
 ## 2. 版本决策
 
@@ -148,12 +149,12 @@ The mechanism: r-universe builds from the GitHub repository automatically -- aft
 - tag 前 README 收尾：安装节（源码安装路径 = `remotes::install_github("...")` 需 rustc≥1.71 提示 + r-universe 路径）、badges、示例与 NEWS 同步。
 - tag 前 NEWS 收尾：发布日期、（若并入）M1c 条目、known-issues 节可选。
 - CI/`release.yml`：启用前把草稿移入 `.github/workflows/release.yml` 并核对 actions 版本与 dependabot 覆盖。
-- G 门提示：G1（co-maintainer）在 ROADMAP 中挂 M1s 前——v0.1 发布前是最后无成本挂名窗口（作者决策项）。
+- G 门提示：G1（co-maintainer）在 ROADMAP 中挂 M1s 前——v0.1 发布前是最后无成本挂名窗口（作者决策项）。[2026-12-13: §6 收尾项已执行——v0.1.0 tag 已在 main 存在，README 安装节与 NEWS 的 M1c 条目已生效，release.yml 已上线且 actions 按 SHA 钉版；仅余 G 门为未决作者项。]
 
 ## 7. 作者决策项汇总（阻塞发布的全部裁决）
 
 1. **M1s 速度口径重校准**（唯一 13/14 缺口；裁决写回 ROADMAP + ADR/bench 备忘）；
-2. **M1c 是否并入 v0.1**（影响 NEWS/README/Release notes 与 tag 内容）；
+2. **M1c 是否并入 v0.1**（影响 NEWS/README/Release notes 与 tag 内容）；[2026-12-13: 已裁决——并入。NEWS.md 的 v0.1.0 段落已含 M1c 子节（ID83 + `ms_stratify_hypermutants`）；README 早已含两者。但已发布 v0.1.0 GH Release 正文仍被错误生成（release.yml 取了最上 `# msuiter` 段 = tag 后的开发段），见 §1 M1c 与 §8 P3-4]
 3. vendor 基线更新（P1-2，机械动作，裁决口径后顺手做）。
 
 ## 8. 遗留已知项（P 级清单）
@@ -161,11 +162,12 @@ The mechanism: r-universe builds from the GitHub repository automatically -- aft
 | 级别 | 项 | 归口 |
 |---|---|---|
 | **P1-1** | **M1s 速度口径待裁决**——v0.1 发布门本体（§1、§7.1） | 作者 |
-| **P1-2** | **`tools/vendor.sh --check` 红：ADR 0002 基线过期**。实测未压缩 17,238,305 B vs 基线 12,526,058（+37.6%）；tar.xz 1,863,340 vs 1,407,588；Cargo.lock 现 33 项（基线 24 crates）。基线最后增量行停留在 2026-09-28 U-M0-09（rayon），其后 Cargo.lock 演进（lock 最后落点 U-M1s-09 提交）未按 ADR 0002「增量记录」纪律补行。非本批引入（lock 与 HEAD 一致）。**发布前必须**：重跑 vendor 三口径 → ADR 0002 追加增量行 → vendor.sh 常量更新 → `--check` 转绿；或触发依赖再收缩决策（ARCH §11） | 发布批 |
+| **P1-2** | **`tools/vendor.sh --check` 红：ADR 0002 基线过期**。实测未压缩 17,238,305 B vs 基线 12,526,058（+37.6%）；tar.xz 1,863,340 vs 1,407,588；Cargo.lock 现 33 项（基线 24 crates）。基线最后增量行停留在 2026-09-28 U-M0-09（rayon），其后 Cargo.lock 演进（lock 最后落点 U-M1s-09 提交）未按 ADR 0002「增量记录」纪律补行。非本批引入（lock 与 HEAD 一致）。**发布前必须**：重跑 vendor 三口径 → ADR 0002 追加增量行 → vendor.sh 常量更新 → `--check` 转绿；或触发依赖再收缩决策（ARCH §11）。[2026-12-12: 已解决。三口径已在 MSRV 1.71 下重测并补齐 ADR 0002 增量行；`tools/vendor.sh` 常量更新为 18610848 / 20142080 / 1871956（39 个 crates，sha2 0.10.9 树，ADR 0002 §2 的 2026-12-02 行），`RUSTUP_TOOLCHAIN=1.71.0 sh tools/vendor.sh --check` 无漂移，CI `guard-prep` 转绿] | 发布批 |
 | P2-1 | LICENSE NOTE（`Apache License (>= 2.0) + file LICENSE` 在 `--as-cran` 下的 restrictions NOTE）——已定性为 CRAN 提交期处理项，v0.1 走 r-universe/GH Release 不受影响 | M8（`paper/devlog-2026-09-29-M0-07-08.qmd`） |
 | P2-2 | checkbashisms：--as-cran 依赖 runner 可选工具的环境性 WARNING，`check-r-package` error_on=error 已裁决规避 | M8 rhub/win-builder 预提交（同上 devlog） |
 | P2-3 | `CODECOV_TOKEN` secret 未设，coverage 上传静默跳过；Rust 覆盖率未接线；R≥85% 门后置 | 仓库设置页一次性动作（同上 devlog） |
 | P2-4 | check 语境 skip 守卫：仓库漂移守卫测试在 `R CMD check` 语境 skip（sysdata/源树访问），CI guards 作业的仓库模式 testthat 承接（已接线，`ci.yml` guards） | 维持现状，U-M0-07 交接清单已固化（`paper/devlog-2026-09-28-M0-05.qmd`） |
-| P3-1 | 并行 GMM stratify 工作单元未提交（R/stratify.R、src/rust/src/stratify.rs 等）——树上 build 会携带工作区状态；**tag 前必须先落定** | 并行单元 + 发布批 |
+| P3-1 | 并行 GMM stratify 工作单元未提交（R/stratify.R、src/rust/src/stratify.rs 等）——树上 build 会携带工作区状态；**tag 前必须先落定**。[2026-12-12: 已解决。`R/stratify.R` 与 `src/rust/src/stratify.rs` 均已纳入版本控制（`git ls-files` 确认），CS-5 / M1c 超突变分层工作已落定（NEWS.md 见证战役 CS-5；`ms_stratify_hypermutants` 已导出，NAMESPACE 第 71 行），工作区干净，无残留未提交状态] | 并行单元 + 发布批 |
 | P3-2 | 安装期 Rust 工具链非钉定：`tools/msrv.R` 只做 MSRV≥1.71 门，本机演练实际解析到 rustc 1.92.0（≠ shell 默认 1.97.1），无 `rust-toolchain.toml`。对二进制可复现性/r-universe 构建一致性有影响，可选钉定或接受 MSRV 门语义 | 后续（可入 M8） |
 | P3-3 | 真实基因组 + 转录注解下的 SBS192/384 bench（PR #256 语义分叉）与并行 tally 优化 | M1c/M7 清单（`paper/devlog-2026-09-30-ID83-design-memo.qmd`） |
+| P3-4 | **v0.1.0 GitHub Release 正文被错误生成**：`release.yml` 的 notes 抽取 `awk '/^# msuiter/{n++} n==1{print} n==2{exit}'` 恒取最上 `# msuiter` 段，而 tag 时刻的 NEWS.md 以 tag 后的开发标题（`# msuiter 0.1.0.9000（开发版）`）开头，故已发布正文是那两行开发说明，而非 v0.1.0 段。结构性，非一次性。[2026-12-13: 工作流已修复——awk 改为选取版本号等于 tag 版本（`${GITHUB_REF_NAME#v}`）的段，无匹配则显式报错；本地验证其产出 `# msuiter 0.1.0 (2026-10-05)` 段。已发布的 v0.1.0 Release 正文本身仍错；编辑已发布 Release 属对外动作，交作者] | 发布批 + 作者 |
