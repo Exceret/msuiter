@@ -53,12 +53,12 @@ as \code{attr(rep, "aneuploidy_detail")}.
 \description{
 \code{ms_hrd_report()} scores each sample of an allele-specific segment table
 with the two published genomic-scar scores -- the fraction of partial
-loss of heterozygosity (\link[=hrd_ploh_score]{pLOH}) and the autosome-level
-\link[=hrd_aneuploidy]{aneuploidy} count -- and combines them into the composite
-HRD call. The verbatim scoring expressions are anchored on the
-cran/SigMiner reference in \link[=hrd_ploh_score]{R/hrd-reference.R} and are
-replayed digit-for-digit against an independent oracle by the fidelity
-suite.
+loss of heterozygosity (\code{pLOH}, \code{hrd_ploh_score()}) and the autosome-level
+\code{aneuploidy} count (\code{hrd_aneuploidy()}) -- and combines them into the
+composite HRD call. The verbatim scoring expressions are anchored on the
+cran/SigMiner reference (\code{R/hrd-reference.R}: the \code{.HRD_PLOH_CUTOFF} /
+\code{.HRD_ANEU_CUTOFF} kernels) and are replayed digit-for-digit against an
+independent oracle by the fidelity suite.
 }
 \details{
 Two hard gates protect the score's provenance (design memo section 2):
@@ -87,5 +87,5 @@ rep1 <- ms_hrd_report(seg, genome = "GRCh37", caller = "ascat", assay = "wgs",
 as.data.frame(rep1)
 }
 \seealso{
-\code{\link[=hrd_ploh_score]{hrd_ploh_score()}} and \code{\link[=hrd_aneuploidy]{hrd_aneuploidy()}} for the verbatim scorers.
+\code{hrd_ploh_score()} and \code{hrd_aneuploidy()} for the verbatim scorers.
 }

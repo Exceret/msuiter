@@ -19,7 +19,7 @@ ms_ard(a0 = 10L, b0 = 5L, tol = 1e-05, max_iter = 2000L, seed = 1L)
 an \link{MsArd} spec object.
 }
 \description{
-Build an \link{MsArd} spec for \link{ms_extract(method =)}: KL likelihood with an
+Build an \link{MsArd} spec for \code{\link[=ms_extract]{ms_extract()}} with method \code{"ard"}: KL likelihood with an
 ARD prior over component precisions (SignatureAnalyzer semantics) and
 automatic rank pruning — the returned fit reports \code{k_est <= k0} active
 components.

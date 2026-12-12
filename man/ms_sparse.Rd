@@ -34,5 +34,5 @@ ms_sparse(
 an \link{MsSparse} spec object.
 }
 \description{
-Build an \link{MsSparse} spec for \link{ms_extract(method =)}.
+Build an \link{MsSparse} spec for \code{\link[=ms_extract]{ms_extract()}} with method \code{"sparse"}.
 }

@@ -20,7 +20,7 @@ MsFit(
 \item{tests}{data.frame of test statistics (default empty).}
 
 \item{reference_summary}{snapshot summary as built by
-\code{\link[=msuiter_refdb_summary]{msuiter_refdb_summary()}}: list with fields \code{version}, \code{class}, \code{build},
+\code{msuiter_refdb_summary()}: list with fields \code{version}, \code{class}, \code{build},
 \code{schema_version}, \code{sha256}, \code{n_signatures}.}
 
 \item{engine}{single non-empty string naming the fitting engine.}

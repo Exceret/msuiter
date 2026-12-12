@@ -235,12 +235,12 @@
 #'
 #' `ms_hrd_report()` scores each sample of an allele-specific segment table
 #' with the two published genomic-scar scores -- the fraction of partial
-#' loss of heterozygosity ([pLOH][hrd_ploh_score]) and the autosome-level
-#' [aneuploidy][hrd_aneuploidy] count -- and combines them into the composite
-#' HRD call. The verbatim scoring expressions are anchored on the
-#' cran/SigMiner reference in [R/hrd-reference.R][hrd_ploh_score] and are
-#' replayed digit-for-digit against an independent oracle by the fidelity
-#' suite.
+#' loss of heterozygosity (`pLOH`, `hrd_ploh_score()`) and the autosome-level
+#' aneuploidy count (`hrd_aneuploidy()`) -- and combines them into the
+#' composite HRD call. The verbatim scoring expressions are anchored on the
+#' cran/SigMiner reference (`R/hrd-reference.R`: the `.HRD_PLOH_CUTOFF` /
+#' `.HRD_ANEU_CUTOFF` kernels) and are replayed digit-for-digit against an
+#' independent oracle by the fidelity suite.
 #'
 #' Two hard gates protect the score's provenance (design memo section 2):
 #' a `wes` assay needs `experimental = TRUE` (`msuiter_error_hrd-wes-experimental`);
@@ -280,7 +280,8 @@
 #'   `hrd_score`, `evidence_tier`, `n_windows_scored`, `coverage_note` and
 #'   `ploidy_source`. A `chrom`-level aneuploidy table is carried on the object
 #'   as `attr(rep, "aneuploidy_detail")`.
-#' @seealso [hrd_ploh_score()] and [hrd_aneuploidy()] for the verbatim scorers.
+#' @seealso `hrd_ploh_score()` and `hrd_aneuploidy()` (internal, defined in
+#'   `R/hrd-reference.R`) for the verbatim scorers.
 #'
 #' @examples
 #' seg <- data.frame(

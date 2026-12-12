@@ -243,7 +243,7 @@
 #'
 #' **Acceptance.** `pass = all(within) && !systematic_inversion`, where
 #' `within` is per level: |S(N) - synthetic(N)| <= `tolerance`, OR S(N)
-#' inside the wider floor band [0.90, 1.00] (the memo's "the wider one" union);
+#' inside the wider floor band \eqn{[0.90, 1.00]} (the memo's "the wider one" union);
 #' without a synthetic curve, the floor band alone. A level-to-level drop
 #' steeper than `tolerance` is an inversion; the inversion is systematic
 #' when a strict majority of steps invert.
@@ -253,7 +253,7 @@
 #'   `within` -- `deviation` is |S(N) - synthetic(N)| (NA without a
 #'   synthetic curve) and `within` the per-level acceptance: the
 #'   +/-`tolerance` band around the synthetic value OR the floor band
-#'   [0.90, 1.00], whichever wider, floor alone without a synthetic curve);
+#'   \eqn{[0.90, 1.00]}, whichever wider, floor alone without a synthetic curve);
 #'   `synthetic_used`; `n_inversions`, `inverted_at`,
 #'   `systematic_inversion`; `tolerance`; `floor_band`; `share_floor`;
 #'   `dilution_sizes`; `n_dilutions`; `n_boot`; `bca`; `seed`; `nb_size`;
