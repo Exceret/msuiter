@@ -818,17 +818,20 @@ ms_compare <- S7::new_generic(
   # annotation (the audited R twin of the Rust kernel law).
   if (!is.null(metrics$cosine)) {
     cm <- metrics$cosine
-    # audit #74 P2: the per-pair stream seed derives as seed + i - 1L,
-    # evaluated left-associatively as (seed + i) - 1L -- so it is the
-    # INTERMEDIATE seed + i (max seed + nrow(cm)) that must stay inside the
-    # RNG's [0, 2^31 - 1] domain, not the final seed + i - 1
-    # (cf. the calibrate-real.R boot-span guard).
+    # audit #74 P2 (N2): every pair now draws its null from ONE shared
+    # stream seed. The null family depends only on m (the rgamma law inside
+    # .ms_null_emp_pvalue), NOT on the (i, j) pair, so the former per-row
+    # seed + i - 1L injected pure MC noise: two rows carrying the same cosine
+    # drew different p, which BH then ranked. The seed-domain guard below is
+    # retained as the frozen boundary contract (the same span law as the
+    # calibrate-real.R boot guard); test-ms-compare-boundary.R pins the exact
+    # off-by-one edge.
     pair_span <- nrow(cm)
     if (seed > 2147483647L - pair_span) {
       msuiter_abort(
         "input",
         "seed + (estimated pairs) must stay within [0, 2^31 - 1]",
-        i = "each pairwise null p derives its stream seed as seed + offset",
+        i = "the null stream seed plus the estimated-pair span must not overflow",
         j = sprintf("seed = %.0f, span = %d", seed, pair_span),
         c = "lower the seed or reduce the estimated signature count"
       )
@@ -842,7 +845,7 @@ ms_compare <- S7::new_generic(
             v,
             m = m,
             n_draws = null_n_draws,
-            seed = seed + i - 1L
+            seed = seed
           )
         }
       }
