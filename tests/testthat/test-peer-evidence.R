@@ -55,9 +55,9 @@
 }
 
 .pe_disk_sha <- function(f) {
-  if (!requireNamespace("digest", quietly = TRUE)) {
-    stop("digest namespace unavailable: witness hashing is in-process by law")
-  }
+  # digest is Suggests: a lean --no-suggests install must SKIP, not ERROR
+  # (same failure mode as R5-F1; skip_if_not_installed carries it).
+  skip_if_not_installed("digest")
   digest::digest(f, algo = "sha256", file = TRUE)
 }
 
