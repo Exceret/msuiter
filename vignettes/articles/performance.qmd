@@ -189,7 +189,7 @@ bc3e8ca feat(m7): U-M7-04 M7 closeout — governance truth, hardware-pin machine
 ```
 $ sed -n '11p;13p;14p' bench/m1s/result.md
 $ grep -n 'Plan-A calibration' vignettes/articles/roadmap.qmd       # -> line 109
-$ sed -n '320,327p' vignettes/articles/architecture.qmd        # targets table incl. bootstrap row 327
+$ sed -n '321,328p' vignettes/articles/architecture.qmd        # targets table incl. bootstrap row 328
 $ grep -n 'power status not controllable' bench/m1s/result.md; grep -n 'Apple Silicon' bench/m1s/*/result.md   # parent (translated) + the three CJK reference reports
 ```
 
