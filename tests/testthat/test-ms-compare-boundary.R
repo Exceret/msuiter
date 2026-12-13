@@ -6,7 +6,9 @@
 #   * the threshold boundary semantics (>= inclusive) on the Islam face;
 #   * protocol = character(0) (no protocol, metrics-only view);
 #   * the Jiang zero-total-sample lane (n_samples_zero_total > 0);
-#   * the rectangular Hungarian case (k_est < k_ref).
+#   * the rectangular Hungarian case (k_est < k_ref);
+#   * the Jiang catalogs gates: both the channel (row) and the sample
+#     (column) axis, each a structured refusal.
 
 .ms_bd_labels <- function() msuiter:::.ms_io_channel_tables()$SBS96
 
@@ -156,4 +158,58 @@ test_that("the per-pair seed guard is off-by-one correct: the intermediate
     ),
     "input"
   )
+})
+
+test_that("the Jiang catalogs gates check both matrix axes", {
+  # audit #74 P2: the reconstruction flag compares fitted[, j] against
+  # catalogs[, j], so a catalog whose SAMPLE count disagrees with the
+  # exposure matrices is a structured refusal, not a silent per-column
+  # corruption. The channel (row) gate and the sample (column) gate are
+  # both pinned here.
+  labels <- .ms_bd_labels()[1:6]
+  sig <- matrix(1, 6, 3, dimnames = list(labels, c("s1", "s2", "s3")))
+  ref <- matrix(1, 6, 3, dimnames = list(labels, c("r1", "r2", "r3")))
+  ex_est <- matrix(1, 3, 2) # k = 3 signatures, n = 2 samples
+  ex_ref <- matrix(1, 3, 2)
+  bad_rows <- matrix(1, 5, 2) # wrong channel count (rows)
+  bad_cols <- matrix(1, 6, 3) # wrong sample count (columns)
+  # Wrong channel axis: refused by the row gate.
+  expect_ms_error(
+    ms_compare(
+      sig,
+      ref,
+      protocol = "jiang",
+      exposures_est = ex_est,
+      exposures_ref = ex_ref,
+      catalogs = bad_rows,
+      signatures_est = sig
+    ),
+    "input",
+    regexp = "same channel count"
+  )
+  # Wrong sample axis: refused by the column gate.
+  expect_ms_error(
+    ms_compare(
+      sig,
+      ref,
+      protocol = "jiang",
+      exposures_est = ex_est,
+      exposures_ref = ex_ref,
+      catalogs = bad_cols,
+      signatures_est = sig
+    ),
+    "input",
+    regexp = "same sample count"
+  )
+  # Correct catalogs pass both gates and reach the reconstruction flag.
+  ok <- ms_compare(
+    sig,
+    ref,
+    protocol = "jiang",
+    exposures_est = ex_est,
+    exposures_ref = ex_ref,
+    catalogs = matrix(1, 6, 2),
+    signatures_est = sig
+  )
+  expect_false(is.null(ok@jiang$reconstruction))
 })

@@ -53,9 +53,9 @@ and moved the original rhetoric to a naive-R/Python framing (the retired-ruling 
 
 ## Targets table (ARCHITECTURE cross-reference)
 
-The canonical class targets, verbatim from `vignettes/articles/architecture.qmd:320-327`:
+The canonical class targets, verbatim from `vignettes/articles/architecture.qmd:321-328`:
 
-<!-- census-exempt tokens: 51 260 266 107 117 118 316 323 (the ROADMAP/ARCHITECTURE line pins in this file were re-anchored from the baseline line numbers 51, 260-266, 266, 107, 117-118, 316-323, 323 to the translated files' 109, 119-120, 320-327, 327; the old pins and this batch's superseded 118, 316-323, 323 anchors are named here for the numeric-preservation guard) -->
+<!-- census-exempt tokens: 51 260 266 107 117 118 316 323 320 327 (the ROADMAP/ARCHITECTURE line pins in this file were re-anchored from the baseline line numbers 51, 260-266, 266, 107, 117-118, 316-323, 323 to the translated files' 109, 119-120, 321-328, 328; the architecture budget-table header moved one line down when architecture.qmd gained its own census-exempt token comment, so 320-327/327 were re-pinned a second time to 321-328/328; the old pins and this batch's superseded 118, 316-323, 323, 320-327, 327 anchors are named here for the numeric-preservation guard) -->
 
 ```
 | Kernel | Baseline | Target |
@@ -69,7 +69,7 @@ The canonical class targets, verbatim from `vignettes/articles/architecture.qmd:
 
 ## MEASURED: bootstrap vs sigminer -- the >=100x target measured FALSE
 
-The targets table's final row (`vignettes/articles/architecture.qmd:327`) sets the bootstrap
+The targets table's final row (`vignettes/articles/architecture.qmd:328`) sets the bootstrap
 benchmark against sigminer's serial bootstrapper at >=100x:
 
 ```
