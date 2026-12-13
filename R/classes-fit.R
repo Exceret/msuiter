@@ -19,6 +19,10 @@
 #' @param support data.frame of support statistics (default empty).
 #' @param tests data.frame of test statistics (default empty).
 #'
+#' @return An object of class `MsFit` (an S7 object) whose validated
+#'   properties are `exposures`, `engine`, `reference_summary`, `support` and
+#'   `tests`.
+#'
 #' @export
 MsFit <- S7::new_class(
   "MsFit",

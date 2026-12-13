@@ -28,6 +28,11 @@ MsEngine(
 \item{label}{optional human-readable engine label; printing falls back to
 \code{name} when empty.}
 }
+\value{
+\link{MsEngine} is abstract and cannot be instantiated; concrete
+subclasses (e.g. \code{MsNmf}, \code{MsArd}; see \code{\link[=ms_engines]{ms_engines()}}) are S7 objects
+carrying the validated spec fields.
+}
 \description{
 \link{MsEngine} is the abstract base class for engine specs. It cannot be
 instantiated directly; engines create concrete subclasses via

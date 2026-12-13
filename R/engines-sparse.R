@@ -41,6 +41,9 @@
 #' @param max_iter single positive whole number of update iterations.
 #' @param seed single whole number in `[0, 2^31 - 1]`.
 #'
+#' @return An [MsSparse] object (an [MsEngine] subclass; an S7 object) whose
+#'   validated properties are the spec fields plus the sparse hyper-parameters.
+#'
 #' @export
 MsSparse <- S7::new_class(
   "MsSparse",

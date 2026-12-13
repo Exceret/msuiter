@@ -13,6 +13,10 @@ MsVariants(table = NULL, genome = character(0), provenance = list())
 
 \item{provenance}{named list with the somaticness signal fields.}
 }
+\value{
+An object of class \code{MsVariants} (an S7 object) whose validated
+properties are \code{table}, \code{genome} and \code{provenance}.
+}
 \description{
 An \link{MsVariants} object holds a canonical variant table plus the genome
 build and the somaticness signal provenance. It is the input container

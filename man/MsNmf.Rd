@@ -45,6 +45,11 @@ iterations (no early stopping: a run is a pure function of its inputs).}
 \item{seed}{single whole number in \verb{[0, 2^31 - 1]} seeding the in-house
 PCG64 stream of the initializer.}
 }
+\value{
+An \link{MsNmf} object (an \link{MsEngine} subclass; an S7 object) whose
+validated properties are the spec fields plus \code{variant}, \code{max_iter} and
+\code{seed}.
+}
 \description{
 \link{MsNmf} is the concrete \link{MsEngine} spec for non-negative matrix
 factorization extraction (U-M1s-12). Build one with \code{\link[=ms_nmf]{ms_nmf()}}; the

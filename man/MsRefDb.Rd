@@ -12,6 +12,10 @@ all matrices must share the same channel labels.}
 
 \item{metadata}{named list with the governance fields listed above.}
 }
+\value{
+An object of class \code{MsRefDb} (an S7 object) whose validated
+properties are \code{matrices} and \code{metadata}.
+}
 \description{
 An \link{MsRefDb} bundles reference signature matrices with governance metadata.
 The metadata carries \code{version}, \code{class} (e.g. \code{"SBS"}), \code{build},

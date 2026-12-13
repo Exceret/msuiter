@@ -11,6 +11,10 @@ MsBenchmark(results = NULL, settings = list())
 
 \item{settings}{named list of benchmark settings.}
 }
+\value{
+An object of class \code{MsBenchmark} (an S7 object) whose validated
+properties are \code{results} and \code{settings}.
+}
 \description{
 An \link{MsBenchmark} stores the score table of an engine x scenario grid:
 one row per engine/scenario/metric with the columns \code{.engine},

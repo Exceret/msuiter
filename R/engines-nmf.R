@@ -48,6 +48,10 @@
 #' @param seed single whole number in `[0, 2^31 - 1]` seeding the in-house
 #'   PCG64 stream of the initializer.
 #'
+#' @return An [MsNmf] object (an [MsEngine] subclass; an S7 object) whose
+#'   validated properties are the spec fields plus `variant`, `max_iter` and
+#'   `seed`.
+#'
 #' @export
 MsNmf <- S7::new_class(
   "MsNmf",

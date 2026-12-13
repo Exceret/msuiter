@@ -25,6 +25,10 @@
 #' @param label optional human-readable engine label; printing falls back to
 #'   `name` when empty.
 #'
+#' @return [MsEngine] is abstract and cannot be instantiated; concrete
+#'   subclasses (e.g. `MsNmf`, `MsArd`; see [ms_engines()]) are S7 objects
+#'   carrying the validated spec fields.
+#'
 #' @export
 MsEngine <- S7::new_class(
   "MsEngine",

@@ -45,6 +45,10 @@ deterministic.}
 \item{seed}{single whole number in \verb{[0, 2^31 - 1]} seeding the in-house
 PCG64 stream of the initializer.}
 }
+\value{
+An \link{MsArd} object (an \link{MsEngine} subclass; an S7 object) whose
+validated properties are the spec fields plus the ARD hyper-parameters.
+}
 \description{
 \link{MsArd} is the concrete \link{MsEngine} spec for automatic-relevance-
 determination NMF extraction (U-M2-04; SignatureAnalyzer semantics:

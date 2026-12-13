@@ -39,6 +39,11 @@ instead -- declared divergence, memo section 1.4).}
 
 \item{seed}{single whole number: the seed behind the GMM initialization.}
 }
+\value{
+An object of class \code{MsStratification} (an S7 object) whose
+validated properties are the cutoff, the per-sample totals, the group
+rosters/counts, the GMM diagnostics, the policy label and the seed.
+}
 \description{
 The decision record produced by \code{\link[=ms_stratify_hypermutants]{ms_stratify_hypermutants()}}: the GMM
 cutoff in mutations per sample, the per-sample totals, the hypermutant /
