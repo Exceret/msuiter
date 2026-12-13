@@ -30,7 +30,8 @@
 //!
 //! `StreamId { replicate: COMPARE_NULL_REPLICATE + family_band, rank:
 //! family_band, fold: 0 }` with family bands 1/2/3 (signature /
-//! multinomial / NB). The U-M4-01 audit found the first sketch's
+//! multinomial / NB) and band 4 for the shape-conditional null. The
+//! U-M4-01 audit found the first sketch's
 //! `replicate: 0` band colliding with the M3b MC calibration streams
 //! (replicate 0, rank = 1-based cell id), the thread probe and the
 //! consensus restarts — the nulls now live on an exclusive high
@@ -53,11 +54,21 @@ use msuiter_engine::resample::{dirichlet_uniform, multinomial, nb_sample};
 use msuiter_engine::rng::{MsRng, StreamId};
 
 /// The exclusive high replicate band of the null faces (audit fix): the
-/// family band (1..=3) is added to this base, so the null streams sit at
-/// `replicate ∈ {u64::MAX−3, MAX−2, MAX−1}` — unreachable by any real
+/// family band (1..=3, plus 4 for the shape-conditional null) is added to
+/// this base, so the null streams sit at
+/// `replicate = {u64::MAX-3, -2, -1, MAX}` — unreachable by any real
 /// face's replicate counter (bootstrap replicates, MC replicates and CV
 /// seeds are all bounded by small user budgets).
 const COMPARE_NULL_REPLICATE: u64 = u64::MAX - 4;
+
+/// The family band assigned to the shape-conditional null (`shape_null`).
+/// It is a fourth member of the exclusive high band, disjoint from the
+/// catalog families' bands 1/2/3, so `shape_null`'s stream sits at
+/// `replicate = COMPARE_NULL_REPLICATE + 4 = u64::MAX`, still unreachable
+/// by any real face (audit N4: this face was left on `replicate: 0` when
+/// the catalog families moved off it, colliding with the M3b MC calibration
+/// streams / thread probe / consensus restarts).
+const SHAPE_NULL_BAND: u64 = 4;
 
 // The MC-SE tolerance for the null mean is frozen at the R face
 // (`ms_compare_defaults$mc_se_tol` = 0.01): the kernel reports the
@@ -365,9 +376,12 @@ pub fn compare_null(
 /// so no alpha bisection is needed; flat references produce their own
 /// tighter nulls automatically.
 ///
-/// Stream layout: `StreamId { replicate: 0, rank: 4, fold: 0 }` -- the
-/// exclusive high-band of the null faces keeps rank 4 unused for this
-/// family (bands 1/2/3 are the signature/catalog families).
+/// Stream layout: `StreamId { replicate: COMPARE_NULL_REPLICATE + 4,
+/// rank: 4, fold: 0 }` -- the exclusive high band of the null faces, with
+/// band 4 reserved for this shape family (bands 1/2/3 are the
+/// signature/catalog families). Audit N4: this face was left on the old
+/// `replicate: 0` slot when the catalog families moved off it, colliding
+/// with the M3b MC calibration streams / thread probe / consensus restarts.
 pub fn shape_null(
     profile: &[f64],
     burden: f64,
@@ -419,8 +433,14 @@ pub fn shape_null(
                 .with_i(k as i64 + 1));
         }
     }
-    let mut rng =
-        MsRng::from_stream(seed, StreamId { replicate: 0, rank: 4, fold: 0 });
+    let mut rng = MsRng::from_stream(
+        seed,
+        StreamId {
+            replicate: COMPARE_NULL_REPLICATE + SHAPE_NULL_BAND,
+            rank: SHAPE_NULL_BAND,
+            fold: 0,
+        },
+    );
     let mut draws = Vec::with_capacity(n_draws);
     let mut shares = vec![0.0f64; m];
     for _ in 0..n_draws {
