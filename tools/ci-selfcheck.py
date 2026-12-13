@@ -669,6 +669,21 @@ def main():
           "air format . --check" in st_text)
     check("style job needs no R toolchain (the binaries ship themselves)",
           not any("r-lib/actions/setup-r@" in u for u in st_uses))
+    # The toolchain versions are pinned, not left at the actions' "latest"
+    # default: a new air/Jarl release must not redden a byte-frozen tree with
+    # no source change. Each setup step must carry its own with.version.
+    st_versions = {}
+    for step in st.get("steps", []):
+        use = step.get("uses", "")
+        for tool in ("posit-dev/setup-air@", "etiennebacher/setup-jarl@"):
+            if use.startswith(tool):
+                st_versions[tool] = str((step.get("with") or {}).get("version", ""))
+    check("style job pins the air binary version (not 'latest')",
+          bool(st_versions.get("posit-dev/setup-air@")),
+          "setup-air step carries no with.version")
+    check("style job pins the Jarl binary version (not 'latest')",
+          bool(st_versions.get("etiennebacher/setup-jarl@")),
+          "setup-jarl step carries no with.version")
     # Firing controls (house law): the needles above must redden on gutted
     # subjects, never pass by absence of what they scan.
     st_gutted = "\n".join(r for r in st_text.splitlines()
@@ -679,6 +694,17 @@ def main():
     check("style-gate firing control: a setup-r-using copy trips the no-R law",
           any("r-lib/actions/setup-r@" in u for u in
               st_uses + ["r-lib/actions/setup-r@f9a7 # v2"]))
+    # The version-pin needles above must redden when the with.version is
+    # stripped from a step, not pass by absence of what they scan.
+    st_unpinned = {"steps": [
+        {k: v for k, v in step.items() if k != "with"}
+        for step in st.get("steps", [])]}
+    check("style-gate firing control: stripping with.version reddens the pin law",
+          not any(
+              str((step.get("with") or {}).get("version", ""))
+              for step in st_unpinned["steps"]
+              if step.get("uses", "").startswith(
+                  ("posit-dev/setup-air@", "etiennebacher/setup-jarl@"))))
 
     # every job that runs R must also set up SOME rust toolchain before
     # src/rust builds (extendr 0.9 needs R_HOME; the compiler needs a

@@ -3,7 +3,7 @@ title: "The FFI export surface (ffi-surface) review artifact"
 ---
 
 > Status basis: `vignettes/articles/architecture.qmd` §2 (the FFI hard contracts 1–8), §3.5 (`vignettes/articles/ffi-surface.qmd` is the per-release review artifact); established at U-M0-09.
-> Scope: every `#[extendr]` export of the root crate (the FFI shell) (`msffi_*`, registered into the `msuiter` dynamic library through the `wrap__*` of `R/extendr-wrappers.R`). The engine/catalog crates have no FFI surface and are not in this table.
+> Scope: every `#[extendr]` export of the root crate (the FFI shell) (`msffi_*`, registered into the `msuiter` dynamic library through the `wrap__*` of `R/extendr-wrappers.R`). The engine/catalog/refdb library crates have no FFI surface and are not in this table.
 > **This file is a frozen artifact**: the repository guard test (`tests/testthat/test-ffi-surface-drift.R`) parses the machine-readable manifest in §"the export manifest" and compares it item by item against the actual export set of the rextendr-generated wrappers; any drift (an addition/a removal/a renaming) turns the test red.
 > **Version-stamp semantics (frozen-at-M0, F-14 clarification, corpus pass 2026-10-13)**: every row of the detail table carries the single package-version stamp `0.0.0.9000` because the whole table was sealed as the frozen M0 baseline artifact (U-M0-09); the stamp therefore records the artifact's freezing generation, **not** the per-export introduction version. The actual introduction of each later kernel export is recorded by the unit-ID reference inside its own row (U-M1s-09, U-M2-03, U-M3a-02, U-M3b-03, U-M4-01, U-M7-pre, ...) and by the corresponding devlog entries. The stamped rows are never rewritten (see the convention below and frozen-protocol rule 2).
 

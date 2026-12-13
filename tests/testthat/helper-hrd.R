@@ -1,5 +1,5 @@
 # Shared fixtures and the verbatim ground-truth reference used by the
-# U-M6s-01 ms_hrd_report() RED batch (test-hrd-report.R, test-hrd-reference.R).
+# U-M6s-01 ms_hrd_report() batch (test-hrd-report.R, test-hrd-reference.R).
 #
 # The reference functions below are byte-for-byte re-implementations of the
 # two published HRD scores as captured in the design memo
@@ -7,8 +7,8 @@
 # ground truth is cran/SigMiner R/get_pLOH_score.R and R/get_Aneuploidy_score.R.
 # They are the oracle the golden tests compare ms_hrd_report() against. When
 # upstream drifts, the verbatim blocks here and the report's own copy
-# (R/hrd-reference.R, to land in the GREEN batch) must move together -- the
-# same doctrine as test-channels-reference.R for catalog coefficients.
+# (R/hrd-reference.R) must move together -- the same doctrine as
+# test-channels-reference.R for catalog coefficients.
 #
 # Everything in this file is synthetic: no refdb, no network, no genome
 # package. Reference geometry that would otherwise be genome-derived

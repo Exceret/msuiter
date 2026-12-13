@@ -9,7 +9,7 @@ set -eu
 cd "$(dirname "$0")/../src/rust"
 fail() { echo "check-dep-direction: FAIL: $1" >&2; exit 1; }
 
-for m in engine/Cargo.toml catalog/Cargo.toml; do
+for m in engine/Cargo.toml catalog/Cargo.toml refdb/Cargo.toml; do
   # anchored to dependency-declaration lines so prose comments don't trip it
   grep -Eq '^[[:space:]]*extendr' "$m" && fail "$m declares an extendr dependency (FFI budget leak)"
   grep -Eq '^[[:space:]]*msuiter[[:space:]]*=' "$m" && fail "$m depends on the FFI shell crate"
@@ -24,4 +24,4 @@ grep -Eq '^[[:space:]]*msuiter-catalog[[:space:]]*=' engine/Cargo.toml \
 grep -Eq '^[[:space:]]*[A-Za-z0-9_-]+[[:space:]]*=[[:space:]]*\{[^}]*"msuiter-catalog"' engine/Cargo.toml \
   && fail "engine has an aliased dependency on catalog"
 
-echo "check-dep-direction: OK (ffi→catalog→engine holds; no extendr in engine/catalog)"
+echo "check-dep-direction: OK (ffi→catalog→engine holds; no extendr in engine/catalog/refdb)"

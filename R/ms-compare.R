@@ -670,7 +670,9 @@ ms_compare <- S7::new_generic(
       length(seed) != 1L ||
       is.na(seed) ||
       !is.finite(seed) ||
-      seed < 0L
+      seed != floor(seed) ||
+      seed < 0L ||
+      seed > 2147483647L
   ) {
     msuiter_abort(
       "input",
@@ -762,6 +764,24 @@ ms_compare <- S7::new_generic(
         c = "pass the catalog the estimated dictionary was fitted to"
       )
     }
+    # audit #74 P2: the nrow gate alone let a mis-columned catalog through
+    # (m x wrong_n) and the reconstruction flag then compared fitted[, j]
+    # against the wrong catalog columns -- a silent corruption, not a
+    # refusal. The column axis is the shared sample axis (exposures_est
+    # was already checked to be k x n against this same n).
+    if (!is.null(catalogs) && ncol(catalogs) != ncol(exposures_est)) {
+      msuiter_abort(
+        "input",
+        "catalogs must have the same sample count",
+        i = sprintf(
+          "catalog columns: %d; sample count: %d",
+          ncol(catalogs),
+          ncol(exposures_est)
+        ),
+        j = "the reconstruction flag compares per-sample catalog columns",
+        c = "pass the catalog the estimated dictionary was fitted to"
+      )
+    }
     if (
       !is.null(signatures_est) &&
         (nrow(signatures_est) != m ||
@@ -798,6 +818,21 @@ ms_compare <- S7::new_generic(
   # annotation (the audited R twin of the Rust kernel law).
   if (!is.null(metrics$cosine)) {
     cm <- metrics$cosine
+    # audit #74 P2: the per-pair stream seed derives as seed + i - 1L,
+    # evaluated left-associatively as (seed + i) - 1L -- so it is the
+    # INTERMEDIATE seed + i (max seed + nrow(cm)) that must stay inside the
+    # RNG's [0, 2^31 - 1] domain, not the final seed + i - 1
+    # (cf. the calibrate-real.R boot-span guard).
+    pair_span <- nrow(cm)
+    if (seed > 2147483647L - pair_span) {
+      msuiter_abort(
+        "input",
+        "seed + (estimated pairs) must stay within [0, 2^31 - 1]",
+        i = "each pairwise null p derives its stream seed as seed + offset",
+        j = sprintf("seed = %.0f, span = %d", seed, pair_span),
+        c = "lower the seed or reduce the estimated signature count"
+      )
+    }
     pmat <- matrix(NA_real_, nrow(cm), ncol(cm), dimnames = dimnames(cm))
     for (i in seq_len(nrow(cm))) {
       for (j in seq_len(ncol(cm))) {

@@ -133,7 +133,12 @@ ms_simulate <- function(
     )
   }
   if (
-    !is.numeric(seed) || length(seed) != 1L || !is.finite(seed) || seed < 0L
+    !is.numeric(seed) ||
+      length(seed) != 1L ||
+      !is.finite(seed) ||
+      seed != floor(seed) ||
+      seed < 0L ||
+      seed > 2147483647L
   ) {
     msuiter_abort(
       "input",

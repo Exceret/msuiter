@@ -42,7 +42,9 @@ ms_downsample <- function(catalog, depth = "min", seed = 1L) {
       length(seed) != 1L ||
       is.na(seed) ||
       !is.finite(seed) ||
-      seed < 0L
+      seed != floor(seed) ||
+      seed < 0L ||
+      seed > 2147483647L
   ) {
     msuiter_abort(
       "input",
