@@ -300,11 +300,21 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      # The binary versions are pinned to what the local verdict was taken
+      # with (air 0.13.0, Jarl 0.7.1) so the gate reproduces the same toolchain
+      # rather than whatever is newest: the setup actions' `version` input
+      # defaults to "latest", which would let a new air/Jarl release redden a
+      # byte-frozen tree with no source change (jarl.toml already documents one
+      # 0.7.1 abort they had to work around). Bump these together with a local
+      # re-run of `air format . --check` + `jarl check .`.
+      #
       # posit-dev/setup-air is INSTALL-ONLY, so the verdict is its own visible
       # step: `air format . --check` exits non-zero if any tracked R file would
       # be reformatted. The whole tree is scanned (no paths argument), which the
       # air.toml `exclude` list narrows to the byte-frozen exceptions.
       - uses: posit-dev/setup-air@482cb5912394878ab5a63b75db0f9d19cc6df5ba # v1.0.3
+        with:
+          version: "0.13.0"
       - name: Formatting check (air, fail-closed)
         run: air format . --check
 
@@ -312,6 +322,8 @@ jobs:
       # and FAILS the step on any un-allow-listed diagnostic; jarl.toml carries
       # the documented allow-list and the byte-frozen excludes.
       - uses: etiennebacher/setup-jarl@eabf7e572f2991d165059007531b9bbe2987e39c # v0.1.1
+        with:
+          version: "0.7.1"
 
   # The attestation gate. It exists so a shard that vanished -- or ran
   # nothing -- cannot hide behind a green matrix: every manifest shard must

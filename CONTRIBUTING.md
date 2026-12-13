@@ -52,6 +52,9 @@ PR that leaves the tree unformatted or carries a lint finding reddens. Jarl
 findings are fixed, never silenced inline: a deliberate idiom goes on the
 documented allow-list in `jarl.toml`, and a byte-frozen tree goes on the
 `exclude` list in both configs (its bytes are pinned by digest elsewhere).
+The gate's air/Jarl binary versions are pinned in the workflow
+(`with: version:`), not left at the setup actions' "latest" default, so a
+new upstream release can't redden the gate without a source change.
 
 The shard manifest carries a tier column (issue #76): tier T0 is the
 PR-gate battery every push runs, T1 the scheduled deep battery (xval,
