@@ -447,3 +447,16 @@ test_that("B8 the run-i seed law is refused at its 2^31 boundary: the
     "kernel binary not found"
   )
 })
+
+test_that("B9 the .kp_count integer ceiling is EXACT: 2^31 - 1 passes,
+           one past it is refused with the ceiling message", {
+  # M3: the ceiling branch of .kp_count (R/kernel-pipeline.R) had no direct
+  # boundary test -- only the coarse nrun = 3e9 proxy in B8. The branch is
+  # `x > .Machine$integer.max`, so the legal maximum must be ACCEPTED and
+  # coerced to that integer, while the first illegal value must raise the
+  # "must not exceed" stop rather than coerce silently to NA below.
+  kp.count <- .kpp_surface(".kp_count")
+  expect_no_error(kp.count(2147483647, "nrun"))
+  expect_identical(kp.count(2147483647, "nrun"), .Machine$integer.max)
+  expect_error(kp.count(2147483648, "nrun"), "must not exceed")
+})
