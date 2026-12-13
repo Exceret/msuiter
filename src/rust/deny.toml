@@ -9,15 +9,17 @@
 #   NO `rand` anywhere: randomness is in-house PCG64 + SplitMix64 (engine/rng.rs).
 #
 # Direction contract: ffi (workspace root) → catalog → engine, never back,
-# and `extendr-api` must never seep into engine/catalog.
+# and `extendr-api` must never seep into the library members
+# (engine/catalog/refdb).
 # cargo-deny has no per-edge bans (crate X must not depend on crate Y), so
 # the direction contract is enforced structurally, on top of the global
 # deny entries below:
 #   * `extendr-api` is declared ONLY in the FFI shell manifest
-#     (src/rust/Cargo.toml); engine/catalog cannot resolve it without
+#     (src/rust/Cargo.toml); the library members cannot resolve it without
 #     editing their manifests, which this file's comment contract forbids.
-#   * the only inter-member edge is catalog → engine (path dependency);
-#     both crates are `#![forbid(unsafe_code)]` and extendr-free.
+#   * the only member→member edge is catalog → engine (path dependency);
+#     all three library crates are `#![forbid(unsafe_code)]` and extendr-free
+#     (refdb is consumed only by the FFI shell).
 #   * the FFI shell's cargo test asserts engine/catalog link via CRATE_ROLE.
 #   * a reverse dependency on the FFI shell would surface as the `msuiter`
 #     crate appearing as a dependency of a member — caught by

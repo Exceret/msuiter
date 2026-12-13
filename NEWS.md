@@ -10,9 +10,11 @@ A new development cycle since v0.1.0.
 * CS-3 treatment forensics MVP: the new `ms_treatment_report()` export (R/treatment-report.R) -- treatment-restricted refit against the refdb-governed exposure subset, association table with bootstrap CIs separating planted from non-planted by orders of magnitude, clonal/subclonal timing split additively reproducing the exposed means, and an honest degraded-mode attestation when treatment records are absent (run_treatment.R; tests/testthat/test-treatment-report.R; the differentiation claim per paper/research-03-applications.qmd section 3).
 
 
+<!-- census-exempt tokens: 93 97 — the U-M6s-01 and U-M7-03 phase-gate pins below were re-anchored from the baseline roadmap.qmd line numbers 93 and 97 to 235 and 239 (devlog veracity audit: the pinned lines no longer carried the gates), so the superseded tokens are named here for the numeric-preservation guard. -->
+
 ## M6s · HRD workflow
 
-* `ms_hrd_report()`: HRD reporting surface -- dual-gate design with bit-exact SigMiner ground-truth replication and composite scoring, delivered TDD end-to-end (U-M6s-01, commit 2fc7e04, PR #6; R/hrd-report.R, R/hrd-reference.R; phase gate vignettes/articles/roadmap.qmd:93).
+* `ms_hrd_report()`: HRD reporting surface -- dual-gate design with bit-exact SigMiner ground-truth replication and composite scoring, delivered TDD end-to-end (U-M6s-01, commit 2fc7e04, PR #6; R/hrd-report.R, R/hrd-reference.R; phase gate vignettes/articles/roadmap.qmd:235).
 * `print.MsHrdReport()` floor fix: the header line's null default used `%||%`, a base operator only from R 4.4.0 while the declared floor is R >= 4.3.0 -- a latent "could not find function" abort on the 4.3 arm; replaced by an explicit `if (is.null(...))` idiom with a print-method smoke unit covering the null-default branch (commit 9b1e05a; R/hrd-report.R, tests/testthat/test-hrd-report.R).
 
 ## M7 · Benchmark completeness
@@ -20,7 +22,7 @@ A new development cycle since v0.1.0.
 * Competitor benchmark harness with the frozen G0 sampling protocol (U-M7-02, commit 2949e8a, PR #8; paper/devlog-2026-10-08-m7-competitor-harness-design.qmd).
 * Scoring engine: Hungarian-matched benchmark table with appended scoring verdicts (commit bcc1f31, PR #10).
 * Whole-tree Archive-aware sigminer image recipe (commit 00491db, PR #11); sigminer realigned to the CRAN-witnessed API and the image registry flipped to the build9-verified digest (commit a6f2e89, PR #12).
-* Floor-table governance for the matrix driver: floor constants derived from committed REP-100 witnesses, calibration test suite attached (U-M7-03, commit f90ea1d, PR #13; bench/m7/tools/matrix_governance.py, bench/m7/tests/test_floor_calibration.py, paper/devlog-2026-10-09-m7-benchmark-matrix.qmd; phase gate vignettes/articles/roadmap.qmd:97).
+* Floor-table governance for the matrix driver: floor constants derived from committed REP-100 witnesses, calibration test suite attached (U-M7-03, commit f90ea1d, PR #13; bench/m7/tools/matrix_governance.py, bench/m7/tests/test_floor_calibration.py, paper/devlog-2026-10-09-m7-benchmark-matrix.qmd; phase gate vignettes/articles/roadmap.qmd:239).
 * Authoritative degraded benchmark matrix closed: master table 42 data rows (re-counted from bench/results/docker_m7_degraded_20261009-184833/timings_sharded_master.csv), verdict-A closure (commit f90ea1d); sealed run additionally carries judgment_m7_degraded_20261010-024833.md and bench/results/docker_m7_degraded_20261009-184833/EVIDENCE-ADDENDUM.md (commit bc3e8ca).
 * Timing rows carry host and hw_profile pins beside the G0 columns; the reader keeps the 7-col legacy branch (commit bc3e8ca; bench/m7/competitors/timings.py).
 * vignettes/articles/performance.qmd adds site-facing performance anchoring by reference only (commit bc3e8ca).

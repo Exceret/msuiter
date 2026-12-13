@@ -26,7 +26,7 @@ cargo test --workspace                                  # the unit/property/gold
 cargo clippy --workspace --all-targets -- -D warnings   # the lint gate (the devlog M0-01 caliber)
 cargo deny check                                        # all four sections green (the fast gate: cargo deny check bans)
 sh ../../tools/check-dep-direction.sh                   # the dependency-direction guard ffi→catalog→engine
-sh ../../tools/vendor.sh --check                        # the vendor byte-count baseline-drift check (a ±0.1% xz tolerance band)
+sh ../../tools/vendor.sh --check                        # the vendor baseline + compressor-sanity check (uncompressed + tar byte-exact; 0 < xz < tar; the retired ±0.1% xz tolerance band is replaced)
 python3 ../../tools/rng-kat.py                          # the independent KAT of the self-developed PCG64 layout v1
 ```
 
@@ -98,10 +98,10 @@ On every `extendr-api` upgrade (any minor/patch):
 
 ## 6. The dependency discipline
 
-- **The budget frozen** (ARCHITECTURE §2 / D2/D4): `extendr-api` (default-features=false, the ndarray feature only), `ndarray`, `rayon`, `memmap2`, `twobit 0.2.2` (unlocked by ADR 0001). **The rand family is globally denied** -- the only randomness is the self-developed PCG64 + SplitMix64.
+- **The budget frozen** (ARCHITECTURE §2 / D2/D4): `extendr-api` (default-features=false, the ndarray feature only), `ndarray`, `rayon`, `memmap2`, `twobit 0.2.2` (unlocked by ADR 0001), `sha2 0.10.9` (the refdb crate's SHA-256 digest kernel). **The rand family is globally denied** -- the only randomness is the self-developed PCG64 + SplitMix64.
 - **A new dependency requires an ADR**: stating the necessity, the byte-size impact, the MSRV compatibility; and per ADR 0002 §2 appending the vendor baseline row + updating the `tools/vendor.sh --check` constants; every ~0.1 MB xz increment must be recorded, and a budget overrun triggers the dependency-re-shrinking decision.
 - **The MSRV pins must not move**: `matrixmultiply = 0.3.9` (≥0.3.10 needs rustc 1.75), `rayon = 1.10.x` (≥1.11 needs rustc 1.80); `Cargo.lock` stays version 3. The MSRV is not relaxed -- raising the rustc floor requires an ADR.
-- The two crates `engine/catalog` carry `#![forbid(unsafe_code)]`; `extendr-api` may appear only in the FFI shell manifest; the direction ffi→catalog→engine never reverses (asserted by `tools/check-dep-direction.sh`).
+- The three crates `engine/catalog/refdb` carry `#![forbid(unsafe_code)]`; `extendr-api` may appear only in the FFI shell manifest; the direction ffi→catalog→engine never reverses (asserted by `tools/check-dep-direction.sh`).
 
 ## 7. The commit style and the review flow
 
