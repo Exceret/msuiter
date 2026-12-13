@@ -120,10 +120,7 @@
 }
 
 .ms_cc_download_page <- function(url) {
-  dest <- file.path(
-    tempdir(),
-    paste0("p5cc-page-", sample.int(1e6, 1L), ".html")
-  )
+  dest <- tempfile("p5cc-page-", fileext = ".html")
   ok <- tryCatch(
     {
       download.file(url, dest, mode = "wb", quiet = TRUE)
