@@ -420,3 +420,30 @@ test_that("B7 determinism: the same unit inputs twice render the same
     expect_identical(a$fits[[i]]$meta, b$fits[[i]]$meta)
   }
 })
+
+test_that("B8 the run-i seed law is refused at its 2^31 boundary: the
+           bridge never renders an overflowed NA stream seed", {
+  kp.serve.unit <- .kpp_surface("kp_serve_unit") # red by absence
+  # No cargo needed: the seed guard fires before any kernel contact, so a
+  # syntactically valid placeholder bin suffices.
+  V <- .kpp_fixture_v(seed = 3L, m = 6L, n = 5L)
+  # seed + nrun overflows here: without the guard the manifest row
+  # would carry as.character(NA) = "NA".
+  expect_error(
+    kp.serve.unit("kernel-not-built", V, k = 2L, seed = 2147483647L, nrun = 5L),
+    "stay within"
+  )
+  # An nrun that itself exceeds the integer domain is refused by the gate.
+  expect_error(
+    kp.serve.unit("kernel-not-built", V, k = 2L, seed = 1L, nrun = 3e9),
+    "must not exceed"
+  )
+  # The boundary is EXACT: seed + i - 1L evaluates left-associatively as
+  # (seed + i) - 1L, so the intermediate seed + nrun == 2147483647 is the
+  # legal maximum; the call proceeds past the guard to the absent kernel
+  # rather than aborting.
+  expect_error(
+    kp.serve.unit("kernel-not-built", V, k = 2L, seed = 2147483642L, nrun = 5L),
+    "kernel binary not found"
+  )
+})

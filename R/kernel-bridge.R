@@ -145,6 +145,21 @@ kp_serve_unit <- function(
   nrun <- .kp_count(nrun, "nrun")
   iters <- .kp_count(iters, "iters")
   seed <- .kp_count(seed, "seed", allow.zero = TRUE)
+  # The frozen run-i seed law (seed + i - 1 over seq_len(nrun)) must stay
+  # inside the RNG's [0, 2^31 - 1] domain. R evaluates `seed + i - 1L`
+  # left-associatively as `(seed + i) - 1L`, so it is the intermediate
+  # `seed + i` (max `seed + nrun`) that must not overflow: an over-large seed
+  # would otherwise silently render NA and the manifest row would carry "NA"
+  # (cf. the calibrate-real.R boot-span / ms-compare.R pair-span guards).
+  if (seed > 2147483647L - nrun) {
+    stop(
+      "seed + nrun must stay within [0, 2^31 - 1], got: seed = ",
+      as.character(seed),
+      ", nrun = ",
+      as.character(nrun),
+      domain = NA
+    )
+  }
   m <- nrow(V)
   n <- ncol(V)
   if (is.null(root)) {

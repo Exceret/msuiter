@@ -398,7 +398,9 @@ ms_calibration_sanity <- function(
   }
 
   # --- dilution draws (base RNG, fixed order, state restored on exit) ------
-  boot_span <- length(dilution_sizes) * n_dilutions # double arithmetic
+  # both factors are whole numbers; with the integer defaults this is
+  # integer arithmetic (n_dilutions = 100L), and the guard holds either way
+  boot_span <- length(dilution_sizes) * n_dilutions
   if (seed > 2147483647L - boot_span) {
     msuiter_abort(
       "input",

@@ -224,7 +224,9 @@ ms_run_benchmark <- function(grid, engines = NULL, seed = 1L) {
       length(seed) != 1L ||
       is.na(seed) ||
       !is.finite(seed) ||
-      seed < 0L
+      seed != floor(seed) ||
+      seed < 0L ||
+      seed > 2147483647L
   ) {
     msuiter_abort(
       "input",
@@ -282,6 +284,20 @@ ms_run_benchmark <- function(grid, engines = NULL, seed = 1L) {
   sigmat <- refdb$SBS_GRCh37@matrices[[1L]]
 
   rows <- list()
+  # audit #74 P2: the per-scenario stream seed derives as
+  # seed + 1000 * (scenario index - 1), so the largest offset must stay
+  # inside the RNG's [0, 2^31 - 1] domain (cf. the calibrate-real.R
+  # boot-span guard).
+  grid_span <- 1000L * (length(grid) - 1L)
+  if (seed > 2147483647L - grid_span) {
+    msuiter_abort(
+      "input",
+      "seed + 1000 x (scenarios - 1) must stay within [0, 2^31 - 1]",
+      i = "each grid scenario derives its stream seed as seed + offset",
+      j = sprintf("seed = %.0f, span = %d", seed, grid_span),
+      c = "lower the seed or shrink the scenario grid"
+    )
+  }
   saved <- .ms_rng_snapshot()
   on.exit(.ms_rng_restore(saved), add = TRUE)
   for (sc_name in names(grid)) {

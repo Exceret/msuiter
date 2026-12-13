@@ -208,3 +208,44 @@ test_that("single-cell error isolation: the grid continues", {
   expect_identical(bm@results$.metric, "cell_error")
   expect_identical(bm@results$.estimate, 1)
 })
+
+test_that("the per-scenario grid seed guard is off-by-one correct", {
+  # Each scenario's stream seed derives as seed + 1000 * (index - 1), so a
+  # two-scenario grid offsets the last stream by 1000; the intermediate
+  # seed + 1000 must stay inside [0, 2^31 - 1]. A guard written against
+  # `length(grid)` (span 2000) or omitted entirely would either reject a
+  # legal seed or let the second scenario's set.seed() overflow to NA.
+  skip_if_not_installed("ggplot2")
+  sc <- ms_benchmark_grid(
+    name = "easy",
+    n_samples = 6,
+    burden = 3000,
+    k_active = 2,
+    arm = "multinomial"
+  )
+  two <- list(a = sc, b = sc)
+  span <- 1000L # 1000 * (2 - 1)
+  # The largest legal seed leaves the second offset at exactly 2^31 - 1.
+  bm <- ms_run_benchmark(
+    two,
+    engines = list(nmf = ms_nmf()),
+    seed = 2147483647L - span
+  )
+  expect_is_ms(bm, "MsBenchmark")
+  # +1 pushes the second offset to 2^31, refused before any compute.
+  expect_ms_error(
+    ms_run_benchmark(
+      two,
+      engines = list(nmf = ms_nmf()),
+      seed = 2147483647L - span + 1L
+    ),
+    "input"
+  )
+  # A single-scenario grid has span 0, so the ceiling seed is legal.
+  bm1 <- ms_run_benchmark(
+    list(a = sc),
+    engines = list(nmf = ms_nmf()),
+    seed = 2147483647L
+  )
+  expect_is_ms(bm1, "MsBenchmark")
+})

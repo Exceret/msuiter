@@ -77,6 +77,17 @@
       domain = NA
     )
   }
+  # a value above .Machine$integer.max would coerce to NA silently below;
+  # refuse it explicitly so no bridge caller ever receives a phantom NA.
+  if (x > .Machine$integer.max) {
+    stop(
+      "'",
+      name,
+      "' must not exceed 2^31 - 1 (the 32-bit integer ceiling), got: ",
+      paste(as.character(x), collapse = ","),
+      domain = NA
+    )
+  }
   as.integer(x)
 }
 

@@ -121,3 +121,39 @@ test_that("the Jiang zero-total lane is counted and excluded from scoring", {
     tolerance = 1e-12
   )
 })
+
+test_that("the per-pair seed guard is off-by-one correct: the intermediate
+           seed + i (not the final seed + i - 1) must fit the i32 domain", {
+  # The consumer derives stream i's seed as `seed + i - 1L`, which R
+  # evaluates left-associatively as `(seed + i) - 1L`: the largest
+  # INTERMEDIATE is seed + nrow(cm), so a guard on nrow(cm) - 1 would admit
+  # one seed too many and let the last pair render an overflowed NA seed.
+  labels <- .ms_bd_labels()
+  a <- .ms_bd_unit(32)
+  b <- numeric(96)
+  b[65:70] <- 1
+  b <- b / sqrt(sum(b^2))
+  E <- matrix(a, ncol = 1, dimnames = list(labels, "only"))
+  R <- cbind(a = a, b = b) # nrow(cosine) = 1, so span = 1
+  # seed + 1 == 2^31 - 1 is the legal maximum: accepted, past the guard.
+  expect_no_error(
+    ms_compare(
+      E,
+      R,
+      protocol = "islam",
+      null_n_draws = 2000L,
+      seed = 2147483646
+    )
+  )
+  # seed + 1 would overflow: refused before any pair stream is drawn.
+  expect_ms_error(
+    ms_compare(
+      E,
+      R,
+      protocol = "islam",
+      null_n_draws = 2000L,
+      seed = 2147483647
+    ),
+    "input"
+  )
+})
