@@ -1,4 +1,4 @@
-# test-hrd-reference.R -- U-M6s-01 RED batch, per-digit reference fidelity.
+# test-hrd-reference.R -- U-M6s-01 batch, per-digit reference fidelity.
 #
 # Ground-truth anchoring (design memo paper/devlog-2026-10-07-m6s-hrd-report-design.qmd
 # section 1, "Ground-truth provenance"). The single ground truth is
@@ -17,11 +17,10 @@
 #                 ploidy from get_cn_ploidy(data) when ploidy_df is NULL,
 #                 genome_build hg19 (msuiter build = GRCh37)
 #
-# This is a RED batch: ms_hrd_report() is not yet implemented (the GREEN batch
-# is next), so every test_that errors on the msuiter::ms_hrd_report() call and
-# is therefore red by construction. The verbatim oracle helpers live in
-# helper-hrd.R; reference geometry (pLOH denominator, arm table, ploidy) is
-# INJECTED through the API so no biological constant is fabricated here.
+# ms_hrd_report() has since landed (R/hrd-report.R); this batch is GREEN. The
+# verbatim oracle helpers live in helper-hrd.R; reference geometry (pLOH
+# denominator, arm table, ploidy) is INJECTED through the API so no biological
+# constant is fabricated here.
 
 # --- pLOH fidelity -----------------------------------------------------------
 

@@ -1,14 +1,13 @@
-# test-hrd-report.R -- U-M6s-01 RED batch: the ms_hrd_report() API surface and
+# test-hrd-report.R -- U-M6s-01 batch: the ms_hrd_report() API surface and
 # its two hard gates. Public API and gate/error classes are the design memo's
 # (paper/devlog-2026-10-07-m6s-hrd-report-design.qmd section 2), the ground truth
 # for the two scores being cran/SigMiner get_pLOH_score.R / get_Aneuploidy_score.R.
 #
-# This is a RED batch: ms_hrd_report() is not yet implemented, so every test_that
-# is red by construction -- the verbatim gates assert their exact
-# msuiter_error_<topic> class (expect_ms_error from helper-classes.R) and the
-# accept paths assert the fixed return contract, all of which fail while the
-# function is absent. Per-column names and the non-verbatim error topics are
-# CONTRACT CHOICES listed in the batch report for human reconciliation.
+# ms_hrd_report() has since landed (R/hrd-report.R); this batch is GREEN. The
+# verbatim gates assert their exact msuiter_error_<topic> class (expect_ms_error
+# from helper-classes.R) and the accept paths assert the fixed return contract.
+# Per-column names and the non-verbatim error topics are CONTRACT CHOICES
+# recorded in the batch report for human reconciliation.
 
 # --- contract: fixed return columns (memo section 2 + task return structure) ---
 .ms_hrd_required_cols <- c(
