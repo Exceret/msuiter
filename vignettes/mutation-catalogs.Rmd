@@ -142,9 +142,10 @@ dim(cat78@counts)
 The schema registry is versioned and content-hashed; importing or exporting
 a catalog whose labels do not ride the registry is rejected at the boundary
 (see [Importing variant data](import-data.html)). Beyond the substitution
-family, the ID channel system (83 channels, bit-for-bit the
-SigProfilerMatrixGenerator convention) is delivered through the catalog
-registry, and the genome-structure side rides segment tables: CN48 copy
+and DBS families the tidy tally face currently exposes, the ID channel system
+(83 channels, bit-for-bit the SigProfilerMatrixGenerator convention) is
+implemented in the Rust kernel and golden-gated, with its `ms_tally()` mode
+arriving in v0.2; the genome-structure side rides segment tables: CN48 copy
 number and SV32 rearrangement classes come in through `ms_segments()` and
 `ms_sv()` (see the sections at the end of
 [Importing variant data](import-data.html)).
