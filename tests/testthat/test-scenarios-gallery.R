@@ -310,7 +310,7 @@ test_that("US-G1 the built gallery page (when the lane site is present) carries 
   }
   sd <- .sg_site_dir()
   if (is.na(sd)) {
-    skip("no lane-built site tree (R CMD check context)")
+    .ms_site_absent("scenarios-gallery")
   }
   e <- .sg_env()
   page <- file.path(sd, "articles", "scenarios-gallery.html")

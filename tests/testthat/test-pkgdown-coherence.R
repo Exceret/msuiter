@@ -403,7 +403,7 @@ test_that("US-3 navbar internal hrefs resolve in the built tree when the lane si
   }
   sd <- .coh_site_dir()
   if (is.na(sd)) {
-    skip("no lane-built site tree (R CMD check context)")
+    .ms_site_absent("pkgdown-coherence")
   }
   yml <- readLines(file.path(.ms_root, "_pkgdown.yml"), warn = FALSE)
   nb <- .coh_parse_navbar(yml)

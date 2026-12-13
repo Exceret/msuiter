@@ -393,7 +393,7 @@ test_that("US-G2 the built peer page (when the lane site is present) stays witne
   }
   sd <- .pe_site_dir()
   if (is.na(sd)) {
-    skip("no lane-built site tree (R CMD check context)")
+    .ms_site_absent("peer-evidence")
   }
   page <- file.path(sd, "articles", "peer-evidence.html")
   if (!file.exists(page)) {
