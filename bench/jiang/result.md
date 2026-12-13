@@ -94,8 +94,8 @@ with the Medo/bbaf042 low-burden narrative.
 
 ## NB-arm specificity note (the one gate miss, PI-readable)
 
-The nb8 arm passes the CS gate (min 2.54 >= 2.3) but its pooled
-specificity at N >= 3000 is 0.80 (multinomial: 0.90). Two honest
+The nb8 arm passes the CS gate (min 2.41 >= 2.3) but its pooled
+specificity at N >= 3000 is 0.743 (multinomial: 0.864). Two honest
 attributions: (a) kappa = 8 is msuiter's frozen M3b stress value --
 bbaf042 calibrated each tool's dispersion to its OWN reconstruction
 accuracy, a gentler per-tool pairing; (b) NNLS residual mass lands
