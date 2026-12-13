@@ -928,6 +928,7 @@ test_that("committed specs mirror the frozen table", {
 # exactly what the witnesses committed (class tokens + detail renderings).
 # ===========================================================================
 test_that("acceptance arms replay live through the faces", {
+  skip_if_not_installed("digest")
   P <- .cs13_plants()
   fr <- .CS13_SPECROWS()
   for (i in seq_len(nrow(fr))) {
@@ -1070,6 +1071,7 @@ test_that("the fidelity drill holds its byte and census posture", {
 # hash, and the exposures/n_samples zero pair is locked.
 # ===========================================================================
 test_that("the provenance pair is locked end to end", {
+  skip_if_not_installed("digest")
   P <- .cs13_plants()
   o <- ms_import(P$good, "cosmic", "signatures")
   bytes <- readBin(P$good, "raw", file.size(P$good))
@@ -1094,6 +1096,7 @@ test_that("scalars speak registry, checksum and RNG rails", {
   if (is.na(.ms_root)) {
     skip("repository checkout not locatable (R CMD check context)")
   }
+  skip_if_not_installed("digest")
   sc <- .rs_tsv13("cs13_scalars.tsv")
   kv <- function(k) sc$value[match(k, sc$key)]
   expect_identical(kv("roster"), .CS13_TABLEROSTER)

@@ -752,6 +752,7 @@ test_that("scalars witness replays and the rng rail stays frozen", {
 # hash identically under both governed kernels and speak the hex policy.
 # ===========================================================================
 test_that("plant and spec corpora agree under both sha256 kernels", {
+  skip_if_not_installed("digest")
   for (tag in c("plant", "spec")) {
     txt <- if (identical(tag, "plant")) .cs16_plant_text() else .cs16_spec_text()
     ## measured corpora: plant 1586, spec 155 bytes; the floors catch an

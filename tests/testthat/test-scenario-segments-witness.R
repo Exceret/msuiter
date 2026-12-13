@@ -791,6 +791,7 @@ test_that("degenerate boundaries hold their committed sides", {
 # ===========================================================================
 test_that("plant bytes re-hash under both governed kernels", {
   if (is.na(.ms_root)) skip("repository checkout not locatable (R CMD check context)")
+  skip_if_not_installed("digest")
   bytes <- charToRaw(.cs14_plant_text())
   hA <- .ms_fit_sha256(bytes)
   hB <- digest::digest(bytes, algo = "sha256", serialize = FALSE)
