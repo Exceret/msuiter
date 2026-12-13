@@ -329,4 +329,14 @@ test_that("sanity error paths are structured msuiter_error_* conditions", {
   expect_ms_error(ms_calibration_sanity(catalog, fx$sigs), "input")
   # A seed too close to the i32 ceiling cannot host the derived offsets.
   expect_ms_error(run(seed = 2147483647L), "input")
+  # H2: the boot_span guard must be EXACT at the boundary, not merely
+  # one-sided. With the helper's defaults (dilution_sizes = c(50),
+  # n_dilutions = 2) the span is 2, so the largest legal seed is
+  # 2^31 - 1 - span; one below it and the boundary itself must be accepted,
+  # and only boundary + 1 may abort.
+  span <- 1L * 2L
+  boundary <- 2147483647L - span
+  expect_no_error(run(seed = boundary - 1L))
+  expect_no_error(run(seed = boundary))
+  expect_ms_error(run(seed = boundary + 1L), "input")
 })
