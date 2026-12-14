@@ -320,7 +320,7 @@ test_that("US-2 the built bridge (when the lane site is present) 404-censuses cl
   }
   sd <- .br_site_dir()
   if (is.na(sd)) {
-    skip("no lane-built site tree (R CMD check context)")
+    .ms_site_absent("docs-bridge")
   }
   if (!requireNamespace("xml2", quietly = TRUE)) {
     skip(

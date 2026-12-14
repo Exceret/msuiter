@@ -36,7 +36,7 @@ v0.2 验收门依赖：**Jiang 协议（活性>0 匹配 + Combined Score）对�
 ## §3 三匹配协议（语义逐位）
 
 1. **Hungarian（主指标）**：`engine::consensus::match_solutions` 零改动复用（U-M2-01 已审）。R 面装配：逐阈值 P/R/F1 + split/merge 计数 + 逐估计签名分类表 + 1-based 配对索引；τ 扫描默认 seq(0.80, 0.90, by=0.01)（鲁棒性附录口径，ARCH §指标）。
-2. **Islam 贪心**：逐提取签名对真值最大 cosine ≥ τ ⇒ TP（贪心、非一对一）；FP = 全体 max < τ 的估计签名；FN = 未被任何 TP 覆盖的真值。Precision=TP/(TP+FP)、敏感度=TP/|truth|、F1。R 纯实现（同 test-islam-xval.R 语义；在既有 fixture 上逐位复现其表）。
+2. **Islam 贪心**：逐提取签名对真值最大 cosine ≥ τ ⇒ TP（贪心、非一对一）；FP = 全体 max < τ 的估计签名；FN = 未被任何 TP 覆盖的真值。Precision=TP/(TP+FP)、敏感度=TP/|truth|、F1。R 纯实现（同 test-islam-xval.R 语义；在既有 fixture 上逐位复现其表）。**落地注（2026-12-14，见 §8.5）**：该 TP/|truth| 比值在非独占贪心口径下并非 recall 且可 >1，故实现中以其诚实名 truth_coverage 输出（zoo §1.20 字面算术逐位不变）。
 3. **Jiang 活性**（bbaf042）：签名级活性 A=Σ_j h[·,j]（上游 share 清零后的活性矩阵，activity>0 即字面 >0，无 ε）——TP=真值活性>0 且估计活性>0；FP=真值 0 且估计>0；FN=真值>0 且估计 0；Specificity=(缺席且未归因)/缺席数；scaled Manhattan = Σ_{a,j}|â−a|/Σ_j N_j（突变单位，overall 口径；逐样本 N_j=0 跳过并计数）；**Combined Score = (1−scaled Manhattan) + Precision + Recall**；"合理重构"旗 = 逐样本 cosine(重构, 目录) > 0.969（bbaf042 真实归因中位数——引用值，非我方锚），输入目录可选、缺省记 NA。全纯 R（无 RNG、无浮点敏感性聚合除清单求和），golden 全数字钉测。
 
 ## §4 API 与返回物
@@ -71,5 +71,5 @@ ffi-surface.md 新行（kernel 档）；CAPABILITY-MATRIX L-F 行 M4→交付中
 2. **correlation 常数列**（P2，已修）：colMeans ulp 噪声被除法放大成 ~1e-16 确定性垃圾 → 显式零方差守卫（中心化范数/未中心化范数 < 1e-12 → NaN）；四度量零列 NaN 全覆盖测试补齐。
 3. **delta 锚校准**（P2，已修）：审计 1e6 对独立 MC 实测偏差 +1/(3m)（m∈{12,48,96} 恒定；m=96 均值 0.508686 vs 97/192+1/288=0.508681）→ `.ms_null_analytic` 增 `delta_mean_calibrated` 锚，测试容差收紧至 0.004；§2 "4·MC-SE 对拍"措辞作废（偏差 > 4·SE），交付口径 = 校准锚 + 平容差。矩恒等式测试的 SE 公式同步修正（原稿 ~80× 过宽，"exact 矩"钉测形同虚设）。
 4. **type-7 "逐位"声明降级**（P2，已修）：审计对拍 3900 点 30.8% 差 1–2 ulp（R C 实现经 FMA 收缩）→ 声明改为"同约定、≤2 ulp"；memo §6 相应改写。
-5. **Islam 双口径分裂**（P2，记录 + 待 PI 裁决）：M4 R 贪心面 = zoo §1.20 字面（非独占 max-cos≥τ，fixture 上 5/5/4 TP）≠ M2 engine 面（Hungarian 指派 + split/merge 精化，matched-only，3 TP）。ffi-surface "M2 Islam 复现与 M4 ms_compare 共用"已改为仅 Hungarian 共用。**v0.2 Jiang/Islam 对标 bench 以哪个口径为协议正身 = PI 裁决项**；另注：贪心口径下 sensitivity = TP/|truth| 可 >1（fixture 5/3），bench 叙事需自知。
+5. **Islam 双口径分裂**（P2，记录 + 待 PI 裁决）：M4 R 贪心面 = zoo §1.20 字面（非独占 max-cos≥τ，fixture 上 5/5/4 TP）≠ M2 engine 面（Hungarian 指派 + split/merge 精化，matched-only，3 TP）。ffi-surface "M2 Islam 复现与 M4 ms_compare 共用"已改为仅 Hungarian 共用。**v0.2 Jiang/Islam 对标 bench 以哪个口径为协议正身 = PI 裁决项**；另注：贪心口径下 sensitivity = TP/|truth| 可 >1（fixture 5/3），bench 叙事需自知。**处置（2026-12-14，科学逻辑裁决）**：算术按 zoo §1.20 逐位保留（非独占贪心口径不动），仅去除误读隐患——M4 R 面该列改名为 `truth_coverage`（不再读作 recall；Hungarian 面仍为 `recall`），zoo §1.20 与 §3.2 同步加注；M2 engine 面口径不变（其 `recall=tp/(tp+fn)` 之名本就自洽）。
 6. **memo §4 交付差**（P2，以改 memo 处置）：summary/as.data.frame 未交付——§4 改为"print/format 复用注册（summary/as.data.frame 待 v0.3）"；burden 取整语义补入 ffi 行。

@@ -293,8 +293,8 @@ test_that("the Islam greedy table matches the audited designed truth", {
   # verbatim): on the designed truth the exact copies (1.0 x3), the
   # 0.907-fragment (0.92/sqrt(1.027876)) and the 0.978-merge all pass
   # tau <= 0.90 (5 TP, novel = FP); the fragment drops below tau = 0.95
-  # (4 TP, 2 FP); no truth is ever missed (fn = 0). Sensitivity exceeds 1
-  # by construction here (non-exclusive greedy, audit P3 note).
+  # (4 TP, 2 FP); no truth is ever missed (fn = 0). The truth_coverage ratio
+  # exceeds 1 by construction here (non-exclusive greedy, audit P3 note).
   fx <- .ms_cmp_islam_fixture()
   comp <- ms_compare(
     fx$est,
@@ -307,14 +307,16 @@ test_that("the Islam greedy table matches the audited designed truth", {
   tab <- comp@islam
   expect_named(
     tab,
-    c("tau", "tp", "fp", "fn", "precision", "sensitivity", "f1")
+    c("tau", "tp", "fp", "fn", "precision", "truth_coverage", "f1")
   )
   expect_identical(tab$tau, c(0.80, 0.90, 0.95))
   expect_identical(tab$tp, c(5L, 5L, 4L))
   expect_identical(tab$fp, c(1L, 1L, 2L))
   expect_identical(tab$fn, c(0L, 0L, 0L))
   expect_identical(tab$precision, c(5 / 6, 5 / 6, 4 / 6))
-  expect_identical(tab$sensitivity, c(5 / 3, 5 / 3, 4 / 3))
+  # zoo §1.20's TP/|truth| under non-exclusive greedy: a per-truth coverage
+  # (the name is not "recall"; it exceeds 1 when k_est > k_ref).
+  expect_identical(tab$truth_coverage, c(5 / 3, 5 / 3, 4 / 3))
 })
 
 test_that("the Hungarian table equals the raw match_solutions face", {

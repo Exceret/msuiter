@@ -14,6 +14,9 @@
 #' @param results data.frame with the score columns described above.
 #' @param settings named list of benchmark settings.
 #'
+#' @return An object of class `MsBenchmark` (an S7 object) whose validated
+#'   properties are `results` and `settings`.
+#'
 #' @export
 MsBenchmark <- S7::new_class(
   "MsBenchmark",

@@ -23,6 +23,10 @@ element is computed automatically and must not be forged.}
 
 \item{provenance}{named list; must carry \code{genome} (the build label).}
 }
+\value{
+An object of class \code{MsCatalog} (an S7 object) whose validated
+properties are \code{counts}, \code{channels}, \code{samples} and \code{provenance}.
+}
 \description{
 An \link{MsCatalog} holds a channels x samples count matrix, a snapshot of the
 channel registry (canonical labels + deterministic hash), the sample ids

@@ -26,6 +26,10 @@
 #' @param null named list of null evaluations, or NULL.
 #' @param meta named list of reproducibility metadata.
 #'
+#' @return An object of class `MsComparison` (an S7 object) whose validated
+#'   properties are `metrics`, `hungarian`, `islam`, `jiang`, `null` and
+#'   `meta`.
+#'
 #' @export
 MsComparison <- S7::new_class(
   "MsComparison",

@@ -27,6 +27,9 @@
 #' @param genome single non-empty string naming the genome build.
 #' @param provenance named list with the somaticness signal fields.
 #'
+#' @return An object of class `MsVariants` (an S7 object) whose validated
+#'   properties are `table`, `genome` and `provenance`.
+#'
 #' @export
 MsVariants <- S7::new_class(
   "MsVariants",

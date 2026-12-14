@@ -55,9 +55,9 @@
 }
 
 .pe_disk_sha <- function(f) {
-  if (!requireNamespace("digest", quietly = TRUE)) {
-    stop("digest namespace unavailable: witness hashing is in-process by law")
-  }
+  # digest is Suggests: a lean --no-suggests install must SKIP, not ERROR
+  # (same failure mode as R5-F1; skip_if_not_installed carries it).
+  skip_if_not_installed("digest")
   digest::digest(f, algo = "sha256", file = TRUE)
 }
 
@@ -393,7 +393,7 @@ test_that("US-G2 the built peer page (when the lane site is present) stays witne
   }
   sd <- .pe_site_dir()
   if (is.na(sd)) {
-    skip("no lane-built site tree (R CMD check context)")
+    .ms_site_absent("peer-evidence")
   }
   page <- file.path(sd, "articles", "peer-evidence.html")
   if (!file.exists(page)) {

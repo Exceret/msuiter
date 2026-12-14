@@ -189,6 +189,30 @@ test_that("non-transcription modes ignore the strand column", {
   expect_identical(cat1@provenance$ledger, .tally_golden_ledger())
 })
 
+test_that("SBS192 with a present but out-of-domain strand token is a structured error, never a silent misroute", {
+  # M4: the strand domain is enumerated (T/U/B/N) and enforced, so a foreign
+  # annotation token -- e.g. the SV +/- convention that shares the word
+  # "strand" in io-sv.R -- can never be silently routed to a wrong (or
+  # dropped) SBS192 channel: it is a structured "input" error exactly like a
+  # missing strand column. This is the assembly-layer face of the FFI-domain
+  # guard pinned in test-ffi-tally.R (both the wrapper and the raw passthrough).
+  path <- .tally_write_2bit(file.path(tempdir(), "cat-tally-192-bad.2bit"))
+  on.exit(unlink(path), add = TRUE)
+  tab <- .tally_golden_table()
+  tab$strand[1L] <- "+"
+  v <- ms_variants(
+    tab,
+    "GRCh38-test",
+    caller = "synthetic",
+    matched_normal = "none"
+  )
+  expect_ms_error(
+    ms_tally(v, path, mode = "SBS192"),
+    "input",
+    regexp = "strand"
+  )
+})
+
 # ---------------------------------------------------------------------------
 # Mode validation
 # ---------------------------------------------------------------------------

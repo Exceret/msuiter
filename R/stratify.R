@@ -47,6 +47,10 @@
 #'   instead -- declared divergence, memo section 1.4).
 #' @param seed single whole number: the seed behind the GMM initialization.
 #'
+#' @return An object of class `MsStratification` (an S7 object) whose
+#'   validated properties are the cutoff, the per-sample totals, the group
+#'   rosters/counts, the GMM diagnostics, the policy label and the seed.
+#'
 #' @export
 MsStratification <- S7::new_class(
   "MsStratification",

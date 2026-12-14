@@ -512,6 +512,7 @@ test_that("the scalars witness pins the frozen constants and the plant checksum"
   if (is.na(.ms_root)) {
     skip("repository checkout not locatable (R CMD check context)")
   }
+  skip_if_not_installed("digest")
   s <- .rs_csv11("cs11_scalars.csv")
   sv <- setNames(as.character(s$value), as.character(s$key))
   expect_equal(sv[["scenario_shape"]], "cs11-calibration-verdict-witness")

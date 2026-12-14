@@ -57,9 +57,9 @@
 # --- in-process disk re-derivation (law-side twin; never an external shasum) ------
 
 .sg_disk_sha <- function(f) {
-  if (!requireNamespace("digest", quietly = TRUE)) {
-    stop("digest namespace unavailable: witness hashing is in-process by law")
-  }
+  # digest is Suggests: a lean --no-suggests install must SKIP, not ERROR
+  # (same failure mode as R5-F1; skip_if_not_installed carries it).
+  skip_if_not_installed("digest")
   digest::digest(f, algo = "sha256", file = TRUE)
 }
 
@@ -310,7 +310,7 @@ test_that("US-G1 the built gallery page (when the lane site is present) carries 
   }
   sd <- .sg_site_dir()
   if (is.na(sd)) {
-    skip("no lane-built site tree (R CMD check context)")
+    .ms_site_absent("scenarios-gallery")
   }
   e <- .sg_env()
   page <- file.path(sd, "articles", "scenarios-gallery.html")

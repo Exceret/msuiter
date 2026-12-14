@@ -240,6 +240,12 @@ pub struct Verdict {
 /// arithmetic). `k == 1` degenerates to the single signature carrying the
 /// whole catalog (the swept share is vacuous there).
 fn cell_spectrum(n_total: f64, share: f64, k: usize) -> Vec<f64> {
+    // k == 0 is rejected by [`validate_truth`]; return empty here rather than
+    // panic on `h[0]` when a raw caller reaches this before validation
+    // (contract 4: explicit errors, not panics).
+    if k == 0 {
+        return Vec::new();
+    }
     let mut h = vec![0.0f64; k];
     if k == 1 {
         h[0] = n_total;
@@ -1343,6 +1349,9 @@ mod tests {
         assert_eq!(collapsed[0], 1000.0);
         assert_eq!(collapsed[1], 0.0);
         assert_eq!(collapsed[2], 0.0);
+        // M2: k == 0 must not panic on `h[0]`; it returns the empty spectrum,
+        // with the reject left to validate_truth (called before any spend).
+        assert_eq!(cell_spectrum(1000.0, 0.5, 0), Vec::<f64>::new());
         // Arm name round trip.
         assert_eq!(GenerativeArm::parse("multinomial").unwrap().as_str(), "multinomial");
         assert_eq!(GenerativeArm::parse("poisson").unwrap().as_str(), "poisson");

@@ -204,6 +204,25 @@ jobs:
             }
           }
 
+      # H1 (built-tree docs law, DS-2 US-2..US-5): this is the only lane that
+      # really builds docs/dev, so it is where the five built-tree consumers
+      # must RUN against a real tree -- otherwise their built halves skip and
+      # every assertion is vacuously green (this is why C1 never surfaced).
+      # The driver sets MSUITER_DS2_SITE_REQUIRED=1 and re-runs the five
+      # consumer files; a missing tree is a DEFECT (the shared helper stops),
+      # never a silent skip. The per-PR shards stay flag-free and skip cleanly.
+      - name: "Built-tree docs law (US-2..US-5) against docs/dev"
+        shell: Rscript {0}
+        run: |
+          res <- system2(file.path(R.home("bin"), "Rscript"),
+                         c("tools/ci/run-site-law.R", "--site=docs/dev"),
+                         stdout = TRUE, stderr = TRUE)
+          cat(as.character(res), sep = "\n")
+          st <- attr(res, "status")
+          if (!is.null(st) && st != 0L) {
+            stop("site check: the built-tree docs law failed")
+          }
+
       - name: Upload rendered site
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()

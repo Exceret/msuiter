@@ -37,8 +37,12 @@ What sets it apart:
 msuiter currently ships extraction and fitting for the small-variant modalities:
 
 - **SBS** catalogs at 96 / 192 / 384 / 1536 channel resolutions
-- **DBS** (78 channels) and **ID** (83 channels, SPMG-parity semantics)
+- **DBS** (78 channels)
 - **MNV / complex-substitution routing** with an explicit skip ledger
+
+The **ID** (83-channel) SPMG-parity classification is implemented in the Rust
+kernel and golden-gated, but the tidy `ms_tally()` face for it arrives in v0.2:
+the modes exposed today are SBS96/192/384/1536 and DBS78.
 
 CNV and SV segment/breakpoint inputs can be constructed and stored, and the RNA-SBS
 workflow plus CN/SV *fitting* are planned for later releases — the

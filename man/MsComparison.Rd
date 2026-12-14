@@ -24,6 +24,11 @@ MsComparison(
 
 \item{meta}{named list of reproducibility metadata.}
 }
+\value{
+An object of class \code{MsComparison} (an S7 object) whose validated
+properties are \code{metrics}, \code{hungarian}, \code{islam}, \code{jiang}, \code{null} and
+\code{meta}.
+}
 \description{
 An \link{MsComparison} stores the output of \code{\link[=ms_compare]{ms_compare()}}: the pairwise
 similarity \code{metrics}, the matched-protocol tables (\code{hungarian}, \code{islam},

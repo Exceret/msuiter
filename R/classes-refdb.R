@@ -19,6 +19,9 @@
 #'   all matrices must share the same channel labels.
 #' @param metadata named list with the governance fields listed above.
 #'
+#' @return An object of class `MsRefDb` (an S7 object) whose validated
+#'   properties are `matrices` and `metadata`.
+#'
 #' @export
 MsRefDb <- S7::new_class(
   "MsRefDb",

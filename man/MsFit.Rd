@@ -25,6 +25,11 @@ MsFit(
 
 \item{engine}{single non-empty string naming the fitting engine.}
 }
+\value{
+An object of class \code{MsFit} (an S7 object) whose validated
+properties are \code{exposures}, \code{engine}, \code{reference_summary}, \code{support} and
+\code{tests}.
+}
 \description{
 An \link{MsFit} holds fitted exposures plus support and test evidence tables,
 the engine name and a \strong{snapshot summary} of the reference database used.

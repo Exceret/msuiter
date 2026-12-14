@@ -28,6 +28,10 @@
 #' @param k_evidence data.frame of K-selection evidence with a `k` column
 #'   when non-empty (default empty).
 #'
+#' @return An object of class `MsSignature` (an S7 object) whose validated
+#'   properties are `signatures`, `exposures`, `catalog_summary`, `engine`,
+#'   `seed`, `stability` and `k_evidence`.
+#'
 #' @export
 MsSignature <- S7::new_class(
   "MsSignature",

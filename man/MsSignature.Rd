@@ -34,6 +34,11 @@ when non-empty (default empty).}
 \code{msuiter_catalog_summary()}: list with fields \code{n_channels}, \code{n_samples},
 \code{channel_name}, \code{channel_hash}, \code{build}.}
 }
+\value{
+An object of class \code{MsSignature} (an S7 object) whose validated
+properties are \code{signatures}, \code{exposures}, \code{catalog_summary}, \code{engine},
+\code{seed}, \code{stability} and \code{k_evidence}.
+}
 \description{
 An \link{MsSignature} holds de-novo extracted signatures and their exposures
 plus the method evidence (stability, K selection), the engine name, the

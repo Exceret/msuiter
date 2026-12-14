@@ -260,7 +260,7 @@ test_that("US-5 the real built site (when present) passes the claim gate with li
   }
   sd <- .cg_site_dir()
   if (is.na(sd)) {
-    skip("no lane-built site tree (R CMD check context)")
+    .ms_site_absent("site-claim-gate")
   }
   r <- .cg_scan(sd, .ms_root)
   expect_identical(

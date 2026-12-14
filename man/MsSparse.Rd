@@ -51,6 +51,10 @@ kernel default 1).}
 
 \item{seed}{single whole number in \verb{[0, 2^31 - 1]}.}
 }
+\value{
+An \link{MsSparse} object (an \link{MsEngine} subclass; an S7 object) whose
+validated properties are the spec fields plus the sparse hyper-parameters.
+}
 \description{
 \link{MsSparse} is the concrete \link{MsEngine} spec for penalized sparse NMF
 extraction (U-M2-05): \code{"volume"} = KL likelihood with a log-det volume

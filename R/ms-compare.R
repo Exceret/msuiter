@@ -278,10 +278,18 @@
   sweep_df
 }
 
-# Islam 2022 greedy protocol (memo §3): per-ESTIMATED max-cosine >= tau
-# makes a TP (greedy, not one-to-one); FP = the rest; a truth is FN iff no
-# estimated signature reaches tau against it. NaN cosines (degenerate zero
-# signatures) can never match.
+# Islam 2022 greedy protocol (memo §3, zoo §1.20): per-ESTIMATED max-cosine
+# >= tau makes a TP (greedy, not one-to-one); FP = the rest; a truth is FN
+# iff no estimated signature reaches tau against it. NaN cosines (degenerate
+# zero signatures) can never match.
+#
+# The reference-ratio column is `truth_coverage = tp / k_ref` -- zoo §1.20's
+# literal "sensitivity = TP/|truth|". Because the classification is greedy
+# and NON-EXCLUSIVE (one truth may be reached by several estimated
+# signatures), this ratio is NOT recall (tp/(tp+fn)) and can EXCEED 1 when
+# k_est > k_ref. It is named `truth_coverage`, not `sensitivity`, exactly so
+# it is not read as the Hungarian face's `recall`; the arithmetic stays
+# bit-for-bit with the protocol.
 .ms_compare_islam <- function(cos_mat, taus) {
   k_est <- nrow(cos_mat)
   k_ref <- ncol(cos_mat)
@@ -305,13 +313,15 @@
       # never be claimed: it counts as FN, not NA in the tally.
       fn <- sum(is.na(claimed) | claimed < tau)
       precision <- if (tp + fp > 0L) tp / (tp + fp) else NA_real_
-      sensitivity <- if (k_ref > 0L) tp / k_ref else NA_real_
+      # zoo §1.20's "sensitivity = TP/|truth|" under the non-exclusive greedy
+      # protocol: a per-truth coverage that can exceed 1, not recall.
+      truth_coverage <- if (k_ref > 0L) tp / k_ref else NA_real_
       f1 <- if (
         is.finite(precision) &&
-          is.finite(sensitivity) &&
-          precision + sensitivity > 0L
+          is.finite(truth_coverage) &&
+          precision + truth_coverage > 0L
       ) {
-        2L * precision * sensitivity / (precision + sensitivity)
+        2L * precision * truth_coverage / (precision + truth_coverage)
       } else {
         NA_real_
       }
@@ -321,7 +331,7 @@
         fp = fp,
         fn = fn,
         precision = precision,
-        sensitivity = sensitivity,
+        truth_coverage = truth_coverage,
         f1 = f1
       )
     })
@@ -818,17 +828,20 @@ ms_compare <- S7::new_generic(
   # annotation (the audited R twin of the Rust kernel law).
   if (!is.null(metrics$cosine)) {
     cm <- metrics$cosine
-    # audit #74 P2: the per-pair stream seed derives as seed + i - 1L,
-    # evaluated left-associatively as (seed + i) - 1L -- so it is the
-    # INTERMEDIATE seed + i (max seed + nrow(cm)) that must stay inside the
-    # RNG's [0, 2^31 - 1] domain, not the final seed + i - 1
-    # (cf. the calibrate-real.R boot-span guard).
+    # audit #74 P2 (N2): every pair now draws its null from ONE shared
+    # stream seed. The null family depends only on m (the rgamma law inside
+    # .ms_null_emp_pvalue), NOT on the (i, j) pair, so the former per-row
+    # seed + i - 1L injected pure MC noise: two rows carrying the same cosine
+    # drew different p, which BH then ranked. The seed-domain guard below is
+    # retained as the frozen boundary contract (the same span law as the
+    # calibrate-real.R boot guard); test-ms-compare-boundary.R pins the exact
+    # off-by-one edge.
     pair_span <- nrow(cm)
     if (seed > 2147483647L - pair_span) {
       msuiter_abort(
         "input",
         "seed + (estimated pairs) must stay within [0, 2^31 - 1]",
-        i = "each pairwise null p derives its stream seed as seed + offset",
+        i = "the null stream seed plus the estimated-pair span must not overflow",
         j = sprintf("seed = %.0f, span = %d", seed, pair_span),
         c = "lower the seed or reduce the estimated signature count"
       )
@@ -842,7 +855,7 @@ ms_compare <- S7::new_generic(
             v,
             m = m,
             n_draws = null_n_draws,
-            seed = seed + i - 1L
+            seed = seed
           )
         }
       }

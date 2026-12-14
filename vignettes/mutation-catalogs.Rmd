@@ -53,10 +53,9 @@ it:
 
 ```{r genome, cache = FALSE}
 .u32le <- function(x) writeBin(as.integer(x), raw(), size = 4L, endian = "little")
-.pack_bases <- function(ints) {
-  code <- c(A = 0L, C = 1L, G = 2L, T = 3L)
-  bases <- code[match(ints, c(1L, 2L, 3L, 4L))]
-  bases[is.na(bases)] <- 0L
+# UCSC 2bit base code: T=0 C=1 A=2 G=3, first base in the high bits (same
+# convention the tour and the reference helper use).
+.pack_bases <- function(bases) {
   out <- raw((length(bases) + 3L) %/% 4L)
   acc <- 0L; filled <- 0L; k <- 0L
   for (b in bases) {
@@ -67,8 +66,11 @@ it:
   out
 }
 .write_2bit <- function(path) {
-  chr1 <- rep(c(2L, 1L), 32L)
-  chr2 <- rep(c(3L, 1L), 20L)
+  # chr1 = A C A C ... with a G at 1-based 50 (the chr1:50 G>T record's
+  # declared reference); chr2 = G C G C ... with T at 1-based 9 and 31 (the
+  # two chr2 T>A/T>C records' declared references). Raw 2bit codes.
+  chr1 <- rep(c(2L, 1L), 32L); chr1[50L] <- 3L
+  chr2 <- rep(c(3L, 1L), 20L); chr2[c(9L, 31L)] <- 0L
   recs <- list(
     list(name = "chr1", size = 64L, dna = .pack_bases(chr1),
          nb = integer(0), nl = integer(0)),
@@ -110,9 +112,12 @@ cat96 <- ms_tally(v, genome, mode = "SBS96")
 cat96
 ```
 
-The result is an `MsCatalog`: the sample × channel matrix plus a validated
-channel-table record (name and content hash) that every downstream step —
-extraction, fitting, comparison, export — pins its semantics to.
+The six records above each land in a trinucleotide SBS channel — the
+matrix is 96 channels × the three samples, with one count per record and
+no skips. The result is an `MsCatalog`: the sample × channel matrix plus a
+validated channel-table record (name and content hash) that every
+downstream step — extraction, fitting, comparison, export — pins its
+semantics to.
 
 ```{r inspect}
 cnt <- cat96@counts
@@ -137,9 +142,10 @@ dim(cat78@counts)
 The schema registry is versioned and content-hashed; importing or exporting
 a catalog whose labels do not ride the registry is rejected at the boundary
 (see [Importing variant data](import-data.html)). Beyond the substitution
-family, the ID channel system (83 channels, bit-for-bit the
-SigProfilerMatrixGenerator convention) is delivered through the catalog
-registry, and the genome-structure side rides segment tables: CN48 copy
+and DBS families the tidy tally face currently exposes, the ID channel system
+(83 channels, bit-for-bit the SigProfilerMatrixGenerator convention) is
+implemented in the Rust kernel and golden-gated, with its `ms_tally()` mode
+arriving in v0.2; the genome-structure side rides segment tables: CN48 copy
 number and SV32 rearrangement classes come in through `ms_segments()` and
 `ms_sv()` (see the sections at the end of
 [Importing variant data](import-data.html)).

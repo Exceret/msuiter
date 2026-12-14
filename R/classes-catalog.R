@@ -22,6 +22,9 @@
 #' @param samples character vector of sample ids.
 #' @param provenance named list; must carry `genome` (the build label).
 #'
+#' @return An object of class `MsCatalog` (an S7 object) whose validated
+#'   properties are `counts`, `channels`, `samples` and `provenance`.
+#'
 #' @export
 MsCatalog <- S7::new_class(
   "MsCatalog",
