@@ -278,10 +278,18 @@
   sweep_df
 }
 
-# Islam 2022 greedy protocol (memo §3): per-ESTIMATED max-cosine >= tau
-# makes a TP (greedy, not one-to-one); FP = the rest; a truth is FN iff no
-# estimated signature reaches tau against it. NaN cosines (degenerate zero
-# signatures) can never match.
+# Islam 2022 greedy protocol (memo §3, zoo §1.20): per-ESTIMATED max-cosine
+# >= tau makes a TP (greedy, not one-to-one); FP = the rest; a truth is FN
+# iff no estimated signature reaches tau against it. NaN cosines (degenerate
+# zero signatures) can never match.
+#
+# The reference-ratio column is `truth_coverage = tp / k_ref` -- zoo §1.20's
+# literal "sensitivity = TP/|truth|". Because the classification is greedy
+# and NON-EXCLUSIVE (one truth may be reached by several estimated
+# signatures), this ratio is NOT recall (tp/(tp+fn)) and can EXCEED 1 when
+# k_est > k_ref. It is named `truth_coverage`, not `sensitivity`, exactly so
+# it is not read as the Hungarian face's `recall`; the arithmetic stays
+# bit-for-bit with the protocol.
 .ms_compare_islam <- function(cos_mat, taus) {
   k_est <- nrow(cos_mat)
   k_ref <- ncol(cos_mat)
@@ -305,13 +313,15 @@
       # never be claimed: it counts as FN, not NA in the tally.
       fn <- sum(is.na(claimed) | claimed < tau)
       precision <- if (tp + fp > 0L) tp / (tp + fp) else NA_real_
-      sensitivity <- if (k_ref > 0L) tp / k_ref else NA_real_
+      # zoo §1.20's "sensitivity = TP/|truth|" under the non-exclusive greedy
+      # protocol: a per-truth coverage that can exceed 1, not recall.
+      truth_coverage <- if (k_ref > 0L) tp / k_ref else NA_real_
       f1 <- if (
         is.finite(precision) &&
-          is.finite(sensitivity) &&
-          precision + sensitivity > 0L
+          is.finite(truth_coverage) &&
+          precision + truth_coverage > 0L
       ) {
-        2L * precision * sensitivity / (precision + sensitivity)
+        2L * precision * truth_coverage / (precision + truth_coverage)
       } else {
         NA_real_
       }
@@ -321,7 +331,7 @@
         fp = fp,
         fn = fn,
         precision = precision,
-        sensitivity = sensitivity,
+        truth_coverage = truth_coverage,
         f1 = f1
       )
     })
