@@ -162,6 +162,70 @@ test_that("error paths are structured", {
     ms_qc_report(cat1, signatures = sigs, exposures = expo_mis),
     "input"
   )
+  # The label protocol fails closed: unlabelled exposure rows or signature
+  # columns are rejected instead of falling back to position.
+  expo_ok <- matrix(
+    1,
+    2,
+    4,
+    dimnames = list(c("a", "b"), colnames(cat1@counts))
+  )
+  expect_ms_error(
+    ms_qc_report(cat1, signatures = sigs, exposures = unname(expo_ok)),
+    "input",
+    regexp = "must both carry labels"
+  )
+  expo_norownames <- expo_ok
+  rownames(expo_norownames) <- NULL
+  expect_ms_error(
+    ms_qc_report(cat1, signatures = sigs, exposures = expo_norownames),
+    "input",
+    regexp = "must both carry labels"
+  )
+  sigs_nocolnames <- sigs
+  colnames(sigs_nocolnames) <- NULL
+  expect_ms_error(
+    ms_qc_report(cat1, signatures = sigs_nocolnames, exposures = expo_ok),
+    "input",
+    regexp = "must both carry labels"
+  )
+  # Duplicated signature labels are rejected as ambiguous.
+  sigs_dup <- sigs
+  colnames(sigs_dup)[2] <- "a"
+  expect_ms_error(
+    ms_qc_report(
+      cat1,
+      signatures = sigs_dup,
+      exposures = expo_ok
+    ),
+    "input",
+    regexp = "duplicated signature labels"
+  )
+  # Duplicated exposure row labels are rejected as ambiguous too.
+  expo_dup <- expo_ok
+  rownames(expo_dup) <- c("a", "a")
+  expect_ms_error(
+    ms_qc_report(cat1, signatures = sigs, exposures = expo_dup),
+    "input",
+    regexp = "duplicated signature labels"
+  )
+  # NA and empty labels fail closed as missing label information.
+  expo_na <- expo_ok
+  rownames(expo_na) <- c("a", NA_character_)
+  expect_ms_error(
+    ms_qc_report(cat1, signatures = sigs, exposures = expo_na),
+    "input",
+    regexp = "non-empty and NA-free"
+  )
+  sigs_empty <- sigs
+  colnames(sigs_empty) <- c("a", "")
+  expo_empty <- expo_ok
+  rownames(expo_empty) <- c("a", "")
+  expect_ms_error(
+    ms_qc_report(cat1, signatures = sigs_empty, exposures = expo_empty),
+    "input",
+    regexp = "non-empty and NA-free"
+  )
   # The strand_bias_p placeholder column is in the contract (memo §3).
   rep1 <- ms_qc_report(cat1)
   expect_true("strand_bias_p" %in% names(rep1))
