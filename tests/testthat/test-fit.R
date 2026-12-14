@@ -225,6 +225,34 @@ test_that("channel labels align by label, not by position", {
     "input",
     regexp = "missing from signatures"
   )
+  # An unlabelled dictionary fails closed: labels are the only matching key.
+  unlabelled <- unname(fx$sigs)
+  expect_ms_error(
+    ms_fit(fx$catalog, unlabelled),
+    "input",
+    regexp = "must both carry labels"
+  )
+  rows_only <- unlabelled
+  colnames(rows_only) <- colnames(fx$sigs)
+  expect_ms_error(
+    ms_fit(fx$catalog, rows_only),
+    "input",
+    regexp = "must both carry labels"
+  )
+  # Duplicated dictionary channel labels are diagnosed as duplicates.
+  dup_rows <- fx$sigs
+  rownames(dup_rows)[2] <- rownames(dup_rows)[1]
+  expect_ms_error(
+    ms_fit(fx$catalog, dup_rows),
+    "input",
+    regexp = "duplicated channel labels"
+  )
+  # The shared preparation fails closed for ms_test_presence() as well.
+  expect_ms_error(
+    ms_test_presence(fx$catalog, unlabelled),
+    "input",
+    regexp = "must both carry labels"
+  )
 })
 
 test_that("error paths are structured msuiter_error_* conditions", {
@@ -430,6 +458,7 @@ test_that("connected spec is order-insensitive (audited P1-1 regression)", {
     provenance = list(genome = "SYN")
   )
   sigs <- matrix(1:(ch * 2), ch, 2)
+  dimnames(sigs) <- list(labels, c("SIGa", "SIGb"))
   fit12 <- ms_fit(cat1, sigs, method = "nnls", connected = c(1, 2))
   fit21 <- ms_fit(cat1, sigs, method = "nnls", connected = c(2, 1))
   # Audited P1-1: reversed input previously corrupted FixAndRefit

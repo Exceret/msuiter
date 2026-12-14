@@ -27,8 +27,10 @@
 #   * signature columns are normalized to sum 1 (the catalog convention) so
 #     exposures carry per-sample mutation mass; the kernels see the
 #     normalized dictionary;
-#   * signatures rows are aligned to the catalog channel labels by label
-#     when both label sets exist (positional otherwise);
+#   * signature rows carry rownames naming the dictionary channels and are
+#     aligned to the catalog channel labels by label; an unlabelled
+#     dictionary or one that does not cover the catalog channels fails
+#     closed (labels are the only legal matching key, never position);
 #   * the kernel's evidence grids become the tidy `support` / `tests`
 #     tables of MsFit (NaN standard errors map to NA_real_: boundary
 #     parameters get tests, not intervals);
@@ -61,9 +63,9 @@
 # ---------------------------------------------------------------------------
 # Shared preparation (U-M3a-03): dictionary resolution + channel alignment +
 # display normalization + label validation, and the scalar-domain gates.
-# Extracted VERBATIM from the ms_fit(MsCatalog) method so that
-# ms_fit_bootstrap() / ms_test_presence() reuse the identical semantics
-# (no behavior change -- the untouched ms_fit tests pin the messages).
+# ms_fit(), ms_fit_bootstrap(), ms_test_presence() and the calibration
+# sanity path share these semantics: dictionary rows are aligned strictly
+# by channel label and the helper fails closed when labels are missing.
 # ---------------------------------------------------------------------------
 
 # Dictionary resolution + alignment + normalization + labels. Returns
@@ -124,20 +126,48 @@
     )
   }
 
-  # --- channel alignment: by label when both label sets exist -------------
+  # --- channel alignment: by label, fail closed without labels ------------
   channel_labels <- rownames(counts)
   sig_labels_rows <- rownames(sig_mat)
+  if (is.null(channel_labels) || is.null(sig_labels_rows)) {
+    msuiter_abort(
+      "input",
+      "signature rows and catalog channels must both carry labels",
+      i = "labels are the only legal matching key (never position)",
+      j = sprintf(
+        "catalog rownames missing: %s; signature rownames missing: %s",
+        is.null(channel_labels),
+        is.null(sig_labels_rows)
+      ),
+      c = paste(
+        "set rownames(signatures) to the dictionary channel labels,",
+        "e.g. rownames(catalog@counts)"
+      )
+    )
+  }
   if (
-    !is.null(sig_labels_rows) &&
-      !is.null(channel_labels) &&
-      !identical(sig_labels_rows, channel_labels)
+    anyDuplicated(channel_labels) != 0L || anyDuplicated(sig_labels_rows) != 0L
   ) {
+    msuiter_abort(
+      "input",
+      "duplicated channel labels make label matching ambiguous",
+      i = "labels are the only legal matching key (never position)",
+      j = paste0(
+        "duplicated catalog channels: ",
+        msuiter_quote_trunc(channel_labels[duplicated(channel_labels)]),
+        "; duplicated dictionary channels: ",
+        msuiter_quote_trunc(sig_labels_rows[duplicated(sig_labels_rows)])
+      ),
+      c = "de-duplicate or rename the channel labels"
+    )
+  }
+  if (!identical(sig_labels_rows, channel_labels)) {
     missing <- setdiff(channel_labels, sig_labels_rows)
     if (length(missing) > 0L) {
       msuiter_abort(
         "input",
         "signature channel labels must cover the catalog channel labels",
-        i = "when both label sets exist the dictionaries are matched by label",
+        i = "the dictionaries are matched by label",
         j = paste0(
           "channel labels missing from signatures: ",
           msuiter_quote_trunc(missing)
@@ -379,9 +409,10 @@
 #' @param catalog An [MsCatalog] object, as returned by [ms_tally()] or
 #'   [ms_catalog()].
 #' @param signatures The dictionary to fit against: a numeric matrix
-#'   (channels x signatures; rows match the catalog channel labels by label
-#'   when rownames exist, positionally otherwise), or an [MsSignature]
-#'   whose `signatures` matrix is used.
+#'   (channels x signatures) whose rownames are the dictionary channel labels
+#'   and are matched to the catalog channel labels by label (fail closed when
+#'   rownames are missing or do not cover the catalog channels), or an
+#'   [MsSignature] whose `signatures` matrix is used.
 #' @param method Single string: `"nnls"`, `"likelihood_bidirectional"` or
 #'   `"lrt"` (the `c(...)` form of the default documents the legal choices;
 #'   the default is `"nnls"` for this unit -- the MSU-Fit default
