@@ -124,12 +124,14 @@ test_that("the Jiang zero-total lane is counted and excluded from scoring", {
   )
 })
 
-test_that("the per-pair seed guard is off-by-one correct: the intermediate
-           seed + i (not the final seed + i - 1) must fit the i32 domain", {
-  # The consumer derives stream i's seed as `seed + i - 1L`, which R
-  # evaluates left-associatively as `(seed + i) - 1L`: the largest
-  # INTERMEDIATE is seed + nrow(cm), so a guard on nrow(cm) - 1 would admit
-  # one seed too many and let the last pair render an overflowed NA seed.
+test_that("the null-seed span guard is off-by-one correct: seed + span
+           (not seed + span - 1) must stay inside the i32 domain", {
+  # N2 retired the per-pair stream seed (every pair now draws from ONE
+  # shared seed), so the guard is retained as the frozen boundary contract
+  # rather than a per-row derivation: the null stream seed plus the
+  # estimated-pair span must stay inside [0, 2^31 - 1]. The exact edge is
+  # seed + nrow(cm) == 2^31 - 1 (accepted) vs one more (refused); a guard on
+  # seed + nrow(cm) - 1 would admit one seed too many.
   labels <- .ms_bd_labels()
   a <- .ms_bd_unit(32)
   b <- numeric(96)
