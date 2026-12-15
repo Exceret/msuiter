@@ -44,8 +44,10 @@
 #                 shard testthat wave was the PR gate's second full-roster
 #                 pass and retired with issue #76; the suite rides the
 #                 fan-out (tier T0) and the nightly lanes (tier T1).
-#   msrv        : cargo +1.71.0 build/test --workspace on Linux AND Windows
-#                 (formal closure of the ADR 0002 section 5 residual
+#   msrv        : cargo +1.71.0 test --workspace on Linux AND Windows
+#                 (test compiles every target; the Windows arm proves the
+#                 pure-Rust crates) — formal closure of the ADR 0002
+#                 section 5 residual
 #                 "three-platform build proofs"; macos arm64 already proven
 #                 locally in ADR 0002 §4).
 #   style       : the formatter/linter gate (issue #172): `air format .
@@ -887,24 +889,19 @@ jobs:
       # CI round-3 audit: LNK1181). The Windows MSRV proof for the FULL
       # workspace lives in the release gate (R Makevars build with
       # cargo 1.71 succeeded there); here we prove the PURE-Rust crates
-      # (engine + catalog, no extendr).
-      - name: cargo +1.71.0 build (pure-Rust crates)
-        if: runner.os == 'Windows'
-        working-directory: src/rust
-        run: cargo +1.71.0 build -p msuiter-engine -p msuiter-catalog
-
+      # (engine + catalog, no extendr). One `cargo test` step per toolchain
+      # path builds and runs, so no separate `cargo build` step is needed.
       - name: cargo +1.71.0 test (pure-Rust crates)
         if: runner.os == 'Windows'
         working-directory: src/rust
         run: cargo +1.71.0 test -p msuiter-engine -p msuiter-catalog
 
-      - name: cargo +1.71.0 build --workspace
-        if: runner.os != 'Windows'
-        working-directory: src/rust
-        run: cargo +1.71.0 build --workspace
-
       # The extendr test binary links libR.so: the dynamic loader needs
       # $R_HOME/lib at RUNTIME (CI round-2 audit: exit 127 without it).
+      # `cargo test` compiles every workspace target (as its test harness;
+      # the normal `document` bin is also built at 1.71 by the R CMD
+      # INSTALL lanes), so a separate `cargo build --workspace` step ahead
+      # of it only doubled the MSRV leg.
       - name: cargo +1.71.0 test --workspace
         if: runner.os != 'Windows'
         working-directory: src/rust
